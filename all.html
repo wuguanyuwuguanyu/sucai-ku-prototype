@@ -20616,31 +20616,144 @@ render();
 </script>
 
 <!-- 载体③·企业微信任务「清理单向用户」（2026-11-29）：37 页快照里「企业微信任务」一组只有
-     菜单项、一页都没抓，这一页由 reaSynthPages() 从「企业微信看板」克隆外壳、换成
-     企业微信任务组后接上；版式按现网「群发客户」列表（筛选栏 ＋ 新建任务 ＋ 表格 ＋ 分页），
-     设计语言按 ADR-0082 做瑞士极简。新建／详情两页还没落地，按钮先给提示。 -->
+     菜单项、一页都没抓，三页都由 reaSynthPages() 从「企业微信看板」克隆外壳、换成企业微信任务组后接上。
+     列表按「定期清理单向微信客户、释放客户容量」建模：频次、执行人员、累计删除、最近执行、有效期、状态；
+     新建页只有六项设置（名称／单次上限／执行人员／频次／执行时间／有效期）；
+     详情页是任务信息＋执行记录＋配置快照抽屉＋一轮删除明细。均按 ADR-0082 做瑞士极简。 -->
 <script type="text/plain" id="srcQcList"><div class="rea-dy-head"><h1>清理单向用户</h1></div>
 <form class="rea-dy-filter" data-qc-filter>
-  <div class="rea-dy-f"><label for="qcFState">任务状态</label><select id="qcFState"><option value="">全部状态</option><option>待执行</option><option>执行中</option><option>执行完毕</option><option>已过期</option></select></div>
+  <div class="rea-dy-f"><label for="qcFState">任务状态</label><select id="qcFState"><option value="">全部状态</option><option>待执行</option><option>执行中</option><option>已结束</option></select></div>
   <div class="rea-dy-f"><label for="qcFName">任务名称</label><input id="qcFName" placeholder="请输入任务名称" autocomplete="off"></div>
   <div class="rea-dy-facts"><button type="submit" class="rea-dy-btn">查询</button><button type="button" class="rea-dy-btn" data-qc-reset>重置</button></div>
 </form>
-<div class="rea-dy-bar rea-qc-bar"><button type="button" class="rea-dy-link rea-qc-batch" data-qc-batch disabled>批量删除</button><button type="button" class="rea-dy-btn rea-dy-primary" data-qc-new>新建任务</button></div>
+<div class="rea-dy-bar"><button type="button" class="rea-dy-btn rea-dy-primary" data-qc-new>新建任务</button></div>
 <div class="rea-dy-tablewrap"><table class="rea-dy-table rea-qc-table">
-  <thead><tr><th class="rea-qc-check"><input type="checkbox" data-qc-all aria-label="全选"></th><th>任务名称</th><th>清理范围</th><th>创建人</th><th>执行人员</th><th class="rea-qc-num">单向客户数</th><th class="rea-qc-num">已清理</th><th>任务有效期</th><th>状态</th><th class="rea-dy-ops">操作</th></tr></thead>
+  <thead><tr><th>任务名称</th><th>执行频次</th><th>执行人员</th><th class="rea-qc-num">累计删除</th><th>最近执行</th><th>有效期</th><th>状态</th><th class="rea-dy-ops">操作</th></tr></thead>
   <tbody data-qc-rows>
-    <tr data-name="清理单向用户20261129" data-state="待执行"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261129"></td><td class="rea-dy-name">清理单向用户20261129</td><td>标签「普通客户」</td><td>18569299465</td><td>李娜 等 4 人</td><td class="rea-qc-num">—</td><td class="rea-qc-num">—</td><td>2026-11-30 09:00~2026-12-07 09:00</td><td><span class="rea-dy-st wait"><i></i>待执行</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261128" data-state="执行中"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261128"></td><td class="rea-dy-name">清理单向用户20261128</td><td>全部客户</td><td>18569299465</td><td>张伟 等 6 人</td><td class="rea-qc-num">37</td><td class="rea-qc-num">12</td><td>2026-11-28 10:00~2026-12-05 10:00</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261126" data-state="执行中"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261126"></td><td class="rea-dy-name">清理单向用户20261126</td><td>添加超过 90 天</td><td>18569299465</td><td>李娜 等 3 人</td><td class="rea-qc-num">15</td><td class="rea-qc-num">15</td><td>2026-11-26 09:30~2026-12-03 18:00</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261118" data-state="执行完毕"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261118"></td><td class="rea-dy-name">清理单向用户20261118</td><td>全部客户</td><td>韩涛</td><td>王强</td><td class="rea-qc-num">8</td><td class="rea-qc-num">8</td><td>2026-11-18 14:00~2026-11-25 14:00</td><td><span class="rea-dy-st ok"><i></i>执行完毕</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261110" data-state="执行完毕"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261110"></td><td class="rea-dy-name">清理单向用户20261110</td><td>添加超过 180 天</td><td>雅楠002</td><td>赵一 等 12 人</td><td class="rea-qc-num">64</td><td class="rea-qc-num">64</td><td>2026-11-10 09:00~2026-11-17 09:00</td><td><span class="rea-dy-st ok"><i></i>执行完毕</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261102" data-state="执行完毕"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261102"></td><td class="rea-dy-name">清理单向用户20261102</td><td>全部客户</td><td>18569299465</td><td>孙三 等 8 人</td><td class="rea-qc-num">0</td><td class="rea-qc-num">0</td><td>2026-11-02 11:00~2026-11-09 11:00</td><td><span class="rea-dy-st ok"><i></i>执行完毕</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20261021" data-state="已过期"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20261021"></td><td class="rea-dy-name">清理单向用户20261021</td><td>全部客户</td><td>韩涛</td><td>钱二 等 5 人</td><td class="rea-qc-num">21</td><td class="rea-qc-num">0</td><td>2026-10-21 15:00~2026-10-28 15:00</td><td><span class="rea-dy-st bad"><i></i>已过期</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
-    <tr data-name="清理单向用户20260928" data-state="执行完毕"><td class="rea-qc-check"><input type="checkbox" aria-label="选择 清理单向用户20260928"></td><td class="rea-dy-name">清理单向用户20260928</td><td>全部客户</td><td>雅楠002</td><td>周杰 等 2 人</td><td class="rea-qc-num">9</td><td class="rea-qc-num">9</td><td>2026-09-28 10:00~2026-10-05 10:00</td><td><span class="rea-dy-st ok"><i></i>执行完毕</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
+    <tr data-name="清理单向用户20261129" data-state="待执行" data-freq="每天 09:00" data-exec="李娜 等 4 人" data-total="" data-last="" data-period="2026-11-30 ~ 长期" data-cap="200" data-created="2026-11-29 20:15" data-creator="18569299465"><td class="rea-dy-name">清理单向用户20261129</td><td>每天 09:00</td><td>李娜 等 4 人</td><td class="rea-qc-num">—</td><td>—</td><td>2026-11-30 ~ 长期</td><td><span class="rea-dy-st wait"><i></i>待执行</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
+    <tr data-name="清理单向用户20261128" data-state="执行中" data-freq="每周一、周四 10:00" data-exec="张伟 等 6 人" data-total="1,284" data-last="11-28 10:03 · 删除 37" data-period="2026-11-28 ~ 长期" data-cap="200" data-created="2026-11-28 09:41" data-creator="18569299465"><td class="rea-dy-name">清理单向用户20261128</td><td>每周一、周四 10:00</td><td>张伟 等 6 人</td><td class="rea-qc-num">1,284</td><td>11-28 10:03 · 删除 37</td><td>2026-11-28 ~ 长期</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" data-qc-end>结束任务</a></td></tr>
+    <tr data-name="清理单向用户20261126" data-state="执行中" data-freq="每天 09:30" data-exec="李娜 等 3 人" data-total="246" data-last="11-29 09:31 · 删除 12" data-period="2026-11-26 ~ 2026-12-31" data-cap="100" data-created="2026-11-26 08:20" data-creator="18569299465"><td class="rea-dy-name">清理单向用户20261126</td><td>每天 09:30</td><td>李娜 等 3 人</td><td class="rea-qc-num">246</td><td>11-29 09:31 · 删除 12</td><td>2026-11-26 ~ 2026-12-31</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" data-qc-end>结束任务</a></td></tr>
+    <tr data-name="清理单向用户20261118" data-state="执行中" data-freq="每月 1 日 10:00" data-exec="王强" data-total="88" data-last="11-18 10:02 · 删除 88" data-period="2026-11-18 ~ 2027-05-18" data-cap="500" data-created="2026-11-18 09:30" data-creator="韩涛"><td class="rea-dy-name">清理单向用户20261118</td><td>每月 1 日 10:00</td><td>王强</td><td class="rea-qc-num">88</td><td>11-18 10:02 · 删除 88</td><td>2026-11-18 ~ 2027-05-18</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" data-qc-end>结束任务</a></td></tr>
+    <tr data-name="清理单向用户20261110" data-state="执行中" data-freq="每周五 15:00" data-exec="赵一 等 12 人" data-total="1,932" data-last="11-28 15:04 · 删除 104" data-period="2026-11-10 ~ 2026-11-30" data-cap="200" data-created="2026-11-10 11:08" data-creator="雅楠002"><td class="rea-dy-name">清理单向用户20261110</td><td>每周五 15:00</td><td>赵一 等 12 人</td><td class="rea-qc-num">1,932</td><td>11-28 15:04 · 删除 104</td><td>2026-11-10 ~ 2026-11-30</td><td><span class="rea-dy-st run"><i></i>执行中</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" data-qc-end>结束任务</a></td></tr>
+    <tr data-name="清理单向用户20261102" data-state="已结束" data-freq="每天 08:00" data-exec="孙三 等 8 人" data-total="305" data-last="11-09 08:02 · 删除 41" data-period="2026-11-02 ~ 2026-11-09" data-cap="100" data-created="2026-11-02 10:00" data-creator="18569299465"><td class="rea-dy-name">清理单向用户20261102</td><td>每天 08:00</td><td>孙三 等 8 人</td><td class="rea-qc-num">305</td><td>11-09 08:02 · 删除 41</td><td>2026-11-02 ~ 2026-11-09</td><td><span class="rea-dy-st end"><i></i>已结束</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
+    <tr data-name="清理单向用户20261021" data-state="已结束" data-freq="每周三 14:00" data-exec="钱二 等 5 人" data-total="61" data-last="10-28 14:01 · 删除 18" data-period="2026-10-21 ~ 2026-10-28" data-cap="200" data-created="2026-10-21 09:12" data-creator="韩涛"><td class="rea-dy-name">清理单向用户20261021</td><td>每周三 14:00</td><td>钱二 等 5 人</td><td class="rea-qc-num">61</td><td>10-28 14:01 · 删除 18</td><td>2026-10-21 ~ 2026-10-28</td><td><span class="rea-dy-st end"><i></i>已结束</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
+    <tr data-name="清理单向用户20261009" data-state="已结束" data-freq="单次 2026-10-09 10:00" data-exec="周杰 等 2 人" data-total="9" data-last="10-09 10:06 · 删除 9" data-period="2026-10-09 ~ 2026-10-09" data-cap="50" data-created="2026-10-09 09:26" data-creator="雅楠002"><td class="rea-dy-name">清理单向用户20261009</td><td>单次 2026-10-09 10:00</td><td>周杰 等 2 人</td><td class="rea-qc-num">9</td><td>10-09 10:06 · 删除 9</td><td>2026-10-09 ~ 2026-10-09</td><td><span class="rea-dy-st end"><i></i>已结束</span></td><td class="rea-dy-ops"><a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a></td></tr>
   </tbody>
 </table></div>
 <div class="rea-dy-pager"><span class="rea-dy-total" data-qc-total>共 8 条记录</span><span class="rea-dy-pages"><button type="button" class="on">1</button></span><span class="rea-dy-size">10 条/页</span><span class="rea-dy-jump">跳至<input type="text" inputmode="numeric" aria-label="页码">页</span></div>
 </script>
+
+<script type="text/plain" id="srcQcNew"><div class="rea-dy-head rea-dy-head--sub"><div class="rea-dy-crumb"><a href="#" data-qc-back>清理单向用户</a><span>/</span><span>新建任务</span></div><h1>新建任务</h1></div>
+<form class="rea-dy-form" data-qc-form novalidate>
+
+<section class="rea-dy-opgroup">
+  <h2>任务信息</h2>
+  <div class="rea-dy-row"><label class="rea-dy-lb" for="qcName"><i>*</i>任务名称</label><div class="rea-dy-ctl"><input id="qcName" maxlength="20" autocomplete="off" placeholder="请输入任务名称"><span class="rea-dy-count" data-qc-count-for="qcName">0/20</span><p class="rea-dy-err" data-qc-err="name" hidden>请填写任务名称</p></div></div>
+</section>
+
+<section class="rea-dy-opgroup">
+  <h2>清理设置</h2>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>单次执行上限<span class="rea-dy-help" tabindex="0" role="img" aria-label="单次执行上限口径">i<span class="rea-dy-tip">每名员工每一轮最多删除的客户数，超出的留到下一轮；撞到的上限同时受操作频率设置约束。</span></span></span><div class="rea-dy-ctl"><div class="rea-dy-opts" data-qc-cap><button type="button" class="rea-dy-opt" data-v="50">50</button><button type="button" class="rea-dy-opt" data-v="100">100</button><button type="button" class="rea-dy-opt on" data-v="200">200</button><button type="button" class="rea-dy-opt" data-v="500">500</button><button type="button" class="rea-dy-opt" data-v="自定义">自定义</button></div><input class="rea-dy-mini" inputmode="numeric" placeholder="请输入上限" aria-label="自定义单次执行上限" data-qc-cap-custom hidden><p class="rea-dy-err" data-qc-err="cap" hidden>请填写 1 以上的上限</p></div></div>
+</section>
+
+<section class="rea-dy-opgroup">
+  <h2>执行安排</h2>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>执行人员</span><div class="rea-dy-ctl"><div class="rea-dy-ms" data-qc-ms="org"><button type="button" class="rea-dy-ms-btn" aria-haspopup="listbox"><span class="ph">请选择执行人员</span></button><div class="panel" hidden><div class="grp">测试环境雅楠公司</div><label class="op"><input type="checkbox" value="18569299465">18569299465</label><label class="op"><input type="checkbox" value="雅楠002">雅楠002</label><div class="grp">销售部</div><label class="op"><input type="checkbox" value="韩涛">韩涛</label><label class="op"><input type="checkbox" value="张伯阳">张伯阳</label><div class="grp">客户成功部</div><label class="op"><input type="checkbox" value="罗鹏">罗鹏</label></div></div><p class="rea-dy-err" data-qc-err="org" hidden>请选择执行人员</p></div></div>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>执行频次</span><div class="rea-dy-ctl"><div class="rea-dy-opts" data-qc-freq><button type="button" class="rea-dy-opt" data-v="单次">单次</button><button type="button" class="rea-dy-opt" data-v="每天">每天</button><button type="button" class="rea-dy-opt on" data-v="每周">每周</button><button type="button" class="rea-dy-opt" data-v="每月">每月</button></div></div></div>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>执行时间</span><div class="rea-dy-ctl">
+    <div class="rea-dy-dt" data-qc-time="单次" hidden><input type="date" data-qc-single-date aria-label="执行日期"><input type="time" data-qc-single-time value="10:00" aria-label="执行时间"></div>
+    <div class="rea-dy-dt" data-qc-time="每天" hidden><input type="time" data-qc-daily-time value="10:00" aria-label="执行时间"></div>
+    <div class="rea-qc-week" data-qc-time="每周"><div class="rea-dy-opts" data-qc-week><button type="button" class="rea-dy-opt" data-v="周一">周一</button><button type="button" class="rea-dy-opt" data-v="周二">周二</button><button type="button" class="rea-dy-opt" data-v="周三">周三</button><button type="button" class="rea-dy-opt" data-v="周四">周四</button><button type="button" class="rea-dy-opt" data-v="周五">周五</button><button type="button" class="rea-dy-opt" data-v="周六">周六</button><button type="button" class="rea-dy-opt" data-v="周日">周日</button></div><input class="rea-dy-dt-time" type="time" value="10:00" aria-label="执行时间" data-qc-weekly-time></div>
+    <div class="rea-qc-week" data-qc-time="每月" hidden><span class="rea-dy-inline">每月<input class="rea-dy-num" inputmode="numeric" value="1" aria-label="每月几号" data-qc-month-day>日</span><input class="rea-dy-dt-time" type="time" value="10:00" aria-label="执行时间" data-qc-monthly-time></div>
+    <p class="rea-dy-err" data-qc-err="time" hidden>请选择执行时间</p>
+    <p class="rea-dy-err" data-qc-err="week" hidden>请选择星期几</p>
+    <p class="rea-dy-err" data-qc-err="day" hidden>请填写 1–28 之间的日期</p>
+  </div></div>
+  <div class="rea-dy-row" data-qc-period-row><span class="rea-dy-lb">有效期</span><div class="rea-dy-ctl"><span class="rea-dy-inline"><input class="rea-dy-date" type="date" data-qc-start aria-label="开始日期"><span data-qc-endwrap class="rea-qc-endwrap"><b class="rea-qc-span">~</b><input class="rea-dy-date" type="date" data-qc-end aria-label="结束日期"></span><span class="rea-qc-longwrap"><button type="button" class="rea-dy-switch" role="switch" aria-checked="true" aria-label="长期" data-qc-long><i></i></button>长期</span></span><p class="rea-dy-err" data-qc-err="period" hidden>结束日期不能早于开始日期</p></div></div>
+</section>
+
+<div class="rea-dy-actions"><button type="submit" class="rea-dy-btn rea-dy-primary">保存</button><button type="button" class="rea-dy-btn" data-qc-cancel>取消</button></div>
+</form>
+</script>
+
+<script type="text/plain" id="srcQcDetail"><div class="rea-dy-head rea-dy-head--sub"><div class="rea-dy-crumb"><a href="#" data-qc-back>清理单向用户</a><span>/</span><span>任务详情</span></div><h1>任务详情</h1></div>
+<section class="rea-dy-sec">
+  <div class="rea-dy-sec-h"><h2>任务信息</h2><span class="rea-dy-sec-actions"><button type="button" class="rea-dy-link" data-qc-snap>查看任务配置快照</button><button type="button" class="rea-dy-link rea-dy-danger" data-qc-end2>结束任务</button></span></div>
+  <dl class="rea-dy-info">
+    <div><dt>任务名称</dt><dd data-qc-f="name">清理单向用户20261128</dd></div>
+    <div><dt>任务类型</dt><dd>清理单向用户</dd></div>
+    <div><dt>任务状态</dt><dd data-qc-f="state">执行中</dd></div>
+    <div><dt>执行人员</dt><dd data-qc-f="exec">张伟 等 6 人</dd></div>
+    <div><dt>执行频次</dt><dd data-qc-f="freq">每周一、周四 10:00</dd></div>
+    <div><dt>有效期</dt><dd data-qc-f="period">2026-11-28 ~ 长期</dd></div>
+    <div><dt>单次执行上限</dt><dd data-qc-f="cap">200</dd></div>
+    <div><dt>创建人</dt><dd data-qc-f="creator">18569299465</dd></div>
+    <div><dt>创建时间</dt><dd data-qc-f="created">2026-11-28 09:41</dd></div>
+  </dl>
+</section>
+<section class="rea-dy-sec">
+  <div class="rea-dy-sec-h"><h2>执行记录</h2><button type="button" class="rea-dy-btn" data-qc-export>导出数据</button></div>
+  <div class="rea-qc-sum" data-qc-sum>累计删除 <b>1,284</b> 位 · 平均每轮 41 位 · 最近执行 2026-11-28 10:03</div>
+  <form class="rea-dy-filter rea-dy-filter--sm" data-qc-dfilter>
+    <div class="rea-dy-f"><label>执行时间</label><span class="rea-dy-range"><input type="date" aria-label="开始日期"><b>→</b><input type="date" aria-label="结束日期"></span></div>
+    <div class="rea-dy-f"><label for="qcDExec">执行人员</label><select id="qcDExec"><option value="">全部人员</option><option>张伟</option><option>李娜</option><option>王强</option></select></div>
+    <div class="rea-dy-f"><label for="qcDState">状态</label><select id="qcDState"><option value="">全部状态</option><option>成功</option><option>未执行</option><option>部分失败</option></select></div>
+    <div class="rea-dy-facts"><button type="submit" class="rea-dy-btn">查询</button></div>
+  </form>
+  <div class="rea-dy-tablewrap"><table class="rea-dy-table rea-qc-table">
+    <thead><tr><th>执行时间</th><th>执行员工</th><th class="rea-qc-num">识别单向客户</th><th class="rea-qc-num">已删除</th><th>状态</th><th class="rea-dy-ops">操作</th></tr></thead>
+    <tbody data-qc-records>
+      <tr><td>2026-11-28 10:03</td><td>张伟</td><td class="rea-qc-num">57</td><td class="rea-qc-num">37</td><td><span class="rea-dy-st ok"><i></i>成功</span></td><td class="rea-dy-ops"><a href="#" data-qc-round>查看</a></td></tr>
+      <tr><td>2026-11-28 10:02</td><td>李娜</td><td class="rea-qc-num">12</td><td class="rea-qc-num">12</td><td><span class="rea-dy-st ok"><i></i>成功</span></td><td class="rea-dy-ops"><a href="#" data-qc-round>查看</a></td></tr>
+      <tr><td>2026-11-25 10:04</td><td>张伟</td><td class="rea-qc-num">9</td><td class="rea-qc-num">9</td><td><span class="rea-dy-st ok"><i></i>成功</span></td><td class="rea-dy-ops"><a href="#" data-qc-round>查看</a></td></tr>
+      <tr><td>2026-11-24 10:01</td><td>王强</td><td class="rea-qc-num">—</td><td class="rea-qc-num">—</td><td><span class="rea-dy-st wait"><i></i>未执行 · 设备离线</span></td><td class="rea-dy-ops">—</td></tr>
+      <tr><td>2026-11-21 10:05</td><td>张伟</td><td class="rea-qc-num">23</td><td class="rea-qc-num">23</td><td><span class="rea-dy-st ok"><i></i>成功</span></td><td class="rea-dy-ops"><a href="#" data-qc-round>查看</a></td></tr>
+      <tr><td>2026-11-21 10:04</td><td>李娜</td><td class="rea-qc-num">6</td><td class="rea-qc-num">3</td><td><span class="rea-dy-st bad"><i></i>部分失败 · 3 位删除失败</span></td><td class="rea-dy-ops"><a href="#" data-qc-round>查看</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="rea-dy-pager"><span class="rea-dy-total" data-qc-recordtotal>共 6 条记录</span><span class="rea-dy-pages"><button type="button" class="on">1</button></span><span class="rea-dy-size">10 条/页</span></div>
+</section>
+
+<div class="rea-dy-modal rea-qc-modal" data-qc-roundmodal hidden role="dialog" aria-modal="true" aria-label="本轮删除的客户">
+  <div class="rea-dy-modal-box rea-dy-modal-box--md">
+    <div class="rea-dy-modal-h"><h3>本轮删除的客户</h3><button type="button" class="rea-dy-x" data-qc-roundclose aria-label="关闭">×</button></div>
+    <div class="rea-dy-modal-b">
+      <div class="rea-dy-modal-tools"><span class="rea-dy-cnt" data-qc-roundsub>2026-11-28 10:03 · 张伟 · 删除 37 位</span><button type="button" class="rea-dy-btn rea-dy-soft" data-qc-roundexport>导出</button></div>
+      <table class="rea-dy-table rea-qc-table">
+        <thead><tr><th>客户昵称</th><th>添加时间</th><th>删除时间</th><th>来源员工</th></tr></thead>
+        <tbody>
+          <tr><td>a客户</td><td>2026-08-12</td><td>2026-11-28 10:03</td><td>张伟</td></tr>
+          <tr><td>陈女士</td><td>2026-07-30</td><td>2026-11-28 10:03</td><td>张伟</td></tr>
+          <tr><td>王先生</td><td>2026-09-05</td><td>2026-11-28 10:03</td><td>张伟</td></tr>
+          <tr><td>刘小姐</td><td>2026-06-18</td><td>2026-11-28 10:03</td><td>张伟</td></tr>
+          <tr><td>赵先生</td><td>2026-10-02</td><td>2026-11-28 10:03</td><td>张伟</td></tr>
+        </tbody>
+      </table>
+      <div class="rea-dy-pager"><span class="rea-dy-total">共 37 条记录</span><span class="rea-dy-pages"><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button></span><span class="rea-dy-size">10 条/页</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="rea-op-drawer-mask" data-qc-snap-mask hidden></div>
+<aside class="rea-op-drawer" data-qc-snap-drawer hidden aria-label="任务配置快照">
+  <div class="rea-op-drawer-h"><h3>任务配置快照</h3><span class="sub" data-qc-snap-sub>—</span><button type="button" class="rea-op-drawer-x" data-qc-snap-close aria-label="关闭">×</button></div>
+  <div class="rea-op-drawer-b">
+    <div class="rea-op-group"><h4 class="rea-op-gtitle">任务信息</h4>
+      <div class="rea-op-field"><span class="rea-op-flabel">任务名称</span><span class="rea-op-fval" data-qc-snap-f="name">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">任务状态</span><span class="rea-op-fval" data-qc-snap-f="state">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">创建人</span><span class="rea-op-fval" data-qc-snap-f="creator">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">创建时间</span><span class="rea-op-fval" data-qc-snap-f="created">—</span></div>
+    </div>
+    <div class="rea-op-group"><h4 class="rea-op-gtitle">执行安排</h4>
+      <div class="rea-op-field"><span class="rea-op-flabel">执行人员</span><span class="rea-op-fval" data-qc-snap-f="exec">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">执行频次</span><span class="rea-op-fval" data-qc-snap-f="freq">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">有效期</span><span class="rea-op-fval" data-qc-snap-f="period">—</span></div>
+      <div class="rea-op-field"><span class="rea-op-flabel">单次执行上限</span><span class="rea-op-fval" data-qc-snap-f="cap">—</span></div>
+    </div>
+  </div>
+</aside>
+</script>
+
 
 <!-- 载体③·微信营销任务「视频号发布任务 · 详情」（2026-11-23）：现网这一页不在 37 页快照里
      （只抓到模块页与新建页），按现网截图的字段与列表补成这一块。壳由 reaSynthPages() 克隆
@@ -20903,12 +21016,16 @@ render();
     {id:'dytpl2',name:'汽车线索-日循环',creator:'韩涛',updated:'2026-11-22 16:05',cfg:{industry:'阿维塔\n大众',fwords:'多少钱、怎么选',publish:'15日内',commentTime:'7日内',sex:'不限',fans:'大于1000人',limit:'1000',send:'私信消息',msgtype:'AI生成',fixed:'',identity:'门店顾问',style:'专业严谨',cycle:'单次任务'}}
   ];
   var reaDyOpMode = '', reaDyOpTpl = null, reaDyOpSeed = null;
-  /* 企业微信任务 · 清理单向用户（2026-11-29）：快照里「企业微信任务」一组只有菜单项、
-     一页都没抓。首页由 reaSynthPages() 从「企业微信看板」克隆外壳、换成这一组后接上，
-     正文来自载体块 srcQcList。二级项的其余几项（群发客户等）现网有、原型里没有页，置灰。
-     新建／详情两页还没落地，列表页的按钮先给提示。不计入 37 页。 */
+  /* 企业微信任务 · 清理单向用户三页（2026-11-29）：快照里「企业微信任务」一组只有菜单项、
+     一页都没抓。三页都由 reaSynthPages() 从「企业微信看板」克隆外壳、换成这一组后接上，
+     正文来自载体块 srcQcList／srcQcNew／srcQcDetail。二级项的其余几项（群发客户等）
+     现网有、原型里没有页，置灰。不计入 37 页。 */
   var REA_QC_PAGE = '清理单向用户';
+  var REA_QC_NEW = REA_QC_PAGE + ' · 新建';
+  var REA_QC_DETAIL = REA_QC_PAGE + ' · 详情';
   var REA_QC_SRC = '企业微信看板';   // 克隆壳用的快照页（顶栏选中「微小助」，一级栏里有企业微信任务）
+  var reaQcSaved = [];   // 本次会话新建并保存的清理任务（列表页补行用，不落盘）
+  var reaQcRow = null;   // 列表点「详情」带过来的那一条任务
   /* 微信营销任务 · 视频号发布任务 · 详情（2026-11-23）：快照里只抓到模块页与新建页，
      详情没有源目录、不在 37 页内。壳由 reaSynthPages() 克隆「视频号发布任务」模块页
      （侧栏组与选中项都跟着来），正文来自载体块 srcWxVideoDetail；版式沿用快照的 AntD 类
@@ -30768,18 +30885,27 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
   border-top:2px solid #E5E8EF}
 `;
 
-  /* 企业微信任务 · 清理单向用户（2026-11-29）：在 REA_DY_CSS 之上只补这一页要用的零碎——
-     工具栏左右分置、勾选列、数字列右对齐、执行中的蓝点。取值仍只用 ADR-0082 token 表。 */
+  /* 企业微信任务 · 清理单向用户三页（2026-11-29）：在 REA_DY_CSS 之上只补这一页要用的零碎——
+     数字列右对齐、已结束的灰点、详情页的汇总行、新建页的星期组与日期输入。取值只用 ADR-0082 token 表。 */
   var REA_QC_CSS = `
-.rea-qc-bar{justify-content:space-between;align-items:center}
-.rea-qc-batch{color:#FF4D4F}
-.rea-qc-batch:disabled{color:#B7BCC4;cursor:not-allowed;text-decoration:none}
-.rea-qc-check{width:40px;padding-right:0!important}
-.rea-qc-check input{width:15px;height:15px;margin:0;accent-color:#1677FF;cursor:pointer;vertical-align:middle}
 .rea-qc-table th,.rea-qc-table td{padding-left:10px;padding-right:10px}
 .rea-qc-num{text-align:right;font-variant-numeric:tabular-nums}
 .rea-dy-table .rea-dy-st.run i{background:#1677FF}
-.rea-qc-modal .rea-dy-modal-box{width:520px}
+.rea-dy-table .rea-dy-st.end i{background:#8F959E}
+.rea-dy-table .rea-dy-st.wait i{background:#FAAD14}
+.rea-qc-sum{margin:0 0 12px;color:#646A73;font-size:13px;line-height:20px}
+.rea-qc-sum b{color:#1F2329;font-weight:600;font-variant-numeric:tabular-nums}
+.rea-qc-confirm{width:520px}
+.rea-dy-modal-tools .rea-dy-cnt{margin-right:auto}
+.rea-qc-week{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.rea-qc-span{color:#8F959E;font-weight:400}
+.rea-qc-endwrap{display:inline-flex;align-items:center;gap:6px}
+.rea-qc-endwrap[hidden]{display:none}
+.rea-qc-longwrap{display:inline-flex;align-items:center;gap:8px;color:#646A73;font-size:13px;white-space:nowrap}
+.rea-qc-longwrap .rea-dy-switch{margin-top:0}
+.rea-dy-date,.rea-dy-dt-time{height:36px;padding:0 12px;border:1px solid #E5E8EF;border-radius:8px;
+  background:#fff;color:#1F2329;font:inherit;font-size:14px;outline:none}
+.rea-dy-date:focus,.rea-dy-dt-time:focus{border-color:#1677FF;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
 `;
 
   /* 覆盖页「新小红书运营 · 新建」专用样式（2026-10-22 六卡片重做）。
@@ -39068,77 +39194,246 @@ if(PAGE==="detail"){
 })();`;
   }
 
-  /* 企业微信任务 · 清理单向用户（2026-11-29）首页的交互：查询／重置、勾选与批量删除、
-     行内删除二次确认、分页选中态。新建任务与任务详情两页还没进原型，先给提示。 */
-  function reaQcJs(){
+  /* 企业微信任务 · 清理单向用户三页（2026-11-29）的交互：列表的查询／删除／结束任务，
+     新建页的六项设置与校验（保存后把任务带回列表，会话内有效），
+     详情页的任务信息回显、配置快照抽屉、一轮删除明细与结束任务。 */
+  function reaQcJs(page){
     return String.raw`(function(){
-var $=function(s,r){return (r||document).querySelector(s)};
-var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var PAGE=${reaJson(page)},LIST=${reaJson(REA_QC_PAGE)},NEWP=${reaJson(REA_QC_NEW)},DET=${reaJson(REA_QC_DETAIL)};
+var SAVED=window.__REA_QC_SAVED||[],ROW=window.__REA_QC_ROW||null;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function go(n){parent.postMessage({reaPage:n},"*")}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function toast(t){var d=$(".rea-dy-toast");if(!d){d=document.createElement("div");d.className="rea-dy-toast";document.body.appendChild(d)}
   d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on")},1800)}
-var body=$("[data-qc-rows]"),rows=$$("[data-qc-rows] tr");
-var all=$("[data-qc-all]"),batch=$("[data-qc-batch]");
-function live(){return rows.filter(function(tr){return !tr.hidden})}
-function picked(){return live().filter(function(tr){var b=tr.querySelector("input[type=checkbox]");return b&&b.checked})}
-function syncTotal(){$("[data-qc-total]").textContent="共 "+rows.length+" 条记录"}
-function syncBatch(){
-  var p=picked();
-  batch.disabled=!p.length;
-  if(all){
-    var l=live(),n=l.length&&l.every(function(tr){var b=tr.querySelector("input[type=checkbox]");return b&&b.checked});
-    all.checked=!!n;all.indeterminate=!!p.length&&!n;
-  }
-}
-function drop(list){
-  list.forEach(function(tr){
-    var at=rows.indexOf(tr);if(at>=0)rows.splice(at,1);
-    if(tr.parentNode)tr.parentNode.removeChild(tr);
-  });
-  syncTotal();syncBatch();
-}
-function confirmDel(list,msg){
-  if(!list.length)return;
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
+function confirmBox(msg,okText,danger,onYes){
   var m=document.createElement("div");m.className="rea-dy-modal rea-qc-modal";
-  m.innerHTML='<div class="rea-dy-modal-box"><div class="rea-dy-confirm"><p>'+msg+'</p><div><button type="button" class="rea-dy-btn" data-no>取消</button><button type="button" class="rea-dy-btn rea-dy-danger-btn" data-yes>删除</button></div></div></div>';
+  m.innerHTML='<div class="rea-dy-modal-box rea-qc-confirm"><div class="rea-dy-confirm"><p>'+msg+'</p><div><button type="button" class="rea-dy-btn" data-no>取消</button><button type="button" class="rea-dy-btn '+(danger?"rea-dy-danger-btn":"rea-dy-primary")+'" data-yes>'+okText+'</button></div></div></div>';
   document.body.appendChild(m);
   function close(){m.parentNode.removeChild(m)}
   $("[data-no]",m).addEventListener("click",close);
   m.addEventListener("click",function(e){if(e.target===m)close()});
-  $("[data-yes]",m).addEventListener("click",function(){drop(list);close();toast("已删除 "+list.length+" 条任务")});
+  $("[data-yes]",m).addEventListener("click",function(){close();onYes()});
 }
-$("[data-qc-filter]").addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=($("#qcFName").value||"").replace(/^\s+|\s+$/g,""),state=$("#qcFState").value;
-  rows.forEach(function(tr){
-    var okN=!name||(tr.getAttribute("data-name")||"").indexOf(name)>=0;
-    var okS=!state||tr.getAttribute("data-state")===state;
-    tr.hidden=!(okN&&okS);
+function one(sel,after){
+  $$(sel+" .rea-dy-opt").forEach(function(b){b.addEventListener("click",function(){
+    $$(sel+" .rea-dy-opt").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");if(after)after(b.getAttribute("data-v"));
+  })});
+}
+function chosen(sel){var b=$(sel+" .rea-dy-opt.on");return b?b.getAttribute("data-v"):""}
+
+/* ---------------- 列表页 ---------------- */
+if(PAGE==="list"){
+  var tb=$("[data-qc-rows]"),totalEl=$("[data-qc-total]");
+  function rows(){return $$("tr",tb)}
+  function syncTotal(){totalEl.textContent="共 "+rows().length+" 条记录"}
+  function statusHtml(s){
+    return '<span class="rea-dy-st '+(s==="执行中"?"run":(s==="待执行"?"wait":"end"))+'"><i></i>'+esc(s)+'</span>';
+  }
+  function opsHtml(s){
+    return s==="执行中"
+      ? '<a href="#" data-qc-detail>详情</a><a href="#" data-qc-end>结束任务</a>'
+      : '<a href="#" data-qc-detail>详情</a><a href="#" class="rea-dy-danger" data-qc-del>删除</a>';
+  }
+  SAVED.forEach(function(r){
+    var st=r.state||"待执行",tr=document.createElement("tr");
+    tr.setAttribute("data-name",r.name||"");tr.setAttribute("data-state",st);
+    tr.setAttribute("data-freq",r.freq||"");tr.setAttribute("data-exec",r.exec||"");
+    tr.setAttribute("data-total","");tr.setAttribute("data-last","");
+    tr.setAttribute("data-period",r.period||"");tr.setAttribute("data-cap",r.cap||"");
+    tr.setAttribute("data-created",r.created||"");tr.setAttribute("data-creator",r.creator||"");
+    tr.innerHTML='<td class="rea-dy-name">'+esc(r.name)+'</td><td>'+esc(r.freq)+'</td><td>'+esc(r.exec)+'</td>'
+      +'<td class="rea-qc-num">—</td><td>—</td><td>'+esc(r.period)+'</td>'
+      +'<td>'+statusHtml(st)+'</td><td class="rea-dy-ops">'+opsHtml(st)+'</td>';
+    tb.insertBefore(tr,tb.firstChild);
   });
-  syncBatch();
-});
-$("[data-qc-reset]").addEventListener("click",function(){
-  $("[data-qc-filter]").reset();
-  rows.forEach(function(tr){tr.hidden=false});
-  syncBatch();
-});
-if(all)all.addEventListener("change",function(){
-  live().forEach(function(tr){var b=tr.querySelector("input[type=checkbox]");if(b)b.checked=all.checked});
-  syncBatch();
-});
-body.addEventListener("change",function(e){
-  if(e.target&&e.target.type==="checkbox")syncBatch();
-});
-batch.addEventListener("click",function(){
-  var p=picked();
-  confirmDel(p.slice(),"删除选中的 "+p.length+" 条任务？删除后不可恢复。");
-});
-$$("[data-qc-del]").forEach(function(a){a.addEventListener("click",function(e){
-  e.preventDefault();confirmDel([a.closest("tr")],"删除这条任务？删除后不可恢复。")})});
-$$("[data-qc-detail]").forEach(function(a){a.addEventListener("click",function(e){
-  e.preventDefault();toast("任务详情页下一轮补上")})});
-$("[data-qc-new]").addEventListener("click",function(){toast("新建任务页下一轮补上")});
-$$(".rea-dy-pages button").forEach(function(b){b.addEventListener("click",function(){
-  $$(".rea-dy-pages button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")})});
+  syncTotal();
+  function rowOf(tr){
+    return {name:tr.getAttribute("data-name"),state:tr.getAttribute("data-state"),
+      freq:tr.getAttribute("data-freq"),exec:tr.getAttribute("data-exec"),
+      total:tr.getAttribute("data-total"),last:tr.getAttribute("data-last"),
+      period:tr.getAttribute("data-period"),cap:tr.getAttribute("data-cap"),
+      created:tr.getAttribute("data-created"),creator:tr.getAttribute("data-creator")};
+  }
+  tb.addEventListener("click",function(e){
+    var a=e.target.closest?e.target.closest("a"):null;if(!a)return;
+    var tr=a.closest("tr");
+    if(a.hasAttribute("data-qc-detail")){
+      e.preventDefault();parent.postMessage({reaPage:DET,reaQcRow:rowOf(tr)},"*");return;
+    }
+    if(a.hasAttribute("data-qc-del")){
+      e.preventDefault();
+      confirmBox("删除这条任务？已删除的客户不受影响，删除后不可恢复。","删除",true,function(){
+        tr.parentNode.removeChild(tr);syncTotal();toast("已删除");
+      });return;
+    }
+    if(a.hasAttribute("data-qc-end")){
+      e.preventDefault();
+      confirmBox("结束这个任务？结束后不再自动执行，已删除的客户不受影响。","结束任务",false,function(){
+        tr.setAttribute("data-state","已结束");
+        tr.children[6].innerHTML=statusHtml("已结束");
+        tr.children[7].innerHTML=opsHtml("已结束");
+        toast("任务已结束");
+      });
+    }
+  });
+  $("[data-qc-filter]").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=($("#qcFName").value||"").replace(/^\s+|\s+$/g,""),state=$("#qcFState").value;
+    rows().forEach(function(tr){
+      var okN=!name||(tr.getAttribute("data-name")||"").indexOf(name)>=0;
+      var okS=!state||tr.getAttribute("data-state")===state;
+      tr.hidden=!(okN&&okS);
+    });
+  });
+  $("[data-qc-reset]").addEventListener("click",function(){
+    $("[data-qc-filter]").reset();rows().forEach(function(tr){tr.hidden=false});
+  });
+  $("[data-qc-new]").addEventListener("click",function(){go(NEWP)});
+  $$(".rea-dy-pages button").forEach(function(b){b.addEventListener("click",function(){
+    $$(".rea-dy-pages button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")})});
+}
+
+/* ---------------- 新建页 ---------------- */
+if(PAGE==="new"){
+  var now=new Date();
+  $("#qcName").value="清理单向用户"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
+  $("[data-qc-start]").value=ymd(now);
+  $("[data-qc-single-date]").value=ymd(now);
+  $("[data-qc-end]").value=ymd(new Date(now.getTime()+30*864e5));
+  function syncNameCount(){var el=$("[data-qc-count-for=qcName]");if(el)el.textContent=$("#qcName").value.length+" / 20"}
+  $("#qcName").addEventListener("input",syncNameCount);syncNameCount();
+
+  var capInput=$("[data-qc-cap-custom]");
+  function syncCap(){$("[data-qc-cap-custom]").hidden=chosen("[data-qc-cap]")!=="自定义"}
+  one("[data-qc-cap]",syncCap);
+
+  var ms=$("[data-qc-ms=org]"),msBtn=$(".rea-dy-ms-btn",ms),panel=$(".panel",ms);
+  msBtn.addEventListener("click",function(e){e.stopPropagation();panel.hidden=!panel.hidden});
+  document.addEventListener("click",function(e){if(!ms.contains(e.target))panel.hidden=true});
+  function orgVals(){return $$("input:checked",panel).map(function(i){return i.value})}
+  function syncOrg(){
+    var v=orgVals();
+    msBtn.innerHTML=v.length
+      ? '<span class="chip">'+v.slice(0,2).map(esc).join("、")+(v.length>2?" 等 "+v.length+" 人":"")+'</span>'
+      : '<span class="ph">请选择执行人员</span>';
+  }
+  panel.addEventListener("change",syncOrg);
+
+  var freq="每周";
+  function syncTime(){
+    $$("[data-qc-time]").forEach(function(el){el.hidden=el.getAttribute("data-qc-time")!==freq});
+    $("[data-qc-period-row]").hidden=(freq==="单次");
+  }
+  one("[data-qc-freq]",function(v){freq=v;syncTime()});
+  syncTime();
+
+  $$("[data-qc-week] .rea-dy-opt").forEach(function(b){b.addEventListener("click",function(){b.classList.toggle("on")})});
+  function weekVals(){return $$("[data-qc-week] .rea-dy-opt.on").map(function(b){return b.getAttribute("data-v")})}
+
+  var longOn=true,endwrap=$("[data-qc-endwrap]"),sw=$("[data-qc-long]");
+  function syncLong(){longOn=sw.getAttribute("aria-checked")==="true";endwrap.hidden=longOn}
+  sw.addEventListener("click",function(){sw.setAttribute("aria-checked",longOn?"false":"true");syncLong()});
+  syncLong();
+
+  function err(k,on){var p=$('[data-qc-err="'+k+'"]');if(p)p.hidden=!on;if(on)bad=true}
+  var bad=false;
+  $("[data-qc-form]").addEventListener("submit",function(e){
+    e.preventDefault();bad=false;
+    var name=$("#qcName").value.replace(/^\s+|\s+$/g,"");
+    err("name",!name);
+    var org=orgVals();err("org",!org.length);
+    err("week",freq==="每周"&&!weekVals().length);
+    var day=parseInt($("[data-qc-month-day]").value||"",10);
+    err("day",freq==="每月"&&!(day>=1&&day<=28));
+    var singleDate=$("[data-qc-single-date]").value||"";
+    var timeInput=freq==="单次"?null:$("[data-qc-"+(freq==="每天"?"daily":freq==="每周"?"weekly":"monthly")+"-time]");
+    err("time",freq==="单次"?!singleDate:!(timeInput&&timeInput.value));
+    var cap=chosen("[data-qc-cap]"),capN=cap==="自定义"?parseInt(capInput.value,10):parseInt(cap,10);
+    err("cap",!(capN>=1));
+    var start=$("[data-qc-start]").value||"",end=$("[data-qc-end]").value||"";
+    err("period",freq!=="单次"&&(!start||(!longOn&&(!end||end<start))));
+    if(bad)return;
+    var freqText,periodText;
+    if(freq==="单次"){
+      freqText="单次 "+singleDate+" "+$("[data-qc-single-time]").value;
+      periodText=singleDate+" ~ "+singleDate;
+    } else {
+      periodText=start+" ~ "+(longOn?"长期":end);
+      if(freq==="每天")freqText="每天 "+$("[data-qc-daily-time]").value;
+      else if(freq==="每周")freqText="每"+weekVals().join("、")+" "+$("[data-qc-weekly-time]").value;
+      else freqText="每月 "+day+" 日 "+$("[data-qc-monthly-time]").value;
+    }
+    var exec=org.length===1?org[0]:(org[0]+" 等 "+org.length+" 人");
+    var row={name:name,freq:freqText,exec:exec,period:periodText,state:"待执行",cap:String(capN),
+      created:ymd(new Date())+" "+hm(new Date()),creator:"18569299465"};
+    toast("任务已保存");
+    setTimeout(function(){parent.postMessage({reaPage:LIST,reaQcSave:row},"*")},600);
+  });
+  $$("[data-qc-cancel],[data-qc-back]").forEach(function(b){
+    b.addEventListener("click",function(e){e.preventDefault();go(LIST)})});
+}
+
+/* ---------------- 详情页 ---------------- */
+if(PAGE==="detail"){
+  function dd(k){return $('[data-qc-f="'+k+'"]')}
+  function txt(el){return el?(el.textContent||"").replace(/^\s+|\s+$/g,""):""}
+  if(ROW){
+    ["name","state","exec","freq","period","cap","creator","created"].forEach(function(k){
+      var el=dd(k);if(el&&ROW[k])el.textContent=ROW[k];
+    });
+    if(ROW.state==="待执行"){
+      $("[data-qc-sum]").innerHTML="累计删除 <b>0</b> 位 · 尚未执行";
+      $("[data-qc-records]").innerHTML='<tr><td colspan="6"><div class="rea-dy-empty"><span class="ic"></span>暂无执行记录</div></td></tr>';
+      $("[data-qc-recordtotal]").textContent="共 0 条记录";
+      $("[data-qc-end2]").hidden=true;
+    } else {
+      $("[data-qc-sum]").innerHTML="累计删除 <b>"+esc(ROW.total||"0")+"</b> 位"
+        +(ROW.last?" · 最近执行 "+esc(ROW.last.split(" · ")[0]):"");
+      if(ROW.state==="已结束")$("[data-qc-end2]").hidden=true;
+    }
+  }
+  var rm=$("[data-qc-roundmodal]");
+  function closeRound(){rm.hidden=true}
+  $$("[data-qc-round]").forEach(function(a){a.addEventListener("click",function(e){
+    e.preventDefault();
+    var tds=a.closest("tr").children;
+    $("[data-qc-roundsub]").textContent=tds[0].textContent+" · "+tds[1].textContent+" · 删除 "+tds[3].textContent+" 位";
+    rm.hidden=false;
+  })});
+  $("[data-qc-roundclose]").addEventListener("click",closeRound);
+  rm.addEventListener("click",function(e){if(e.target===rm)closeRound()});
+  $("[data-qc-roundexport]").addEventListener("click",function(){toast("已导出")});
+
+  var snapMask=$("[data-qc-snap-mask]"),snap=$("[data-qc-snap-drawer]");
+  function openSnap(){
+    ["name","state","creator","created","exec","freq","period","cap"].forEach(function(k){
+      var el=$('[data-qc-snap-f="'+k+'"]',snap);if(el)el.textContent=txt(dd(k))||"—";
+    });
+    $("[data-qc-snap-sub]",snap).textContent=txt(dd("name"));
+    snapMask.hidden=false;snap.hidden=false;
+  }
+  function closeSnap(){snapMask.hidden=true;snap.hidden=true}
+  $("[data-qc-snap]").addEventListener("click",openSnap);
+  $("[data-qc-snap-close]").addEventListener("click",closeSnap);
+  snapMask.addEventListener("click",closeSnap);
+
+  $("[data-qc-end2]").addEventListener("click",function(){
+    confirmBox("结束这个任务？结束后不再自动执行，已删除的客户不受影响。","结束任务",false,function(){
+      var el=dd("state");if(el)el.textContent="已结束";
+      $("[data-qc-end2]").hidden=true;toast("任务已结束");
+    });
+  });
+  $("[data-qc-export]").addEventListener("click",function(){toast("已导出数据")});
+  $("[data-qc-dfilter]").addEventListener("submit",function(e){e.preventDefault();toast("已按筛选条件查询")});
+  $$("[data-qc-back]").forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();go(LIST)})});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeRound();closeSnap()}});
+}
 })();`;
   }
 
@@ -40664,9 +40959,12 @@ draw();
     [REA_DY_OP_PAGE]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_OP_CSS, js: function(){ return reaDyOpJs('list'); } },
     [REA_DY_OP_NEW]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_OP_CSS, js: function(){ return reaDyOpJs('new'); } },
     [REA_DY_OP_DETAIL]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_OP_CSS, js: function(){ return reaDyOpJs('detail'); } },
-    /* 企业微信任务 · 清理单向用户（2026-11-29）：运行时合成页，正文已随 rest 拼好，
-       这里只登记样式与交互；新建／详情两页还没落地，列表页的按钮先给提示。 */
-    [REA_QC_PAGE]: { css: REA_DY_CSS + REA_QC_CSS, js: reaQcJs },
+    /* 企业微信任务 · 清理单向用户三页（2026-11-29）：运行时合成页，正文已随 rest 拼好，
+       这里只登记样式与交互。新建页复用抖音运营那套表单件（分组、选项、多选、开关），
+       详情页另加配置快照抽屉的样式。 */
+    [REA_QC_PAGE]: { css: REA_DY_CSS + REA_QC_CSS, js: function(){ return reaQcJs('list'); } },
+    [REA_QC_NEW]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS, js: function(){ return reaQcJs('new'); } },
+    [REA_QC_DETAIL]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_OP_CSS, js: function(){ return reaQcJs('detail'); } },
     /* 三张内容型任务的列表（2026-11-13）：「群发内容」固定一枚「查看」，点开预览发送内容；
        群发群组原本没有这一列，补在「群发内容数量」前面。 */
     '发圈': { css: REA_FQ_DETAIL_CSS + REA_WX_SNAP_CSS, js: function(){ return reaWxListJs('发圈'); } },
@@ -40800,8 +41098,8 @@ draw();
           在 reaNavJs 里落 .rea-off，与现网「点不了」一致）；
        ③ 一级栏选中态从数据看板挪到企业微信任务上，二级点亮清理单向用户。
      正文整段换掉 <main> 里的内容，保留 main 开标签与页面末尾的帮助浮层。 */
-  function reaQcRest(base, body){
-    var r = base;
+  function reaQcRest(base, body, active){
+    var r = base, act = active || REA_QC_PAGE;
     r = r.replace('<div class="ykSideTwoColSecondaryHeader">数据看板</div>',
                   '<div class="ykSideTwoColSecondaryHeader">企业微信任务</div>');
     var ulOpen = '<ul class="ykSideList ykSideTwoColSecondaryList">';
@@ -40810,7 +41108,7 @@ draw();
       var items = ['群发客户', '群发客户群', '批量加客户', REA_QC_PAGE,
                    '群成员', '群信息变更', '群设置', '新建群聊'], h = '';
       for (var i = 0; i < items.length; i++){
-        var on = items[i] === REA_QC_PAGE;
+        var on = items[i] === act;
         h += '<li class="ykMenuItemLi" data-level="2"><div class="' + (on ? 'ykMenuItemRow ykActive' : 'ykMenuItemRow') + '"'
           + (on ? ' aria-current="page"' : '') + '><span class="ykMenuText" title="' + items[i] + '">'
           + items[i] + '</span></div></li>';
@@ -40953,13 +41251,20 @@ draw();
     } else {
       reaWarn('抖音营销三页合成失败：快照里找不到「' + REA_DY_SRC + '」页');
     }
-    /* 企业微信任务 · 清理单向用户：这一组在 37 页快照里一页都没抓（只有一级菜单项）。
-       壳从「企业微信看板」克隆，二级组换成企业微信任务，正文来自载体块 srcQcList。 */
+    /* 企业微信任务 · 清理单向用户三页：这一组在 37 页快照里一页都没抓（只有一级菜单项）。
+       壳从「企业微信看板」克隆，二级组换成企业微信任务，正文分别来自
+       srcQcList／srcQcNew／srcQcDetail；子页的二级项照旧点亮模块页。 */
     var qc = find(REA_QC_SRC);
     if (qc){
-      P.pages.push({ name: REA_QC_PAGE, rest: reaQcRest(qc.rest, docOf('srcQcList')) });
+      var qcBodies = {};
+      qcBodies[REA_QC_PAGE] = docOf('srcQcList');
+      qcBodies[REA_QC_NEW] = docOf('srcQcNew');
+      qcBodies[REA_QC_DETAIL] = docOf('srcQcDetail');
+      [REA_QC_PAGE, REA_QC_NEW, REA_QC_DETAIL].forEach(function(n){
+        P.pages.push({ name: n, rest: reaQcRest(qc.rest, qcBodies[n], REA_QC_PAGE) });
+      });
     } else {
-      reaWarn('「清理单向用户」页合成失败：快照里找不到「' + REA_QC_SRC + '」页');
+      reaWarn('「清理单向用户」三页合成失败：快照里找不到「' + REA_QC_SRC + '」页');
     }
     /* 视频号发布任务 · 详情（2026-11-23）：快照里只有模块页与新建页，详情没有源目录。
        壳克隆模块页——侧栏的微信营销任务组与「视频号发布任务」选中态都是现成的；
@@ -40999,6 +41304,13 @@ draw();
       if (mb) return mb;
     }
     /* 素材库列表只补一列「使用情况」：从详情页返回时恢复离开前的滚动位置 */
+    /* 清理单向用户：新建保存的任务带回列表页；列表点「详情」带过来的那一条由详情页回显。 */
+    if (name === REA_QC_PAGE){
+      return 'window.__REA_QC_SAVED=' + reaJson(reaQcSaved) + ';';
+    }
+    if (name === REA_QC_DETAIL){
+      return 'window.__REA_QC_ROW=' + reaJson(reaQcRow) + ';';
+    }
     if (name === REA_MAT_LIST && reaMatLibState){
       return 'window.__REA_ML_STATE=' + reaJson(reaMatLibState) + ';';
     }
@@ -42220,6 +42532,10 @@ document.addEventListener('click',function(event){
       return;
     }
     if (d.reaXnTask) reaXnTask = d.reaXnTask;
+    /* 清理单向用户：新建保存 → 落进会话任务集，列表页排在第一条（不落盘）；
+       列表点「详情」→ 先收下那一条，详情页用它回显任务信息。 */
+    if (d.reaQcSave) reaQcSaved.unshift(d.reaQcSave);
+    if (d.reaQcRow) reaQcRow = d.reaQcRow;
     /* 抖音运营 · 新建保存 → 落进会话任务集，列表页排在第一条（不落盘，刷新回原样）；
        列表点「详情」→ 先收下那一条，详情页用它回显。 */
     if (d.reaDyOpSave) reaDyOpSaved.unshift(d.reaDyOpSave);
