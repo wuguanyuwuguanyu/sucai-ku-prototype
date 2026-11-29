@@ -39299,7 +39299,7 @@ if(PAGE==="list"){
 if(PAGE==="new"){
   var now=new Date();
   $("#qcName").value="清理单向用户"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
-  $("[data-qc-notify-date]").value=ymd(now);
+  $("[data-qc-notify-date]").value=ymd(new Date(now.getTime()+864e5));
   $("[data-qc-notify-time]").value="10:00";
   $("[data-qc-end-date]").value=ymd(new Date(now.getTime()+30*864e5));
   $("[data-qc-end-time]").value="23:59";
@@ -39330,7 +39330,8 @@ if(PAGE==="new"){
   one("[data-qc-cycle]",function(v){cycle=v;syncWhen()});
   syncWhen();
 
-  function err(k,on){var p=$('[data-qc-err="'+k+'"]');if(p)p.hidden=!on;if(on)bad=true}
+  function errText(k,on,msg){var p=$('[data-qc-err="'+k+'"]');if(p){p.hidden=!on;if(on&&msg)p.textContent=msg}if(on)bad=true}
+  function err(k,on){errText(k,on)}
   var bad=false;
   $("[data-qc-form]").addEventListener("submit",function(e){
     e.preventDefault();bad=false;
@@ -39344,11 +39345,20 @@ if(PAGE==="new"){
     var every=parseInt($("[data-qc-every]").value||"",10),everyTime=$("[data-qc-every-time]").value||"";
     var endDate=$("[data-qc-end-date]").value||"",endTime=$("[data-qc-end-time]").value||"";
 
-    if(cycle==="单次任务") err("notify",!(notifyDate&&notifyTime));
+    var nowStr=ymd(new Date())+" "+hm(new Date());
+    if(cycle==="单次任务"){
+      if(!notifyDate||!notifyTime) errText("notify",true,"请选择通知时间");
+      else if(notifyDate+" "+notifyTime<=nowStr) errText("notify",true,"通知时间需晚于当前时间");
+      else errText("notify",false);
+    }
     if(cycle==="周循环") err("week",!(weekday&&weekTime));
     if(cycle==="月循环") err("month",!(monthDay&&monthTime));
     if(cycle==="自定义循环") err("every",!(every>=1&&everyTime));
-    if(cycle!=="单次任务") err("end",!(endDate&&endTime));
+    if(cycle!=="单次任务"){
+      if(!endDate||!endTime) errText("end",true,"请选择截止时间");
+      else if(endDate+" "+endTime<=nowStr) errText("end",true,"截止时间需晚于当前时间");
+      else errText("end",false);
+    }
 
     var cap=chosen("[data-qc-cap]"),capN=cap==="自定义"?parseInt(capInput.value,10):parseInt(cap,10);
     err("cap",!(capN>=1));
