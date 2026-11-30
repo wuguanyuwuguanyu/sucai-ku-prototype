@@ -3975,6 +3975,36 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 
 /* ---- 选素材：选择位在行首，与右侧展开箭头分得开，减少误触 ---- */
 .cwp-row>.cwp-add{margin-right:6px}
+
+/* ---------------- 清理单向用户任务详情（App 员工端，2026-11-30）----------------
+   版式照产品给的截图：返回、任务名、白卡「任务预览」＋状态、任务信息五行、吸底「立即执行」。
+   视觉仍走任务页那一族（浅紫雾顶、白卡大圆角、紫→蓝渐变图标），不另起一套。 */
+#host-qc{background:linear-gradient(180deg,#E9EBFC 0%,#F2F4FE 52%,#F8F9FE 100%)}
+.qc-top{position:relative;z-index:2;display:flex;align-items:center;height:56px;padding:2px 12px 0 4px}
+.qc-backbtn{display:flex;align-items:center;gap:3px;height:44px;padding:0 12px 0 6px;border-radius:22px;
+  font-size:16px;font-weight:600;color:#1B2B55;position:relative;overflow:hidden}
+.qc-bic{display:flex}
+.qc-scroll{position:relative;z-index:1;display:flex;flex-direction:column;padding:6px 16px 16px}
+.qc-name{display:flex;align-items:center;gap:11px;padding:2px 2px 18px}
+.qc-ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  color:#fff;background:linear-gradient(140deg,#9B7BFF,#6B5BFF);box-shadow:0 10px 20px -14px rgba(107,91,255,.9)}
+.qc-name h3{font-size:21px;font-weight:700;line-height:1.28;color:#102953;letter-spacing:.01em;min-width:0}
+.qc-card{flex:1 0 auto;background:#fff;border-radius:22px;padding:20px 18px 22px;
+  box-shadow:0 18px 36px -30px rgba(46,72,150,.95)}
+.qc-cardh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qc-cardh h4{font-size:18px;font-weight:700;color:#102953;letter-spacing:.01em}
+.qc-status{flex:none;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;
+  color:#F2545B;background:#FFF3F4;border:1px solid rgba(242,84,91,.55)}
+.qc-dash{margin:16px 0 18px;border-top:2px dashed #E4E8F4}
+.qc-h{font-size:16px;font-weight:700;color:#102953;margin-bottom:4px}
+.qc-info>div{display:flex;align-items:flex-start;gap:16px;padding:10px 0}
+.qc-info dt{flex:none;width:72px;font-size:14px;color:#8C9BB8}
+.qc-info dd{flex:1;min-width:0;margin:0;text-align:right;font-size:14px;font-weight:600;color:#1B2B55;
+  line-height:1.5;word-break:break-all}
+.qc-foot{flex:none;position:relative;z-index:6;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+.qc-run{width:100%;height:52px;border-radius:999px;background:var(--primary);color:#fff;font-size:16px;
+  font-weight:600;letter-spacing:.02em;position:relative;overflow:hidden;font-family:var(--f);
+  box-shadow:0 14px 26px -16px rgba(90,84,249,.85)}
 </style>
 </head>
 <body>
@@ -4199,6 +4229,37 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5.6" x2="12" y2="18.4"/><line x1="5.6" y1="12" x2="18.4" y2="12"/></svg>
           </button>
           <div class="hv-tab" id="tkTab"></div>
+        </section>
+
+        <!-- 清理单向用户任务详情（App 员工端，2026-11-30）：任务页「需处理」里的清理单向用户卡片
+             点进来。版式照产品给的截图——返回、任务名、白卡「任务预览」＋状态、任务信息五行、
+             吸底「立即执行」。执行仍在企业微信里完成，点按钮只唤起企微并给一句 Snackbar。 -->
+        <section class="screen" id="host-qc">
+          <div class="tk-glow"></div>
+          <div class="qc-top">
+            <button class="qc-backbtn" onclick="back()" aria-label="返回">
+              <span class="qc-bic" id="qcBack"></span><span>返回</span>
+            </button>
+          </div>
+          <div class="scroll qc-scroll">
+            <div class="qc-name">
+              <span class="qc-ic" id="qcIc" aria-hidden="true"></span>
+              <h3>清理单向用户20261004</h3>
+            </div>
+            <div class="qc-card">
+              <div class="qc-cardh"><h4>任务预览</h4><span class="qc-status">任务中断</span></div>
+              <div class="qc-dash"></div>
+              <h5 class="qc-h">任务信息</h5>
+              <dl class="qc-info">
+                <div><dt>任务名称</dt><dd>清理单向用户20261004</dd></div>
+                <div><dt>任务类型</dt><dd>清理单向用户</dd></div>
+                <div><dt>执行范围</dt><dd>单向微信客户</dd></div>
+                <div><dt>发布时间</dt><dd>2026-10-04 09:00:00</dd></div>
+                <div><dt>截止时间</dt><dd>2026-10-11 23:59:00</dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="qc-foot"><button class="qc-run" onclick="qcRun()">立即执行</button></div>
         </section>
 
         <!-- 今日概况 · 四张客户明细页（二级页，无底栏）
@@ -5318,7 +5379,7 @@ function syncNav(id,params){
 }
 
 /* ---------- Material ripple（统一按压反馈，替代缩放） ---------- */
-var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai';
+var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run';
 function ripInit(){
   document.addEventListener('pointerdown',function(e){
     var t=e.target.closest ? e.target.closest(RIP_SEL) : null;
@@ -8139,13 +8200,15 @@ var TK_SEGS=['全部','管理员下发','我加的'];
 /* 三张统计卡照稿（2/5/5）。需处理那格是红的、其余两格深蓝渐变——红＝有异常要人管，
    与下面「执行异常」的红标签同一族色 */
 var TK_STATS=[{n:2,l:'需处理',c:'red'},{n:5,l:'今日待办',c:'blue'},{n:5,l:'今日已完成',c:'blue'}];
-/* 需处理／待办两组卡：稿子上各自是**同一张卡的两份**（需处理那格计数也正是 2），照排两份。
+/* 需处理／待办两组卡：稿子上各自是**同一张卡的两份**（需处理那格计数也正是 2），待办照排两份；
+   需处理 2026-11-30 起放两条不同任务——七夕那条仍在，另加清理单向用户（任务中断，点进 App 详情页）。
    两枚动作钮都落回本模块——这两条任务的活口都在素材库里（发朋友圈任务→库首页·朋友圈档），
    不是「演示范围外」；稿子上那两个原生入口点进去确实是素材库。 */
 /* 上面两张卡上的 src 是**人名那一行**（tkCard 把 c.src 画在头像图标后面），不是来源档——
    它们不参与分段器筛选。TASKS 里那个 src 才是来源档。同名不同用，改数据时别互相看齐。 */
 var TK_DO=[
-  {t:'七夕客户关怀',s:'发朋友圈任务',src:'我',tm:'今日09:00',tag:'执行异常',st:'bad',fn:'navPyq()'}
+  {t:'七夕客户关怀',s:'发朋友圈任务',src:'我',tm:'今日09:00',tag:'执行异常',st:'bad',fn:'navPyq()'},
+  {t:'清理单向用户',s:'企业微信清理单向用户任务',src:'管理员·李经理',tm:'今日09:00',tag:'任务中断',st:'bad',fn:"go('host-qc')"}
 ];
 var TK_PEND=[
   {t:'朋友圈内容发布',s:'发朋友圈任务',src:'管理员·李经理',tm:'今日09:00',tag:'待执行',st:'todo',fn:'navPyq()'}
@@ -8337,7 +8400,7 @@ REND['host-task']=function(){
   for(i=0;i<TK_STATS.length;i++){var s=TK_STATS[i];
     sh+='<div class="tk-stat"><b class="'+(s.c==='red'?'tk-red':'hv-gn')+'">'+s.n+'</b><span>'+s.l+'</span></div>';}
   $('tkStats').innerHTML=sh;
-  var dh='';for(i=0;i<2;i++)dh+=tkCard(TK_DO[0]);   /* 照稿：这两组各是同一张卡的两份 */
+  var dh='';for(i=0;i<TK_DO.length;i++)dh+=tkCard(TK_DO[i]);   /* 需处理：两条不同任务；待办仍照稿排两份 */
   $('tkDo').innerHTML=dh;
   var ph='';for(i=0;i<2;i++)ph+=tkCard(TK_PEND[0]);
   $('tkPend').innerHTML=ph;
@@ -8357,6 +8420,13 @@ REND['host-task']=function(){
   $('tkTasks').innerHTML=lh||'<div class="hv-empty">该日暂无任务</div>';
   $('tkTab').innerHTML=hvTabsHtml(TK_TABS);
 };
+/* 清理单向用户任务详情（App 员工端）：返回箭头与任务图标由脚本注入，正文静态。
+   执行在企业微信里完成，按钮只负责唤起；原型不画执行进度（同客户唤醒：切到微信后屏幕不归 App）。 */
+REND['host-qc']=function(){
+  $('qcBack').innerHTML=I('back',24,2);
+  $('qcIc').innerHTML=I('tasksq',22,2.2);
+};
+function qcRun(){ toast('已唤起企业微信，继续执行清理单向客户') }
 
 /* ---------- 宿主 App AI托管页 · 数据与渲染（页面口径见 CSS 段头那条长注释）----------
    一份状态管三屏：主页面那张托管状态卡、全局设置屏、员工详情屏改的都是下面这几个变量。
