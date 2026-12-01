@@ -2431,6 +2431,35 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
   color:#fff;background:linear-gradient(96deg,#1677FF 0%,#437AFC 34%,#707DF9 66%,#9452FF 100%);
   box-shadow:0 12px 26px -14px rgba(90,84,249,.8)}
 .hva-dp-save .sp{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.92)}
+/* 个人模板编辑、发布快照与试跑共用员工详情页。 */
+#host-ai-agent.builder{background:var(--surface)}
+#host-ai-agent.builder .appbar{height:64px}
+#host-ai-agent.builder .hva-pg{padding:8px 16px 24px}
+.builder .ag-meta{color:var(--on-surface-variant);font-size:13px;line-height:20px;margin:0 0 20px}
+.builder .ag-field,.builder .ag-group{display:block;margin:0 0 20px;border:0;padding:0}
+.builder .ag-field span,.builder legend{display:block;font-size:14px;font-weight:500;color:var(--on-surface);padding:0;margin:0 0 6px}
+.builder .ag-entry{display:block;width:100%;min-height:48px;padding:12px;color:var(--on-surface);background:var(--sc-low);
+  border:1px solid var(--outline-variant);border-radius:8px;font:400 15px/22px var(--f);resize:vertical}
+.builder .ag-entry:focus{outline:2px solid var(--primary);outline-offset:-2px}
+.builder .ag-check{min-height:48px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--on-surface)}
+.builder .ag-check input{width:20px;height:20px;accent-color:var(--primary)}
+.builder .ag-trial{border-top:1px solid var(--outline-variant);padding-top:20px}
+.builder .ag-trial .ag-field{margin-bottom:8px}
+.builder .ag-result{color:var(--on-surface);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.builder .ag-result p{margin:8px 0 0;padding:12px 16px;background:var(--sc);border-radius:12px}
+.builder .ag-result b,.builder .ag-result span{display:block}
+.builder .ag-result summary{min-height:48px;padding:12px 0;cursor:pointer}
+.builder .ag-result ol{padding-left:24px;margin:0}
+.builder .ag-result li{margin:0 0 12px}
+.builder .ag-result small{color:var(--on-surface-variant)}
+.builder .hva-dpfoot{display:flex;gap:8px;justify-content:flex-end;background:var(--surface);padding:8px 16px}
+.builder .btn{min-height:48px}
+.builder .hva-dpfoot .btn-primary{flex:1}
+#host-ai-cfg .hva-agent .ag-version{font-size:12px;font-weight:500;color:var(--primary)}
+#host-ai-cfg .hva-agent .ag-avatar{color:var(--on-primary-container);background:var(--primary-container)}
+#host-ai-cfg .hva-agent .ag-avatar::after{display:none}
+#host-ai-cfg .hva-agent b{max-width:100%}
+#host-ai-cfg.pick #hvaCfgNew{width:48px;height:48px}
 /* ---------- 「AI智能回复」那一屏的首卡：当前托管的这位 ＋ 更换（2026-10-15，ADR-0062）----------
    横向一行：头像 ｜ 名／摘要 ｜ 「更换」。摘要两行截断，卡高才稳得住（五位员工各有长短）。
    这一卡**不写卡标题**（同一页其它卡都写）：卡面自己就是一句话「托管由这位执行」，
@@ -3159,6 +3188,12 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .wx-head{flex:none;background:#EDEDED;padding:8px 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid #DDDDDD}
 .wx-head h4{flex:1;text-align:center;font-size:16px;font-weight:500;color:#1A1A1A}
 .wx-head .ic{color:#1A1A1A;width:30px;display:flex;justify-content:center}
+.wx-options{display:grid;gap:8px;padding:0 16px 16px}
+.wx-options h3{font-size:18px;font-weight:500;padding:8px 0}
+.wx-options .option{min-height:48px;text-align:left;padding:8px;color:var(--on-surface);font:inherit;border-bottom:1px solid var(--outline-variant)}
+.wx-options .option[aria-current="true"]{color:var(--primary)}
+.wx-options textarea{width:100%;min-height:72px;padding:12px;background:var(--sc-low);border:0;border-radius:8px;font:inherit;color:var(--on-surface);resize:vertical}
+.ra-agent-by{font-size:12px;font-weight:500;color:var(--on-surface-variant);margin-bottom:8px}
 .wx-dock{flex:none;display:flex;gap:8px;align-items:center;padding:9px 12px;background:var(--inverse-surface);font-size:11px;color:var(--inverse-on-surface)}
 .wx-dock .dk{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-weight:500;position:relative;overflow:hidden;white-space:nowrap}
 /* 五枚按钮（2026-11-06 加「▶▶ 连发」）在 412 宽里刚好排得下：标签一长就换行成两截，所以钉 nowrap，
@@ -4672,9 +4707,9 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
         <!-- 微信场景（仿真微信 UI） -->
         <section class="screen wx" id="wechat">
           <div class="wx-head">
-            <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 5 7 12 14 19"/></svg></span>
-            <h4>李经理</h4>
-            <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+            <button class="ic" aria-label="切换客户会话" title="切换客户会话" onclick="wxPickThread()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 5 7 12 14 19"/></svg></button>
+            <h4 id="wxCustomer">李经理</h4>
+            <button class="ic" aria-label="模拟客户来信" title="模拟客户来信" onclick="wxComposeIncoming()"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
           </div>
           <div class="wx-dock" id="wxKwDock"></div>
           <div class="chat-scroll" id="wxScroll"><div id="chatLog"></div></div>
@@ -4817,6 +4852,107 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
   </div><!-- /phone-wrap -->
 
 </div><!-- /stage -->
+<script id="agentDemoRuntime">
+/* 同一份代码随 App 进入 APK，也注入后台编辑覆盖件。演示身份固定为华东销售的一名员工。 */
+window.AgentDemo = (function () {
+  'use strict';
+  var prefix = 'yxz.agent-demo.';
+  var east = '华东销售';
+  var samples = ['我们有三家店，标准价多少？', '我们有三家烘焙店，适合哪个版本？有同行案例吗？', '今天签能给七折吗？',
+    '我们有三家店，适合哪个版本？有同行案例吗？'];
+  function blank() {
+    return {name:'', requirements:'', knowledge:false, quote:false, cases:false, teams:[]};
+  }
+  function template() {
+    return {name:'售前顾问', requirements:'按门店数查标准报价。客户需要案例时，按查到的版本和客户行业找。折扣交销售确认。',
+      knowledge:true, quote:true, cases:true, teams:[]};
+  }
+  // 每条记录单独存，同页签内切视图、刷新或返回时仍能找回。禁用存储时保留本次演示。
+  var store;
+  try { store = window.sessionStorage; store.getItem(prefix); } catch (_) {}
+  var host = window;
+  try { if (window.parent.document) host = window.parent; } catch (_) {}
+  var memory = host.__yxzDemoRecords || (host.__yxzDemoRecords = Object.create(null));
+  function get(id) {
+    if (!id) return null;
+    var raw = store ? store.getItem(prefix + id) : memory[id];
+    return raw ? JSON.parse(raw) : null;
+  }
+  function list(owner) {
+    var ids = store ? Object.keys(store).filter(function (key) { return key.indexOf(prefix) === 0; })
+      .map(function (key) { return key.slice(prefix.length); }) : Object.keys(memory);
+    return ids.map(get).filter(function (r) { return r && (!owner || r.owner === owner); });
+  }
+  function visible() {
+    return list().filter(function (r) {
+      return r.published && (r.owner === 'personal' || r.published.teams.indexOf(east) >= 0);
+    });
+  }
+  function write(id, owner, config, release) {
+    var previous = get(id);
+    if (previous && previous.owner !== owner) throw new Error('智能体归属不一致');
+    if (!id) id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID()
+      : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    var record = {id:id, owner:owner, draft:config, published:release ? config : previous && previous.published,
+      version:(previous ? previous.version : 0) + (release ? 1 : 0)};
+    var raw = JSON.stringify(record);
+    if (store) store.setItem(prefix + id, raw);
+    else memory[id] = raw;
+    return JSON.parse(raw);
+  }
+  // 手册仅收录交接单给出的那条报价和那个案例。无命中时保留已查明的事实。
+  var prices = [{stores:3, edition:'连锁版', annual:'6,000 元', source:'《门店产品手册》 · 标准报价'}];
+  var cases = [{edition:'连锁版', industry:'烘焙', title:'麦禾烘焙三店案例', source:'《门店产品手册》 · 客户案例'}];
+  function storeCount(question) {
+    var counts = Array.from(question.matchAll(/([零一二两三四五六七八九十百千\d]+)\s*(?:家|间|个)\s*(?:[\u4e00-\u9fff]{0,6}?)店/g), function (match) {
+      return ({'三':3})[match[1]] || (/^\d+$/.test(match[1]) ? Number(match[1]) : match[1]);
+    });
+    return counts.length && counts.every(function (n) { return n === counts[0]; }) ? counts[0] : null;
+  }
+  function run(config, input) {
+    var q = String(input || '').trim();
+    var rules = String(config.requirements || '');
+    var steps = [];
+    function answer(kind, text) { return {kind:kind, text:text, steps:steps}; }
+    function log(tool, query, result, source) { steps.push({tool:tool, query:query, result:result, source:source}); }
+    if (/[零一二两三四五六七八九十半\d]折|折扣|打折|优惠|便宜点/.test(q)) return answer('internal', '需要销售确认折扣');
+    var wantsCase = /案例|同行/.test(q) && !/(?:不需要|不用|不要).{0,3}(?:案例|同行)/.test(q);
+    if (!wantsCase && !/报价|价格|标准价|年费|多少钱|版本|怎么收费/.test(q))
+      return answer('unsupported', '这条问题超出了当前演示的产品咨询范围。');
+    if (/(?:不(?:要|能|得|允许)?|禁止)(?:对外)?(?:查(?:询)?|提供|报出|透露|给出)?(?:标准)?(?:报价|价格)/.test(rules))
+      return answer('internal', '工作要求限制报价，请销售确认本次咨询。');
+    var count = storeCount(q);
+    if (count === null) return answer('draft', '请问这次要为几家门店选版本？');
+    if (!config.quote) return answer('internal', '未启用查标准报价，无法核实适用版本。');
+    var query = '门店数：' + count;
+    if (!config.knowledge) {
+      log('查标准报价', query, '查询失败：未选用《门店产品手册》', '');
+      return answer('internal', '缺少报价资料，请销售核实。');
+    }
+    var price = prices.find(function (row) { return row.stores === count; });
+    if (!price) {
+      log('查标准报价', query, '未找到匹配报价', '《门店产品手册》 · 标准报价');
+      return answer('internal', '手册中没有该门店数的报价，请销售核实。');
+    }
+    log('查标准报价', query, price.edition + '，标准年费 ' + price.annual, price.source);
+    var reply = '三家店适用' + price.edition + '，标准年费 ' + price.annual + '。';
+    if (!wantsCase) return answer('draft', reply);
+    if (!config.cases || /(?:禁止|不要|不提供|不查|不找|不允许).{0,5}案例/.test(rules))
+      return answer('draft', reply + '目前无法提供同行案例。');
+    var sector = q.match(/烘焙|餐饮|服装|零售|美妆|茶饮|咖啡|酒店|美容|母婴|生鲜|珠宝|便利店/);
+    if (!sector) return answer('draft', reply + '请问门店属于哪个行业？我再帮您找同行案例。');
+    var industry = sector[0];
+    var found = cases.find(function (row) { return row.edition === price.edition && row.industry === industry; });
+    log('找客户案例', '版本：' + price.edition + '，行业：' + industry, found ? found.title : '未找到匹配案例',
+      found ? found.source : '《门店产品手册》 · 客户案例');
+    return answer('draft', reply + (found ? '可参考「' + found.title + '」。' : '手册里暂时没有这个行业的匹配案例。'));
+  }
+  return {blank:blank, template:template, samples:samples, get:get, list:list, visible:visible, run:run,
+    save:function (id, owner, cfg) { return write(id, owner, cfg, false); },
+    publish:function (id, owner, cfg) { return write(id, owner, cfg, true); },
+    seed:function (id, owner, cfg) { return get(id) || write(id, owner, cfg, true); }};
+})();
+<\/script>
 <script>
 /* ============================================================
  * JS 1/4 · 图标 / 数据 / 状态 / 工具 / 路由 / 弹层 / 涟漪
@@ -5346,6 +5482,7 @@ function go(id,params){
   sbScan(); /* 切屏只改 class、不触发 MutationObserver，且藏着的容器量不出尺寸——亮屏后补测一次 */
 }
 function back(){
+  if(cur==='host-ai-agent'&&hvaConfirmLeave())return;
   if(stack.length<2){toast('已在最前页');return}
   stack.pop();
   var curS=stack[stack.length-1];
@@ -8530,7 +8667,7 @@ var HVA_ACTCFG={
    ★ 这里是「托管用谁」的**唯一**落点：托管的头卡（hvaHeroHtml）、AI配置 列表上的那枚标记、
      回复那一屏的首卡都读它；数智员工详情上那枚「参与托管」开关 2026-10-15 一并撤掉
      （它答的是同一个问题，且能答出"两位都参与"这种与单选语义矛盾的状态）。 */
-var HVA_HOST_AGENT='小助';
+var HVA_HOST_AGENT=hvaStoredPick('host');
 /* 企业管理员那枚「是否允许修改」的演示开关（2026-10-27）：false＝员工照旧能改（现状）；
    true＝只锁**管理员配得到的那几项**——工作时间、闲置时长、AI智能回复（谁回／在哪回／多久）。
    多开托管与托管范围后台没有对应项，**不锁**。侧栏「操作」里那枚演示按钮切它。 */
@@ -9151,7 +9288,7 @@ function hvaHeroHtml(){
     +hvaActsHtml()
     +'<span class="hva-sr">'+(HVA_ON?'托管已开启。':'托管已关闭，不会自动执行。')
       +'工作时间 '+HVA_WORK+' · 闲置 '+HVA_IDLE+' 分钟</span>'
-    +'<span class="hva-sr hva-kicker">托管执行者 '+esc(HVA_HOST_AGENT)+'</span>'
+    +'<span class="hva-sr hva-kicker">托管执行者 '+esc(hvaSelectionName('host'))+'</span>'
   +'</div>';
 }
 /* 方案二（并卡）与方案三（两张卡并列）2026-10-27 随「页头布局固定为方案一」一并下线：
@@ -9332,14 +9469,33 @@ var HVA_AGENTS=[
 (function(){
   var i,ok=false;
   for(i=0;i<HVA_AGENTS.length;i++)if(HVA_AGENTS[i].n===HVA_HOST_AGENT)ok=true;
-  if(!ok)HVA_BADTYPE.push('托管用的数智员工 · '+HVA_HOST_AGENT+'（不在员工列表里）');
+  if(!ok&&!AgentDemo.get(HVA_HOST_AGENT))HVA_BADTYPE.push('托管用的数智员工 · '+HVA_HOST_AGENT+'（不在员工列表里）');
 })();
-var HVA_PROF=''; /* 空串＝新建模式，否则＝某位员工的编辑模式：两种模式共用一屏一个渲染器 */
-function hvaList(){ var r=[],i; for(i=0;i<HVA_AGENTS.length;i++)
-  if(HVA_AGENTS[i].s===HVA_SRCV&&HVA_AGENTS[i].o===HVA_OWNV)r.push(HVA_AGENTS[i]); return r; }
-function hvaAgent(n){ for(var i=0;i<HVA_AGENTS.length;i++)if(HVA_AGENTS[i].n===n)return HVA_AGENTS[i]; return null; }
-function hvaOpenAgent(n){ HVA_PROF=n; go('host-ai-agent'); }
-function hvaNew(){ HVA_PROF=''; go('host-ai-agent'); }
+var HVA_PROF='', HVA_EDIT_ORIGINAL='', HVA_READ_PUBLISHED=false;
+function hvaLegacy(id){return HVA_AGENTS.find(function(a){return a.n===id})}
+function hvaVisible(id){return AgentDemo.visible().find(function(r){return r.id===id})}
+function hvaRecordCard(r,config){
+  return {id:r.id,n:config.name,ds:config.requirements,s:'数智员工',o:r.owner==='personal'?'我的创建':'企业创建',
+    status:r.version?'已发布 v'+r.version:'草稿',ic:'sparkle',pa:['#5A54F9','#5A54F9']};
+}
+function hvaList(){
+  var legacy=HVA_AGENTS.filter(function(a){return a.s===HVA_SRCV&&a.o===HVA_OWNV});
+  if(HVA_SRCV!=='数智员工')return legacy;
+  var own=HVA_OWNV==='我的创建',drafts=own&&!HVA_CFG_PICK;
+  var records=drafts?AgentDemo.list('personal'):AgentDemo.visible().filter(function(r){return r.owner===(own?'personal':'enterprise')});
+  return records.map(function(r){
+    var card=hvaRecordCard(r,drafts?(r.draft||r.published):r.published);
+    if(drafts&&r.published&&r.draft&&JSON.stringify(r.draft)!==JSON.stringify(r.published))card.status+=' · 有修改';
+    return card;
+  }).concat(legacy);
+}
+function hvaAgent(id){
+  var legacy=hvaLegacy(id);if(legacy)return legacy;
+  var r=hvaVisible(id);
+  return r?hvaRecordCard(r,r.published):null;
+}
+function hvaOpenAgent(id){HVA_PROF=id;HVA_READ_PUBLISHED=!!HVA_CFG_PICK;go('host-ai-agent')}
+function hvaNew(){HVA_PROF='';HVA_READ_PUBLISHED=false;go('host-ai-agent')}
 /* 分段器重画要**带着 pick 一起**，否则点一下「自有员工」就退回 AI配置 的卡面与落点
    （标题、加号、点卡行为全变）——pick 住在这次入栈的 params 里，分段器这两个回调拿不到它，
    所以渲染时记一份最近一次的 pick 值。正常进入（无 pick）时由 REND 清空。 */
@@ -9392,12 +9548,22 @@ function hvaLockToggle(){
      ★ 用 go() 的 params 而不是一枚全局开关：它跟着这一次入栈走，back()／侧栏换页都带不上——
        全局开关那种写法要另找地方去关，漏一处就会让下次从 AI托管 正常点进「AI配置」时
        还停在选择模式（标题、点卡片的行为、那枚对勾全是错的一屏）。见 fwPickOpen／hvaPickHost。 */
-function hvaPickCur(pick){ return pick==='host'?HVA_HOST_AGENT:(pick==='fw'?FW_AGENT:''); }
-function hvaPickTo(pick,n){
-  if(pick==='host')HVA_HOST_AGENT=n; else FW_AGENT=n;
-  toast(pick==='host'?'托管已改为由「'+n+'」执行':'辅助回复已改为「'+n+'」');
-  back();   /* 退回压进来的那一屏——退回去就是「选完了」这句话本身 */
+function hvaPickCur(pick){return pick==='host'?HVA_HOST_AGENT:FW_AGENT}
+function hvaSelectionName(pick){
+  var a=hvaAgent(hvaPickCur(pick));
+  return a?a.n:'已不可用，请重新选择';
 }
+function hvaActiveReplyRecord(){return hvaLegacy(FW_AGENT)?null:hvaVisible(FW_AGENT)||null}
+function hvaReplyUnavailable(){return !hvaLegacy(FW_AGENT)&&!hvaActiveReplyRecord()}
+function hvaPickTo(pick,id){
+  var a=hvaAgent(id);
+  if(!a){toast('这位数智员工已不可用，请重新选择');hvaSrc(HVA_SRCV);return}
+  if(pick==='host')HVA_HOST_AGENT=id;else FW_AGENT=id;
+  try{sessionStorage.setItem('yxz.employee-selection.'+pick,id)}catch(e){}
+  toast((pick==='host'?'托管已改为由「':'辅助回复已改为「')+esc(a.n)+'」'+(pick==='host'?'执行':''));
+  back();
+}
+function hvaStoredPick(pick){try{return sessionStorage.getItem('yxz.employee-selection.'+pick)||'小助'}catch(e){return '小助'}}
 /* 数字员工卡：两副面孔，同一份数据。
    · 普通（AI配置）：横排信息卡，头像方块＋名／摘要＋来源标签，点卡看详情；
    · pick（数智员工选择）：照 Figma 1321:1132 的竖排卡——圆形头像／居中名／两行摘要／
@@ -9410,29 +9576,32 @@ function hvaPickTo(pick,n){
    两个问题各存一份答案，混用就会在另一处挂错人。
    小助有产品给的人像（a.ph），选择页里用照片头像；其余员工仍走渐变＋图标。 */
 function hvaAgentCard(a,pick){
-  var cur=!!pick&&hvaPickCur(pick)===a.n;
+  var id=a.id||a.n,cur=!!pick&&hvaPickCur(pick)===id;
+  var key=esc(id).replace(/"/g,'&quot;'),open='data-agent="'+key+'" onclick="hvaOpenAgent(this.dataset.agent)"';
+  var status=a.status?'<span class="ag-version">'+esc(a.status)+'</span>':'';
+  var name=esc(a.n),desc=esc(a.ds);
   var av=pick&&a.ph?'<img src="'+HVA_PORTRAIT_SRC+'" alt="">':I(a.ic,pick?26:21,2);
   if(pick){
     /* 照片头像自带透明底，圆底由样式给（淡紫）；渐变＋图标那几位仍用各自的配色。 */
-    var avBg=a.ph?'':' style="background:linear-gradient(150deg,'+a.pa[0]+','+a.pa[1]+');box-shadow:0 10px 20px -13px '+a.pa[1]+'"';
+    var avBg=a.ph||a.id?'':' style="background:linear-gradient(150deg,'+a.pa[0]+','+a.pa[1]+');box-shadow:0 10px 20px -13px '+a.pa[1]+'"';
     return '<div class="hva-agent'+(cur?' on':'')+'">'
-      +'<button class="hva-hit" onclick="hvaOpenAgent(\''+a.n+'\')">'
+      +'<button class="hva-hit" ' + open + '>'
         +(cur?'<span class="pk" title="'+(pick==='host'?'当前托管用的就是这位':'当前辅助回复用的就是这位')+'">'+I('check',13,3)+'</span>':'')
-        +'<span class="av"'+avBg+'>'+av+'</span>'
-        +'<b class="hv-gn">'+a.n+'</b><span class="ds">'+a.ds+'</span>'
+        +'<span class="av'+(a.id?' ag-avatar':'')+'"'+avBg+'>'+av+'</span>'
+        +'<b class="hv-gn">'+name+'</b><span class="ds">'+desc+'</span>'
         /* 冒烟按文本认「当前托管」那一位（全表最多一枚）；稿子的卡面只有胶囊，没有这一行字，
            所以选择模式下把它收进读屏（hva-sr）。 */
-        +(HVA_HOST_AGENT===a.n?'<span class="st on hva-sr">当前托管</span>':'')
+        +status+(HVA_HOST_AGENT===id?'<span class="st on hva-sr">当前托管</span>':'')
       +'</button>'
-      +'<button class="hva-use'+(cur?' on':'')+'" onclick="hvaPickTo(\''+pick+'\',\''+a.n+'\')">'
+      +'<button class="hva-use'+(cur?' on':'')+'" data-agent="'+key+'" onclick="hvaPickTo(\''+pick+'\',this.dataset.agent)">'
         +(cur?'使用中':HVA_SWITCH+'<span>启用</span>')+'</button>'
     +'</div>';
   }
-  return '<button class="hva-agent" onclick="hvaOpenAgent(\''+a.n+'\')">'
-    +'<span class="av" style="background:linear-gradient(150deg,'+a.pa[0]+','+a.pa[1]+');box-shadow:0 10px 20px -13px '+a.pa[1]+'">'+av+'</span>'
-    +'<b class="hv-gn">'+a.n+'</b><span class="ds">'+a.ds+'</span>'
-    +'<span class="ft"><i class="hva-tag">'+a.s+'</i>'
-      +(HVA_HOST_AGENT===a.n?'<span class="st on">当前托管</span>':'')+'</span>'
+  return '<button class="hva-agent" ' + open + '>'
+    +'<span class="av'+(a.id?' ag-avatar':'')+'"'+(a.id?'':' style="background:linear-gradient(150deg,'+a.pa[0]+','+a.pa[1]+');box-shadow:0 10px 20px -13px '+a.pa[1]+'"')+'>'+av+'</span>'
+    +'<b class="hv-gn">'+name+'</b><span class="ds">'+desc+'</span>'
+    +'<span class="ft"><i class="hva-tag">'+a.s+'</i>'+status
+      +(HVA_HOST_AGENT===id?'<span class="st on">当前托管</span>':'')+'</span>'
   +'</button>';
 }
 REND['host-ai-cfg']=function(p){
@@ -9467,7 +9636,14 @@ REND['host-ai-cfg']=function(p){
      托管由谁执行是托管级、单选的事，收在「AI智能回复」首卡那一处。 */
 REND['host-ai-agent']=function(){
   $('hvaProfBack').innerHTML=I('back',24,2);
-  var a=hvaAgent(HVA_PROF), isNew=!a;
+  HVA_EDIT_ORIGINAL='';
+  var a=hvaLegacy(HVA_PROF);
+  /* 「数智员工」整栏用业务配置表单；旧详情只剩自有员工／阿里百炼两类第三方接入。
+     旧的数智员工没有发布记录，按它的描述生成一份只读配置，不改它原先的选用语义。 */
+  var legacyForm=a&&a.s==='数智员工';
+  $('host-ai-agent').classList.toggle('builder',!a||legacyForm);
+  if(!a||legacyForm){hvaRenderBuilder();return}
+  var isNew=false;
   $('hvaProfTitle').textContent=isNew?'新建数智员工':'';
   var pa=a?a.pa:['#9B6BFF','#2E7BFF'];
   var av=a&&a.ph?'<img src="'+HVA_PORTRAIT_SRC+'" alt="">':I(a?a.ic:'sparkle',34,1.9);
@@ -9519,20 +9695,95 @@ REND['host-ai-agent']=function(){
     +'<span class="mn"'+(isNew?' style="color:#A9B6CD"':'')+'>'+(isNew?'未选择大模型':esc(HVA_MODEL))+'</span>'
     +'<button class="hva-dp-chg" onclick="hvaToast(\'更换大模型\')">更换</button></div></div>';
   $('hvaProfBody').innerHTML=h;
+  if(a.o==='企业创建'){
+    $('hvaProfBody').querySelectorAll('button').forEach(function(b){b.remove()});
+    $('hvaProfFoot').innerHTML='<button class="btn btn-text" onclick="back()">返回</button>';
+    return;
+  }
   $('hvaProfFoot').innerHTML='<button class="btn btn-primary hva-dp-save" onclick="hvaSave()">'
     +(isNew?'创建数智员工':'保存设置')+'<span class="sp">'+I('sparkle',17,1.8)+'</span></button>';
 };
-function hvaSave(){
-  if(HVA_PROF){ toast('已保存「'+HVA_PROF+'」的设定'); back(); return; }
-  /* 新建是真往演示数据里加一条：点了没反应的「创建」比少一个页面更糟。
-     加完把两层筛选拨到能看见它的那一档，否则人退回去会以为没建成。 */
-  var n='新员工'+(HVA_AGENTS.length+1);
-  HVA_AGENTS.push({n:n,s:'数智员工',o:'我的创建',ic:'sparkle',
-    ds:'（原型演示：新建出来的员工。正式版把本页表单填的设定与知识带到这一条上）',pa:['#9B6BFF','#2E7BFF']});
-  HVA_SRCV='数智员工'; HVA_OWNV='我的创建';
-  toast('已创建「'+n+'」，在 AI配置 · 我的创建 里');
-  back();
+function hvaProfileConfig(){
+  return {name:$('agName').value.trim(),requirements:$('agWork').value.trim(),knowledge:$('agKnowledge').checked,
+    quote:$('agQuote').checked,cases:$('agCases').checked,teams:[]};
 }
+/* 旧演示员工没有发布记录：按它的描述拼一份业务配置，只读展示在新表单里。 */
+function hvaLegacyProfile(a){
+  return {name:a.n,requirements:(a.ds?a.ds+'。':'')+'遇到无法确认的价格或折扣，交销售本人确认。',
+    knowledge:true,quote:true,cases:true,teams:[]};
+}
+function hvaRenderBuilder(){
+  var legacy=hvaLegacy(HVA_PROF),legacyForm=!!legacy&&legacy.s==='数智员工';
+  var r=legacyForm?null:(HVA_PROF?AgentDemo.get(HVA_PROF):null);
+  if(!legacyForm&&HVA_PROF&&(!r||((r.owner==='enterprise'||HVA_READ_PUBLISHED)&&!hvaVisible(HVA_PROF)))){
+    $('hvaProfTitle').textContent='数智员工';
+    $('hvaProfBody').innerHTML='<div class="hv-empty">这位数智员工已不可用</div>';
+    $('hvaProfFoot').innerHTML='<button class="btn btn-text" onclick="back()">返回</button>';
+    HVA_EDIT_ORIGINAL='';return;
+  }
+  var read=legacyForm?true:(!!r&&(r.owner==='enterprise'||HVA_READ_PUBLISHED));
+  var config=legacyForm?hvaLegacyProfile(legacy):(r?(read?r.published:(r.draft||r.published)):AgentDemo.template());
+  $('hvaProfTitle').textContent=(r||legacyForm)?'数智员工详情':'新建数智员工';
+  var meta=legacyForm?legacy.o:(r?(r.owner==='enterprise'?'企业创建':'仅自己可用')+' · '+(r.version?'已发布 v'+r.version:'草稿'):'售前顾问模板 · 仅自己可用');
+  var dis=read?' disabled':'',ro=read?' readonly':'';
+  function check(id,label,val){
+    return '<label class="ag-check"><input id="'+id+'" type="checkbox"'+(val?' checked':'')+dis+'>'+label+'</label>';
+  }
+  $('hvaProfBody').innerHTML='<p class="ag-meta">'+meta+'</p>'
+    +'<label class="ag-field"><span>名称</span><input class="ag-entry" id="agName" required'+ro+'></label>'
+    +'<label class="ag-field"><span>工作要求</span><textarea class="ag-entry" id="agWork" rows="4"'+ro+'></textarea></label>'
+    +'<fieldset class="ag-group"><legend>知识</legend>'+check('agKnowledge','《门店产品手册》',config.knowledge)+'</fieldset>'
+    +'<fieldset class="ag-group"><legend>可用工具</legend>'+check('agQuote','查标准报价',config.quote)+check('agCases','找客户案例',config.cases)+'</fieldset>'
+    +'<section class="ag-trial"><label class="ag-field"><span>客户原话</span><textarea class="ag-entry" rows="2" id="agQuestion"></textarea></label>'
+    +'<button class="btn btn-ghost" onclick="hvaTrial()">试一条</button><div id="agResult" class="ag-result" aria-live="polite"></div></section>';
+  $('agName').value=config.name;$('agWork').value=config.requirements;
+  $('agQuestion').value=AgentDemo.samples[0];
+  $('hvaProfBody').scrollTop=0;
+  HVA_EDIT_ORIGINAL=read?'':JSON.stringify(hvaProfileConfig());
+  $('hvaProfFoot').innerHTML=read?'<button class="btn btn-text" onclick="back()">返回</button>':
+    '<button class="btn btn-text" onclick="hvaSave()">保存草稿</button>'
+    +'<button class="btn btn-primary" onclick="hvaSave(true)">'+(r&&r.version?'发布更新':'发布供自己使用')+'</button>';
+  $('hvaProfBody').oninput=function(){if($('agResult'))$('agResult').replaceChildren()};
+}
+function hvaTrial(){
+  var q=$('agQuestion').value.trim();
+  if(!q){$('agQuestion').focus();toast('请输入客户原话');return}
+  var result=AgentDemo.run(hvaProfileConfig(),q);
+  var title={draft:'回复草稿',internal:'销售处理提示',unsupported:'试跑结果'}[result.kind];
+  var steps=result.steps.map(function(step){
+    return '<li><b>'+esc(step.tool)+'</b><span>'+esc(step.query)+'</span><span>'+esc(step.result)+'</span>'
+      +(step.source?'<small>'+esc(step.source)+'</small>':'')+'</li>';
+  }).join('');
+  $('agResult').innerHTML='<p><b>'+title+'</b>'+esc(result.text)+'</p>'
+    +'<details><summary>本轮调用记录（'+result.steps.length+'）</summary>'+(steps?'<ol>'+steps+'</ol>':'本轮未调用工具')+'</details>';
+  $('agResult').scrollIntoView({block:'nearest'});
+}
+function hvaConfirmLeave(){
+  if(!HVA_EDIT_ORIGINAL||!$('agName')||JSON.stringify(hvaProfileConfig())===HVA_EDIT_ORIGINAL)return false;
+  openDlg('<h4>放弃未保存的修改？</h4><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">'
+    +'<button class="btn btn-text" onclick="dlgClose(this)">继续编辑</button>'
+    +'<button class="btn btn-text" onclick="dlgClose(this);HVA_EDIT_ORIGINAL=null;back()">放弃修改</button></div>');
+  return true;
+}
+function hvaSave(publish){
+  if(hvaLegacy(HVA_PROF)){toast('已保存设置');back();return}
+  var config=hvaProfileConfig();
+  if(!config.name){toast('请填写数智员工名称');$('agName').focus();return}
+  if(publish&&!config.requirements){toast('请填写工作要求');$('agWork').focus();return}
+  var record=AgentDemo[publish?'publish':'save'](HVA_PROF||null,'personal',config);
+  HVA_PROF=record.id;HVA_EDIT_ORIGINAL='';HVA_SRCV='数智员工';HVA_OWNV='我的创建';
+  toast(publish?'已发布，仅自己可用':'草稿已保存');
+  if(!publish&&HVA_CFG_PICK){hvaRenderBuilder();return}
+  if(stack.length>1&&stack[stack.length-2].id==='host-ai-cfg')back();
+  else go('host-ai-cfg');
+}
+window.addEventListener('storage',function(e){
+  if(!e.key||e.key.indexOf('yxz.agent-demo.')!==0)return;
+  if(cur==='host-ai-agent'&&HVA_PROF&&!hvaLegacy(HVA_PROF)&&!HVA_EDIT_ORIGINAL){hvaRenderBuilder();return}
+  if(['host-ai-cfg','host-ai','host-ai-set','host-ai-act','host-fwset-assist','host-float'].includes(cur)){
+    render(cur,stack[stack.length-1].params);
+  }
+});
 
 /* ---------- 宿主 App 全局设置（二级页）· 逻辑照参考原型 APP-AI-005 ----------
    这一屏与主页面那张托管状态卡说的是同一件事，所以读写的是同一份状态（HVA_IDLE／HVA_WORK）：
@@ -9578,10 +9829,12 @@ REND['host-ai-set']=function(){
      只把行尾的 › 换成锁，下钻那一屏同样是只读（见 REND['host-ai-act']）。 */
   h+='<div class="hva-form">'
     +'<button class="hva-cell" onclick="hvaOpenReply()"><span class="lb">AI智能回复</span>'
-      +'<span class="vl">由 '+esc(HVA_HOST_AGENT)+' 负责</span>'
+      +'<span class="vl">由 '+esc(hvaSelectionName('host'))+' 负责</span>'
       +(lk?'<span class="hva-lock">'+I('lock',14,2.2)+'</span>':'<span class="cv">'+I('chev',16,2.4)+'</span>')
     +'</button>'
   +'</div>';
+  h+='<div class="hva-form"><button class="hva-cell" onclick="go(\'host-ai-cfg\')"><span class="lb">AI配置</span>'
+    +'<span class="vl">数智员工</span><span class="cv">'+I('chev',16,2.4)+'</span></button></div>';
   /* 工作时间与闲置时长：锁定时值照正常对比度显示，只把值的入口收走；整行/整卡仍可点，
      点了回一句「由企业统一设置」。**不置灰**——值必须读得清，收的是控件不是内容。 */
   h+='<div class="hva-form">'
@@ -9840,7 +10093,7 @@ REND['host-ai-act']=function(){
          托管的头卡（hvaHeroHtml）、AI配置 列表上那枚标记读的都是同一份状态 HVA_HOST_AGENT。
        ★ 头像／名字取的是员工表里那一条（hvaAgent），不是自己写一份——写死的话换人之后
          头像还是旧的，而页面上每个字都对，只查文案的断言看不出来。 */
-    var ha=hvaAgent(HVA_HOST_AGENT)||HVA_AGENTS[0],lk=HVA_ADMIN_LOCKED;
+    var ha=hvaAgent(HVA_HOST_AGENT)||{n:'已不可用，请重新选择',ds:'',ic:'sparkle',pa:['#777680','#777680']},lk=HVA_ADMIN_LOCKED;
     /* 锁定时这一屏也是只读：后台那一页把「谁回／回复平台／平台更新时间」都配了，
        所以三张卡一起锁，不拆成逐字段权限。 */
     if(lk)h+=hvaLockNoteHtml();
@@ -10256,7 +10509,7 @@ var FW_RD={mom:'不自动发送',ai:'不重复分析'};   /* 互斥单选的初�
    否则用户会以为「销售」是列表外的一支（同我的页那条「姓名跟登录态走」的口径）。
    2026-10-14（ADR-0044）：它从设置页搬进了三级页 #host-fwset-assist；同日的 ADR-0053 再把它
    从「卡里摊开三位单选」改成「一枚值行 ＋ 修改」，点「修改」跳 AI配置那张员工列表点选。 */
-var FW_AGENT='小助';
+var FW_AGENT=hvaStoredPick('fw');
 function fwNum(t){ return String(t).replace(/«([^»]+)»/g,'<b class="num">$1</b>') }
 function fwOut(n){ toast('「'+n+'」 · 宿主App功能（演示范围外）') }
 function fwEdit(n){ toast('修改「'+n+'」 · 宿主App功能（演示范围外）') }
@@ -10447,7 +10700,7 @@ REND['host-fwset-assist']=function(){
   /* ① 数智员工选择（灰字说明从设置页原样搬来，它本来讲的就是这件事） */
   h+='<div class="fw-card"><div class="fw-h">数智员工选择</div>'
     +'<p class="fw-hint">设置中选择数智员工仅用于辅助回复功能</p>'
-    +fwEditRow('已选择'+FW_AGENT,'数智员工选择','fwPickOpen()')
+    +fwEditRow('已选择'+esc(hvaSelectionName('fw')),'数智员工选择','fwPickOpen()')
     +'</div>';
   /* ② 浮层透明度：预览（微信小样 ＋ 浮层缩样）→ 滑块 → 右侧读数 */
   h+='<div class="fw-card"><div class="fw-h">浮层透明度</div>'
@@ -10538,7 +10791,7 @@ function hwPv(c){
      不是这一屏的开关（真开关在 AI托管主页那张卡上）。 */
   return '<div class="hw-aicard hw-aih">'
     +'<span class="orb">'+I('sparkle',15,2)+'</span>'
-    +'<span class="tx"><small>智能托管伙伴 · '+HVA_HOST_AGENT+'</small><b>'+(HVA_ON?'托管已开启':'托管已关闭')+'</b></span>'
+    +'<span class="tx"><small>智能托管伙伴 · '+esc(hvaSelectionName('host'))+'</small><b>'+(HVA_ON?'托管已开启':'托管已关闭')+'</b></span>'
     +'<span class="hw-sw'+(HVA_ON?' on':'')+'"><i></i></span>'
     +'</div>'
     +'<div class="hw-aicard hw-aic"><span class="tm">'+I('clock',13,2.2)
@@ -11777,8 +12030,71 @@ function pgNewGo(){
  * JS 4/4 · 微信场景 / 悬浮球与面板 / 朋友圈 / 初始化
  * ============================================================ */
 var wxBuilt=false, pendingHits=[];
+var wxCustomers=['李经理','陈店长','林店长','周店长'],wxCustomerIndex=0,wxThreads={};
+function wxPickThread(){
+  var options=wxCustomers.map(function(name,i){
+    return '<button class="option" data-customer="'+i+'" aria-current="'+(i===wxCustomerIndex)+'">'+esc(name)+'</button>';
+  });
+  var sheet=openSheet('<div class="wx-options"><h3>客户会话</h3>'+options.join('')+'</div>');
+  sheet.addEventListener('click',function(e){
+    var row=e.target.closest('[data-customer]');
+    if(row){closeSheet(sheet);wxSwitchThread(Number(row.dataset.customer))}
+  });
+}
+function wxSwitchThread(index){
+  if(index===wxCustomerIndex)return;
+  var reopen=aiOpen;
+  closePanel(true);closeAiPanel(true);closeHpPanel(true);hpTipHide();closeBallMenu(true);
+  wxThreads[wxCustomerIndex]={messages:RA_MSGLOG,bubbles:$('chatLog').innerHTML,
+    input:$('wxInput').value,pending:pendingHits};
+  wxCustomerIndex=index;
+  var thread=wxThreads[index];
+  $('wxCustomer').textContent=wxCustomers[index];
+  $('chatLog').innerHTML=thread?thread.bubbles:'';
+  $('wxInput').value=thread?thread.input:'';
+  RA_MSGLOG=thread?thread.messages:[];
+  pendingHits=thread?thread.pending:[];
+  raRounds=[];raExpId=null;
+  if(!thread){
+    var question=AgentDemo.samples[index-1];
+    appendBub('other',esc(question));wxLogIncoming(question);
+  }
+  ballBadge();dkRefresh();
+  $('wxScroll').scrollTop=$('wxScroll').scrollHeight;
+  if(reopen)openAiPanel();
+}
+function wxComposeIncoming(){
+  var options=AgentDemo.samples.map(function(q,i){
+    return '<button class="option" data-question="'+i+'">'+esc(q)+'</button>';
+  }).join('');
+  var sheet=openSheet('<div class="wx-options"><h3>'+esc(wxCustomers[wxCustomerIndex])+' · 客户新消息</h3>'+options
+    +'<textarea aria-label="客户原话" placeholder="输入客户原话"></textarea><button class="btn btn-primary" data-receive>接收消息</button></div>');
+  var input=sheet.querySelector('textarea');
+  sheet.addEventListener('click',function(e){
+    var sample=e.target.closest('[data-question]');
+    if(sample)input.value=AgentDemo.samples[Number(sample.dataset.question)];
+    if(!e.target.closest('[data-receive]'))return;
+    var text=input.value.trim();
+    if(!text){input.focus();return}
+    closeSheet(sheet);
+    simMsg(text);
+  });
+}
+/* 把发布版本绑在收到的客户消息上，关闭浮层或切回旧会话时仍重放当时的结果。 */
+function wxLogIncoming(text){
+  var record=hvaActiveReplyRecord(),agent=null;
+  if(record)agent={id:record.id,name:record.published.name,version:record.version,config:record.published};
+  else if(hvaReplyUnavailable())agent={id:'unavailable',name:'辅助回复',version:0};
+  var message={side:'other',t:text,ts:Date.now(),agent:agent};
+  RA_MSGLOG.push(message);
+  return message;
+}
+function wxSameVersion(a,b){
+  return (!a&&!b)||(a&&b&&a.id===b.id&&a.version===b.version);
+}
 REND['wechat']=function(){
   if(!wxBuilt){wxBuilt=true;wxRebuildChat()}
+  dkRefresh();
   var b=$('ball');
   if(b)b.style.display=S.floatOn?'flex':'none';
   aiBarShow(); /* 折叠横条跟着微信屏一起进出：它只在这个场景里有意义 */
@@ -11792,6 +12108,7 @@ function appendBub(side,text,extra){
   var sc=$('wxScroll');sc.scrollTop=sc.scrollHeight;
 }
 function wxRebuildChat(){
+  wxCustomerIndex=0;wxThreads={};$('wxCustomer').textContent=wxCustomers[0];$('wxInput').value='';
   /* DEMO_MSGS 是纯文本数组（客户来问），全部走客户侧气泡——写成 m.s/m.t 会渲染出「客 undefined」 */
   $('chatLog').innerHTML=DEMO_MSGS.map(function(t){return bub('other',esc(t))}).join('');
   /* 种子消息预置到达时刻（每条隔 60 秒）：重建时间线时它们各成一问，不会被合并成一坨（ADR-0087） */
@@ -11810,21 +12127,21 @@ function simCustomer(){
    流水记的是**原文**（不是转义后的气泡 HTML）——重建时间线要拿它重算命中。 */
 function simMsg(t){
   appendBub('other',esc(t));
-  RA_MSGLOG.push({side:'other',t:t,ts:Date.now()});
+  var message=wxLogIncoming(t);
   pendingHits.push({msg:t,done:false});
   var b=$('ball');
   if(b){b.classList.add('hit');setTimeout(function(){b.classList.remove('hit')},2000)}
   ballBadge();
   dkRefresh();
-  matchKw(t);
+  matchKw(t,message);
 }
 /* 「客户连发」演示（ADR-0087）：5 句组成同一个问题的五个侧面，0.4 秒一句——
    点一次就能看到「合并成一次提问 → 素材上插 → 静默收口 → 出话术」整条链路。 */
 var BURST_MSGS=['这个多少钱？','有活动吗？','怎么分期付款？','能开票吗？','报价方案发我一份'];
 function simBurst(){
-  var i=0;
+  var i=0,thread=RA_MSGLOG;
   (function step(){
-    if(i>=BURST_MSGS.length)return;
+    if(i>=BURST_MSGS.length||thread!==RA_MSGLOG)return;
     simMsg(BURST_MSGS[i++]);
     setTimeout(step,400);
   })();
@@ -11839,7 +12156,7 @@ function kwPool(){
 function kwMatch(msg){
   return kwPool().filter(function(m){return m.keywords.some(function(k){return msg.indexOf(k)>=0})});
 }
-function matchKw(msg){
+function matchKw(msg,message){
   var hits=kwMatch(msg);
   /* 与「实时辅助」浮层的分流：辅助开着＝命中就地进时间线那一轮（并按新进的 id 打脉冲），**不弹任何东西**；
      辅助没开＝交给 hpShow 按"用户此刻在哪"分流（横幅／面板内区段／清单就地换，ADR-0078）。
@@ -11847,14 +12164,13 @@ function matchKw(msg){
      急停只停「自动展示」，不停「读会话」：时间线里的命中段照常跟着会话走。
      **S.stopped 自 ADR-0078 起没有球上入口**（长按撤掉了）：它仍是引擎侧的"自动展示"状态位，
      冒烟直接写它来验分流；球上只剩单击＋拖动。 */
-  if(aiOpen){raFeed(msg);} /* 一问＝一轮（ADR-0087）：3 秒内再来的话并进同一轮、素材只增不改；收口后才开始流话术 */
+  if(aiOpen){raFeed(msg,message);} /* 一问＝一轮（ADR-0087）：3 秒内再来的话并进同一轮、素材只增不改；收口后才开始流话术 */
   if(!hits.length||S.stopped)return; /* 急停／无命中：不自动展示，角标照常累加 */
   if(!aiOpen)hpShow(msg,hits);
 }
 function wxOnMsg(t){
   appendBub('other',esc(t));
-  RA_MSGLOG.push({side:'other',t:t,ts:Date.now()});
-  matchKw(t);
+  matchKw(t,wxLogIncoming(t));
 }
 
 /* ---------- 悬浮球（产品 UI · M3） ---------- */
@@ -13142,7 +13458,7 @@ function wxSend(){
 function dkRefresh(){
   var el=$('wxKwDock');if(!el)return;
   var n=pendingHits.filter(function(h){return !h.done}).length;
-  el.innerHTML='<button class="dk hl" onclick="simCustomer()">▶ 客户新消息</button>'
+  el.innerHTML='<button class="dk hl" onclick="if(hvaActiveReplyRecord()||hvaReplyUnavailable())wxComposeIncoming();else simCustomer()">▶ 客户新消息</button>'
     +'<button class="dk" onclick="simBurst()" title="客户连发 5 句（同一问的五个侧面）">▶▶ 连发</button>'
     +'<button class="dk" onclick="openPanel()">'+I('zap',11,2.4)+' 命中 '+Math.min(n,9)+'</button>'
     +'<button class="dk" onclick="go(\'library\')">'+I('folder',11,2.2)+' 素材库</button>'
@@ -13417,7 +13733,9 @@ function aiRender(pulseLast){
   /* 群聊暂停提示条：由 S.raPaused 驱动。演示会话是与「李经理」的单聊，默认 false → 不出现 */
   if(S.raPaused)h+='<div class="ra-notice">'+I('info',13,2)+' 群聊期间辅助已暂停，返回私聊继续使用</div>';
   for(var i=0;i<rounds.length;i++){
-    var r=rounds[i],last=i===rounds.length-1,s=raAnsFor(r.msg,r.v),closed=r.ph||r.closed;
+    var r=rounds[i],last=i===rounds.length-1,closed=r.ph||r.closed;
+    var reply=r.agent&&closed?raAgentAnswer(r):null;
+    var s=reply?null:raAnsFor(r.msg,r.v);
     h+='<div class="ra-round'+(last?' last':'')+'">'
       + raQuestionBlock(r,i)
       /* 命中素材：挂载点常驻（内容由 raHitsDraw 填），**但没命中时这里一个像素都不输出**——素材库的徽章、
@@ -13428,7 +13746,7 @@ function aiRender(pulseLast){
       /* 原「AI 建议／AI 推荐话术／AI 参考话术」抬头（.ra-sec）已删（ADR-0044）：卡是自己解释自己的话术卡，
          不必再顶一行分类标签。抬头删除后 .ra-card 自己补回四边内边距，见 CSS。
          ADR-0087：这一问还没收口时不出卡，先放一行「客户还在输入」；收口那一刻换成卡并开始流式。 */
-      +(closed
+      +(reply?raAgentCard(r,reply,last):closed
         ? '<div class="ra-card'+(last?' ai-card':' ra-ans')+'"><div class="ra-lead">'+esc(s.lead)+'</div>'
           +'<ol class="ra-pts">'+s.pts.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>'
           +'<div class="ra-tail">'+esc(s.tail)+'</div>'
@@ -13445,7 +13763,29 @@ function aiRender(pulseLast){
   b.innerHTML=h;
   raHitsDraw(pulseLast);
   var c=b.querySelector('.ai-card');   /* 全仓唯一 .ai-card＝最新一轮（且只在它已收口时才有） */
-  if(c){var lr=rounds[rounds.length-1];c._txt=raFull(raAnsFor(lr.msg,lr.v));aiBindCard(c)}
+  if(c){
+    var lr=rounds[rounds.length-1];
+    c._txt=lr.agent?raAgentAnswer(lr).text:raFull(raAnsFor(lr.msg,lr.v));
+    aiBindCard(c);
+  }
+}
+function raAgentAnswer(round){
+  var last=round.msgs[round.msgs.length-1];
+  if(!last.answer||last.answeredQuestion!==round.msg){
+    last.answer=round.agent.config?AgentDemo.run(round.agent.config,round.msg):
+      {kind:'internal',text:'当前数智员工已不在可用范围，请到辅助回复设置重新选择。'};
+    last.answeredQuestion=round.msg;
+  }
+  last.turnEnd=true;
+  return last.answer;
+}
+function raAgentCard(round,reply,last){
+  var draft=reply.kind==='draft',agent=round.agent;
+  var label=draft?'回复草稿':'仅销售可见';
+  var version=agent.version?' · V'+agent.version:'';
+  return '<div class="ra-card ra-agent'+(last&&draft?' ai-card':'')+'"><div class="ra-agent-by">'
+    +esc(agent.name+version+' · '+label)+'</div><div class="ra-lead">'+esc(reply.text)+'</div>'
+    +(last&&draft?'<div class="ai-foot">单击填入 · 双击复制 · 长按发送</div>':'')+'</div>';
 }
 /* 轮首问句块（ADR-0087）：序号＝本会话第几次提问（合并只算一次）；
    多条原话只露首尾两句、中间用「…」带过——不可点，中间几句回微信里看原文（聊天是正本，面板是摘要）。
@@ -13455,7 +13795,7 @@ function raQuestionBlock(r,i){
   var ms=r.msgs||[],first=ms.length?ms[0].t:r.msg,lastm=ms.length?ms[ms.length-1].t:r.msg,body=esc(first);
   if(ms.length>1)body+='<span class="ra-more">…</span>'+esc(lastm);
   return '<div class="ra-ctx"><span class="ra-no">'+(i+1)+'</span>'
-    +'<div class="ra-q"><button class="ra-swap" onclick="raSwap('+i+')" title="换一组措辞">'+I('refresh',11,2.4)+' 换一组</button>'
+    +'<div class="ra-q">'+(r.agent?'':'<button class="ra-swap" onclick="raSwap('+i+')" title="换一组措辞">'+I('refresh',11,2.4)+' 换一组</button>')
     +body+'</div></div>';
 }
 function raMergedFoot(r){
@@ -13473,11 +13813,11 @@ function raRebuildRounds(){
   for(i=0;i<RA_MSGLOG.length;i++){
     m=RA_MSGLOG[i];
     if(m.side!=='other'){close();continue}
-    if(cur&&(m.ts-cur.lastTs)<RA_GAP&&cur.msgs.length<RA_MAXN&&(m.ts-cur.t0)<RA_MAXMS){
-      cur.msgs.push({t:m.t,ts:m.ts});cur.lastTs=m.ts;
+    if(cur&&!cur.msgs[cur.msgs.length-1].turnEnd&&wxSameVersion(cur.agent,m.agent)&&(m.ts-cur.lastTs)<RA_GAP&&cur.msgs.length<RA_MAXN&&(m.ts-cur.t0)<RA_MAXMS){
+      cur.msgs.push(m);cur.lastTs=m.ts;
     }else{
       close();
-      cur={msgs:[{t:m.t,ts:m.ts}],hits:[],v:0,closed:true,t0:m.ts,lastTs:m.ts};
+      cur={msgs:[m],agent:m.agent,hits:[],v:0,closed:true,t0:m.ts,lastTs:m.ts};
     }
   }
   close();
@@ -13497,19 +13837,21 @@ function raHitsMerge(oldHits,newHits){
 }
 /* 一次提问的喂入与收口（ADR-0087）。三条收口路子：静默 3 秒、满 8 条／满 10 秒、员工发出消息。 */
 function raBatchReset(){ if(RA_BT){clearTimeout(RA_BT);RA_BT=null} RA_BATCH=null; }
-function raFeed(msg){
-  var now=Date.now(),b=RA_BATCH;
+function raFeed(msg,message){
+  message=message||{t:msg,ts:Date.now()};
+  var now=message.ts,b=RA_BATCH;
   if(b&&!b.closed){
     var span=now-((b.msgs[0]&&b.msgs[0].ts)||now);
-    if(b.msgs.length>=RA_MAXN||span>=RA_MAXMS){raBatchClose(b)}   /* 到顶：这一问先收，当前这条另起一问 */
-    else{raBatchAdd(b,msg,now);return}
+    if(!wxSameVersion(b.agent,message.agent)||b.msgs.length>=RA_MAXN||span>=RA_MAXMS){raBatchClose(b)}   /* 到顶：这一问先收，当前这条另起一问 */
+    else{raBatchAdd(b,message);return}
   }
-  var r={msg:'',msgs:[],hits:[],v:0,closed:false};
+  var r={msg:'',msgs:[],agent:message.agent,hits:[],v:0,closed:false};
   raRounds.push(r);RA_BATCH=r;
-  raBatchAdd(r,msg,now,true);
+  raBatchAdd(r,message,true);
 }
-function raBatchAdd(r,msg,now,isNew){
-  r.msgs.push({t:msg,ts:now});
+function raBatchAdd(r,message,isNew){
+  var msg=message.t;
+  r.msgs.push(message);
   r.msg=r.msgs.map(function(x){return x.t}).join(' ');
   r.hits=raHitsMerge(r.hits,kwMatch(msg));
   if(RA_BT){clearTimeout(RA_BT);RA_BT=null}
@@ -13782,7 +14124,9 @@ function aiCardSend(el){ var t=el&&el._txt; if(!t)return; fillInput(t); wxSend()
    **2026-10-19（ADR-0078）起悬浮球不再共用这套判据**：球上只剩单击＋拖动，长按/双击两档撤掉，
    别再把两边的节奏当成"同一套"来改——球那边现在短得多，只有 5px 阈值。 */
 function aiBindCard(el){
-  var sx=0,sy=0,moved=false,lpFired=false,lastTap=0,lpTimer=null,inFoot=false;
+  var sx=0,sy=0,moved=false,lpFired=false,lastTap=0,lpTimer=null,inFoot=false,tapTimer=null;
+  var custom=el.classList.contains('ra-agent'),thread=RA_MSGLOG;
+  function active(){return aiOpen&&cur==='wechat'&&el.isConnected&&thread===RA_MSGLOG}
   /* 脚注在卡内部（aiRender 把 .ai-foot 放进了 .ra-card），而两个手势是绑在**卡元素**上的，
      指针落在脚注上一样会冒泡到卡、长按就把话发出去了。判据看 pointerdown 落在哪儿：
      落进脚注＝这一串指针事件直接作废（down 时定死 inFoot，move/up/cancel 都据此短路——
@@ -13794,7 +14138,7 @@ function aiBindCard(el){
     moved=false;lpFired=false;sx=e.clientX;sy=e.clientY;
     clearTimeout(lpTimer);
     if(AI_LP_MS<=0){lpFired=true;aiCardSend(el);return} /* 冒烟同步探针（见 tools/smoke.js） */
-    lpTimer=setTimeout(function(){lpFired=true;el.classList.remove('lp');aiCardSend(el)},AI_LP_MS);
+    lpTimer=setTimeout(function(){lpFired=true;el.classList.remove('lp');if(active())aiCardSend(el)},AI_LP_MS);
     el.classList.add('lp');
   });
   el.addEventListener('pointermove',function(e){
@@ -13806,8 +14150,14 @@ function aiBindCard(el){
     clearTimeout(lpTimer);el.classList.remove('lp');
     if(moved||lpFired){lpFired=false;lastTap=0;return}
     var now=Date.now();
-    if(now-lastTap<320){lastTap=0;aiCardFill(el)}   /* 双击＝填充 */
-    else{lastTap=now}
+    if(now-lastTap<320){
+      clearTimeout(tapTimer);lastTap=0;
+      if(custom)copyText(el._txt,'已复制回复草稿');
+      else aiCardFill(el);
+    }else{
+      lastTap=now;
+      if(custom)tapTimer=setTimeout(function(){if(active())aiCardFill(el)},320);
+    }
   });
   el.addEventListener('pointercancel',function(){
     if(inFoot){inFoot=false;return}
@@ -13820,12 +14170,14 @@ function aiBindCard(el){
 function aiTipsShow(force){ /* force=true（头部 ⓘ）＝跳过"已确认"守卫，随时再看一次 */
   if(S.aiTipsSeen&&!force)return;
   if($('overlayRoot').querySelector('.dlg'))return;   /* 已在弹（连点开面板不叠两层） */
+  var custom=!!hvaActiveReplyRecord()||hvaReplyUnavailable();
   openDlg('<h4 style="font-size:22px;font-weight:400;padding-bottom:10px">实时辅助 · 怎么用</h4>'
     +'<p style="font-size:13.5px;color:var(--on-surface-variant);line-height:1.7;padding-bottom:14px">'
-    +'「实时辅助」会实时分析当前会话，给出成段可用的回答建议。建议卡支持两个手势：</p>'
-    +'<div style="display:flex;gap:10px;align-items:flex-start;padding-bottom:10px">'
+    +'「实时辅助」会实时分析当前会话，给出成段可用的回答建议。建议卡可在发送前修改。</p>'
+    +(custom?'<div style="padding-bottom:12px">单击草稿填入输入框，双击复制。内部处理提示仅销售可见。</div>':'')
+    +(custom?'':'<div style="display:flex;gap:10px;align-items:flex-start;padding-bottom:10px">'
       +'<span style="flex:none;font-weight:600;color:var(--primary)">双击</span>'
-      +'<span style="font-size:13.5px;color:var(--on-surface);line-height:1.6">卡片 → 填入微信输入框（可先改再发）</span></div>'
+      +'<span style="font-size:13.5px;color:var(--on-surface);line-height:1.6">卡片 → 填入微信输入框（可先改再发）</span></div>')
     +'<div style="display:flex;gap:10px;align-items:flex-start;padding-bottom:6px">'
       +'<span style="flex:none;font-weight:600;color:var(--tertiary)">长按</span>'
       +'<span style="font-size:13.5px;color:var(--on-surface);line-height:1.6">卡片 → 直接发送（不经输入框）</span></div>'
@@ -21043,6 +21395,16 @@ render();
   var RAW = '</scr' + 'ipt';
   function docOf(id){
     return document.getElementById(id).textContent.split(ESC).join(RAW);
+  }
+  // 复用 APK 也会打包的那一段脚本。后台直接深链进入时同样可用，无需等待 App 加载。
+  var agentRuntime;
+  function agentRuntimeTag(page){
+    if (page.indexOf('智能体') !== 0) return '';
+    if (!agentRuntime) {
+      var app = docOf('srcApp'), start = app.indexOf('<script id="agentDemoRuntime">');
+      agentRuntime = app.slice(start, app.indexOf(RAW + '>', start) + RAW.length + 1);
+    }
+    return agentRuntime;
   }
   var views = {
     app:   document.getElementById('viewsApp'),
@@ -40817,6 +41179,233 @@ draw();
 })();`;
   }
 
+  var REA_AGENT_CSS = `
+.ag-editor,.ag-choice,.ag-new-row{color:#1F2329;font:400 14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.ag-editor{display:flex;flex-direction:column;min-height:0;height:100%;background:#fff}
+.ag-editing>.ant-page-header,.ag-editing>.ant-pro-grid-content{display:none!important}
+.ag-editor header{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #E5E8EF;flex-wrap:wrap}
+.ag-editor h1,.ag-choice h2{font-size:20px;line-height:1.4;font-weight:600;margin:0}
+.ag-editor h2{font-size:16px;font-weight:600;margin:0 0 16px}
+.ag-editor header .ag-actions{margin-left:auto}
+.ag-actions,.ag-options{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ag-state{color:#646A73;font-size:12px}
+.ag-edit-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-content:start}
+.ag-fields,.ag-trial{min-width:0;padding:24px 32px}
+.ag-trial{border-left:1px solid #E5E8EF}
+.ag-editor section+section{margin-top:24px;padding-top:24px;border-top:1px solid #E5E8EF}
+.ag-editor label.ag-label{display:block;margin:16px 0 8px;font-weight:500}
+.ag-editor input[type=text],.ag-editor textarea,.ag-editor select{font:inherit;color:inherit;border:1px solid #E5E8EF;border-radius:8px;background:white}
+.ag-editor input[type=text],.ag-editor textarea{width:100%;padding:8px 12px;box-sizing:border-box}
+.ag-editor textarea{vertical-align:top;resize:vertical;min-height:72px}
+.ag-editor .ag-opt{display:inline-flex;align-items:center;gap:8px;min-height:32px;margin-right:16px;cursor:pointer}
+.ag-editor input[type=checkbox]{accent-color:#1677FF;width:16px;height:16px;margin:0}
+.ag-editor button,.ag-choice button,.ag-new-row button{font:inherit;cursor:pointer}
+.ag-btn{color:#1677FF;border:0;border-radius:8px;padding:6px 16px;background:#E6F4FF}
+.ag-btn.ag-primary{color:white;background:#1677FF}
+.ag-btn.ag-quiet{color:#646A73;background:transparent}
+.ag-btn:hover,.ag-choice .ag-source:hover{filter:brightness(.96)}
+.ag-btn:active,.ag-choice .ag-source:active{filter:brightness(.92)}
+.ag-btn:focus-visible,.ag-source:focus-visible,.ag-editor :is(input,textarea,select,summary):focus-visible,.ag-new-row button:focus-visible{outline:2px solid #1677FF;outline-offset:2px}
+.ag-editor button:disabled{opacity:.45;cursor:default}
+.ag-trial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ag-editor select{max-width:60%;padding:4px 8px;font-size:12px}
+.ag-trial .ag-actions{justify-content:flex-end;margin-top:8px}
+.ag-answer{margin:24px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ag-answer h3{margin:0 0 8px;color:#646A73;font-size:12px;font-weight:500}
+.ag-result details{padding:12px 0;border-top:1px solid #E5E8EF}
+.ag-result summary{color:#1677FF;cursor:pointer}
+.ag-result ol{margin:8px 0 0;padding-left:24px}
+.ag-result li{padding:8px 0;overflow-wrap:anywhere}
+.ag-result dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;white-space:pre-wrap}
+.ag-result dt{color:#646A73}.ag-result dd{margin:0}
+.ag-err{color:#CF1322;margin:4px 0;font-size:12px}.ag-err:empty{display:none}
+.ag-choice{margin:auto;padding:24px;border:1px solid #E5E8EF;border-radius:8px;width:min(520px,90vw);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.ag-choice::backdrop{background:rgba(31,35,41,.32)}
+.ag-choice header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.ag-choice .ag-source{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 8px;border:0;border-top:1px solid #E5E8EF;background:white;color:#1F2329;text-align:left}
+.ag-choice .ag-source span:last-child{color:#1677FF}
+.ag-new-row{background:#fff;padding:24px 16px;min-width:0;border-top:2px solid #E6F4FF;display:flex;flex-direction:column;gap:8px}
+.ag-new-row strong{font-size:16px;overflow-wrap:anywhere}.ag-new-row p{margin:0;color:#646A73;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ag-new-row .ag-row-action{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ag-new-row button{border:0;background:transparent;color:#1677FF;padding:4px 0}
+@media(max-width:880px){.ag-fields,.ag-trial{padding:16px}.ag-editor header{gap:8px;padding:8px 16px}}
+@media(max-width:640px){.ag-edit-body{display:block}.ag-trial{border-left:0;border-top:1px solid #E5E8EF}}
+`;
+
+  /* 作为函数源码注入智能体快照。编辑和试跑共享同一份尚未保存的表单。 */
+  function reaAgentEditor(){
+    const grid=document.querySelector('[class*="_agentGrid_"]');
+    const page=grid&&grid.closest('.ant-pro-page-container');
+    const demo=window.AgentDemo;
+    if(!page||!demo) return;
+    const create=grid.querySelector('[class*="_newCard_"]');
+    const originals=new Map();
+    let editor, activeId, originalConfig, returnFocus;
+    const salesId='6af094f9-b8aa-4049-ae98-8e9378a82c17';
+    // 快照只有卡片元信息。销售的原提示词为迁移验收用的虚构旧数据。
+    const legacyPrompt={ [salesId]:'你是一名销售顾问。先了解客户的门店和需求，再介绍合适的产品。\n遇到无法确认的价格或折扣，请交由销售本人确认。' };
+    function node(tag, text, cls){
+      const el=document.createElement(tag);
+      if(text!=null) el.textContent=text;
+      if(cls) el.className=cls;
+      return el;
+    }
+    function status(r){
+      if(!r||!r.published) return '草稿';
+      return '已发布 v'+r.version+(JSON.stringify(r.draft)!==JSON.stringify(r.published)?' · 有更新草稿':'');
+    }
+    function openRecord(id, opener){
+      const r=demo.get(id);
+      if(r) edit(id,r.draft||r.published,opener);
+    }
+    Array.from(grid.children).forEach(card=>{
+      const identity=card.querySelector('[class*="_agentIdCopy_"]');
+      if(!identity) return;
+      const id=identity.textContent.trim(), name=card.querySelector('[class*="_agentName_"]');
+      const action=Array.from(card.querySelectorAll('span')).find(el=>!el.children.length&&el.textContent.trim()==='配置');
+      if(!action||!name) return;
+      originals.set(id,{card,name});
+      const oldName=name.textContent;
+      action.setAttribute('role','button');action.tabIndex=0;
+      const open=()=>{
+        if(!demo.get(id)){
+          /* 旧智能体按原名称带入一条工作要求；没有抓到原提示词的卡片给一句业务口径，
+             否则随手点开任意一张旧卡都是空要求。工具留「查标准报价」、案例关着，
+             验收 01 的「给旧智能体增加工具」才有东西可加。 */
+          const config=demo.blank();
+          config.name=oldName;
+          config.requirements=legacyPrompt[id]||'负责客户咨询的接待与产品介绍。价格与折扣交销售确认。';
+          config.knowledge=true;config.quote=true;
+          config.teams=['华东销售','华南销售'];
+          demo.seed(id,'enterprise',config);
+        }
+        openRecord(id,action);
+      };
+      action.addEventListener('click',open);
+      action.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();open();}});
+    });
+    function refresh(){
+      grid.querySelectorAll('.ag-new-row').forEach(el=>el.remove());
+      const fragment=document.createDocumentFragment();
+      for(const r of demo.list('enterprise')){
+        const c=r.draft||r.published;
+        if(originals.has(r.id)){
+          const o=originals.get(r.id);o.name.textContent=c.name;
+          let state=o.card.querySelector('.ag-state');
+          if(!state){state=node('span','','ag-state');o.name.after(state);}
+          state.textContent=status(r);continue;
+        }
+        const row=node('div',null,'ag-new-row'), actions=node('div',null,'ag-row-action');
+        const use=node('button','配置');use.type='button';use.dataset.agentId=r.id;
+        use.onclick=()=>openRecord(r.id,use);
+        actions.append(node('span',status(r),'ag-state'),use);
+        row.append(node('strong',c.name),node('p',c.requirements),actions);
+        fragment.append(row);
+      }
+      create.after(fragment);
+    }
+    function choose(){
+      const d=node('dialog',null,'ag-choice');
+      d.setAttribute('aria-labelledby','ag-choice-title');
+      d.innerHTML='<header><h2 id="ag-choice-title">创建新的智能体</h2><button type="button" class="ag-btn ag-quiet">取消</button></header>'
+        +'<button type="button" class="ag-source" data-source="blank"><span>从空白创建</span><span aria-hidden="true">→</span></button>'
+        +'<button type="button" class="ag-source" data-source="template"><span>售前顾问</span><span>使用模板</span></button>';
+      d.addEventListener('click',e=>{
+        const b=e.target.closest('button');
+        if(!b) return;
+        d.close();
+        if(b.dataset.source) edit(null,demo[b.dataset.source](),create);
+      });
+      d.addEventListener('close',()=>d.remove(),{once:true});
+      document.body.append(d);d.showModal();
+    }
+    create.addEventListener('click',choose);
+    create.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
+    function field(id){return editor.querySelector('#ag-'+id);}
+    function config(){
+      return {name:field('name').value.trim(),requirements:field('requirements').value,
+        knowledge:field('knowledge').checked, quote:field('quote').checked,cases:field('cases').checked,
+        teams:Array.from(editor.querySelectorAll('[name=ag-team]:checked'),el=>el.value)};
+    }
+    function savedState(message){
+      const r=activeId&&demo.get(activeId),c=config();
+      const dirty=JSON.stringify(c)!==originalConfig;
+      field('state').textContent=message||(dirty?'未保存修改':(r?status(r):'新草稿'));
+      field('publish').textContent=r&&r.published?'发布更新':'发布';
+      field('publish').disabled=!!(r&&r.published&&!dirty&&status(r).indexOf('更新草稿')<0);
+    }
+    function closeEditor(){
+      editor.remove();editor=null;page.classList.remove('ag-editing');refresh();
+      if(returnFocus&&returnFocus.isConnected) returnFocus.focus();
+      else {const back=Array.from(grid.querySelectorAll('[data-agent-id]')).find(el=>el.dataset.agentId===activeId);(back||create).focus();}
+    }
+    function persist(publishing){
+      const c=config();
+      const missing=!c.name?'name':publishing&&!c.requirements.trim()?'requirements':publishing&&!c.teams.length?'teams':'';
+      if(missing){
+        field(missing+'-error').textContent={name:'请填写名称',requirements:'请填写工作要求',teams:'请选择发布团队'}[missing];
+        (missing==='teams'?editor.querySelector('[name=ag-team]'):field(missing)).focus();return;
+      }
+      const r=publishing?demo.publish(activeId,'enterprise',c):demo.save(activeId,'enterprise',c);
+      activeId=r.id;originalConfig=JSON.stringify(c);
+      field('title').textContent='配置智能体';
+      savedState(publishing?'已发布 v'+r.version:'草稿已保存'+(r.published?' · 当前使用 v'+r.version:''));
+    }
+    function run(){
+      const question=field('question').value.trim();
+      if(!question){field('question-error').textContent='请输入客户原话';field('question').focus();return;}
+      const result=demo.run(config(),question), wrap=field('result');wrap.replaceChildren();
+      const answer=node('div',null,'ag-answer');
+      answer.append(node('h3',result.kind==='draft'?'回复草稿':result.kind==='internal'?'内部处理提示':'试跑提示'),node('div',result.text));
+      const log=node('details');log.append(node('summary','本轮调用记录（'+result.steps.length+'）'));
+      const ol=node('ol');
+      for(const step of result.steps){
+        const li=node('li');li.append(node('strong',step.tool));
+        const dl=node('dl');
+        for(const [key,label] of [['query','查询条件'],['result','返回结果'],['source','出处']]){
+          if(step[key]) dl.append(node('dt',label),node('dd',step[key]));
+        }
+        li.append(dl);ol.append(li);
+      }
+      log.append(result.steps.length?ol:node('p','本轮未调用工具'));
+      wrap.append(answer,log);
+    }
+    function edit(id,c,opener){
+      activeId=id;returnFocus=opener;
+      editor=node('main',null,'ag-editor');
+      editor.innerHTML='<header><button type="button" id="ag-back" class="ag-btn ag-quiet">← 返回列表</button><h1 id="ag-title"></h1><span class="ag-state" id="ag-state" role="status"></span>'
+        +'<div class="ag-actions"><button type="button" class="ag-btn" id="ag-save">保存草稿</button><button type="button" class="ag-btn ag-primary" id="ag-publish">发布</button></div></header>'
+        +'<div class="ag-edit-body"><div class="ag-fields"><section><h2>基本配置</h2><label class="ag-label" for="ag-name">名称</label><input type="text" id="ag-name" aria-describedby="ag-name-error"><div class="ag-err" id="ag-name-error" role="alert"></div>'
+        +'<label class="ag-label" for="ag-requirements">工作要求</label><textarea id="ag-requirements" rows="4" aria-describedby="ag-requirements-error"></textarea><div class="ag-err" id="ag-requirements-error" role="alert"></div></section>'
+        +'<section><h2>知识与工具</h2><div>知识</div><label class="ag-opt"><input type="checkbox" id="ag-knowledge">门店产品手册</label><div style="margin-top:16px">工具</div>'
+        +'<div class="ag-options"><label class="ag-opt"><input type="checkbox" id="ag-quote">查标准报价</label><label class="ag-opt"><input type="checkbox" id="ag-cases">找客户案例</label></div></section>'
+        +'<section><h2>发布团队</h2><div class="ag-options"><label class="ag-opt"><input type="checkbox" name="ag-team" value="华东销售">华东销售</label><label class="ag-opt"><input type="checkbox" name="ag-team" value="华南销售">华南销售</label></div>'
+        +'<div class="ag-err" id="ag-teams-error" role="alert"></div></section></div>'
+        +'<div class="ag-trial"><div class="ag-trial-head"><h2>试跑</h2><select aria-label="选择示例问题" id="ag-sample"><option value="">示例问题</option><option value="0">标准报价</option><option value="1">版本与案例</option><option value="2">折扣咨询</option><option value="3">版本与案例 · 缺行业</option></select></div>'
+        +'<label class="ag-label" for="ag-question">客户原话</label><textarea id="ag-question" rows="3"></textarea><div class="ag-err" id="ag-question-error" role="alert"></div><div class="ag-actions"><button type="button" class="ag-btn" id="ag-run">试跑</button></div><div id="ag-result" class="ag-result" aria-live="polite"></div></div></div>';
+      page.append(editor);page.classList.add('ag-editing');
+      field('title').textContent=id?'配置智能体':'新建智能体';
+      field('name').value=c.name;field('requirements').value=c.requirements;
+      for(const key of ['knowledge','quote','cases']) field(key).checked=c[key];
+      editor.querySelectorAll('[name=ag-team]').forEach(el=>el.checked=c.teams.includes(el.value));
+      originalConfig=JSON.stringify(config());savedState();
+      field('back').onclick=closeEditor;field('save').onclick=()=>persist(false);field('publish').onclick=()=>persist(true);field('run').onclick=run;
+      field('sample').onchange=e=>{
+        if(e.target.value==='') return;
+        field('question').value=demo.samples[Number(e.target.value)];field('question-error').textContent='';field('result').replaceChildren();field('question').focus();e.target.selectedIndex=0;
+      };
+      editor.addEventListener('input',e=>{
+        const isQuestion=e.target===field('question');
+        const error=e.target.name==='ag-team'?field('teams-error'):editor.querySelector('#'+e.target.id+'-error');
+        if(error) error.textContent='';
+        if(isQuestion||['ag-knowledge','ag-quote','ag-cases','ag-requirements'].includes(e.target.id)) field('result').replaceChildren();
+        if(!isQuestion&&e.target!==field('sample')) savedState();
+      });
+      field('name').focus();
+    }
+    refresh();
+  }
+
   /* 数智员工（2026-11-24）：顶栏「云小智」那一组的快照页。版式与数据都是抓来的原样，
      这里只接页内的路——列表页三枚按钮各开一张抽屉／弹窗页；抽屉／弹窗的 × 与「取消」回列表；
      任务中心三个页签活在同一份 DOM 里，原地换页签、不整页重载；智能体的「阿里百炼」页签
@@ -41608,7 +42197,7 @@ draw();
     '知识库 · 新建': { js: function(){ return reaDseJs('知识库 · 新建'); } },
     '知识库 · 操作日志（全局）': { js: function(){ return reaDseJs('知识库 · 操作日志（全局）'); } },
     '知识库 · 任务中心': { js: function(){ return reaDseJs('知识库 · 任务中心'); } },
-    '智能体': { js: function(){ return reaDseJs('智能体'); } },
+    '智能体': { css: REA_AGENT_CSS, js: function(){ return reaDseJs('智能体')+';('+reaAgentEditor.toString()+')();'; } },
     '智能体 · 自有机器人': { js: function(){ return reaDseJs('智能体 · 自有机器人'); } },
     '智能体 · 阿里百炼': { js: function(){ return reaDseJs('智能体 · 阿里百炼'); } },
     '智能体 · 调用日志': { js: function(){ return reaDseJs('智能体 · 调用日志'); } },
@@ -42938,6 +43527,7 @@ document.addEventListener('click',function(event){
       + (reaProgJs(p.name) ? '<script>' + reaProgJs(p.name) + '<' + '/script>' : '')
       + '<script>' + reaFxJs(p.name, reaTreeClosed) + '<' + '/script>'
       + (fl ? '<script>' + fl + '<' + '/script>' : '')
+      + agentRuntimeTag(p.name)
       + (cv && cv.js ? '<script>' + cv.js() + '<' + '/script>' : '')
       + (reaOverviewBackJs(p.name) ? '<script>' + reaOverviewBackJs(p.name) + '<' + '/script>' : '')
       + '</body></html>';
