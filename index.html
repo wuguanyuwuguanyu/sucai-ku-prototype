@@ -41180,229 +41180,1220 @@ draw();
   }
 
   var REA_AGENT_CSS = `
-.ag-editor,.ag-choice,.ag-new-row{color:#1F2329;font:400 14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.ag-editor{display:flex;flex-direction:column;min-height:0;height:100%;background:#fff}
-.ag-editing>.ant-page-header,.ag-editing>.ant-pro-grid-content{display:none!important}
-.ag-editor header{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #E5E8EF;flex-wrap:wrap}
-.ag-editor h1,.ag-choice h2{font-size:20px;line-height:1.4;font-weight:600;margin:0}
-.ag-editor h2{font-size:16px;font-weight:600;margin:0 0 16px}
-.ag-editor header .ag-actions{margin-left:auto}
-.ag-actions,.ag-options{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ag-state{color:#646A73;font-size:12px}
-.ag-edit-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-content:start}
-.ag-fields,.ag-trial{min-width:0;padding:24px 32px}
-.ag-trial{border-left:1px solid #E5E8EF}
-.ag-editor section+section{margin-top:24px;padding-top:24px;border-top:1px solid #E5E8EF}
-.ag-editor label.ag-label{display:block;margin:16px 0 8px;font-weight:500}
-.ag-editor input[type=text],.ag-editor textarea,.ag-editor select{font:inherit;color:inherit;border:1px solid #E5E8EF;border-radius:8px;background:white}
-.ag-editor input[type=text],.ag-editor textarea{width:100%;padding:8px 12px;box-sizing:border-box}
-.ag-editor textarea{vertical-align:top;resize:vertical;min-height:72px}
-.ag-editor .ag-opt{display:inline-flex;align-items:center;gap:8px;min-height:32px;margin-right:16px;cursor:pointer}
-.ag-editor input[type=checkbox]{accent-color:#1677FF;width:16px;height:16px;margin:0}
-.ag-editor button,.ag-choice button,.ag-new-row button{font:inherit;cursor:pointer}
-.ag-btn{color:#1677FF;border:0;border-radius:8px;padding:6px 16px;background:#E6F4FF}
-.ag-btn.ag-primary{color:white;background:#1677FF}
+/* 智能体画布（2026-12-01）：画布是唯一工作区；AI 侧栏做冷启动与修改。
+   视觉按 ADR-0082：白底、无卡片框、浅蓝只做强调，一屏一个主操作。 */
+.ag-studio,.ag-modal,.ag-toast,.ag-new-row{color:#1F2329;font:400 14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.ag-studio{position:fixed;inset:0;z-index:900;background:#fff;display:flex;flex-direction:column}
+.ag-head{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid #E5E8EF;min-height:56px;flex-wrap:wrap}
+.ag-head .ag-back{border:0;background:transparent;color:#646A73;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+.ag-head .ag-name{border:1px solid transparent;background:transparent;font:600 16px/24px inherit;color:#1F2329;padding:2px 8px;border-radius:6px;width:220px;min-width:120px}
+.ag-head .ag-name:hover{background:#F7F8FA}
+.ag-head .ag-name:focus{background:#fff;border-color:#E5E8EF;outline:2px solid #1677FF;outline-offset:1px}
+.ag-chip{display:inline-flex;align-items:center;font-size:12px;line-height:18px;color:#646A73;background:#F7F8FA;border:1px solid #E5E8EF;border-radius:6px;padding:0 8px;white-space:nowrap}
+.ag-chip.on{color:#1677FF;background:#E6F4FF;border-color:#BEDAFF}
+.ag-chip.warn{color:#AD6800;background:#FFF7E6;border-color:#FFE7BA}
+.ag-head .ag-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ag-btn{font:inherit;cursor:pointer;color:#1677FF;border:0;border-radius:8px;padding:5px 14px;background:#E6F4FF;line-height:20px;font-size:13px}
+.ag-btn.ag-primary{color:#fff;background:#1677FF}
 .ag-btn.ag-quiet{color:#646A73;background:transparent}
-.ag-btn:hover,.ag-choice .ag-source:hover{filter:brightness(.96)}
-.ag-btn:active,.ag-choice .ag-source:active{filter:brightness(.92)}
-.ag-btn:focus-visible,.ag-source:focus-visible,.ag-editor :is(input,textarea,select,summary):focus-visible,.ag-new-row button:focus-visible{outline:2px solid #1677FF;outline-offset:2px}
-.ag-editor button:disabled{opacity:.45;cursor:default}
-.ag-trial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.ag-editor select{max-width:60%;padding:4px 8px;font-size:12px}
-.ag-trial .ag-actions{justify-content:flex-end;margin-top:8px}
-.ag-answer{margin:24px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ag-answer h3{margin:0 0 8px;color:#646A73;font-size:12px;font-weight:500}
-.ag-result details{padding:12px 0;border-top:1px solid #E5E8EF}
-.ag-result summary{color:#1677FF;cursor:pointer}
-.ag-result ol{margin:8px 0 0;padding-left:24px}
-.ag-result li{padding:8px 0;overflow-wrap:anywhere}
-.ag-result dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;white-space:pre-wrap}
-.ag-result dt{color:#646A73}.ag-result dd{margin:0}
-.ag-err{color:#CF1322;margin:4px 0;font-size:12px}.ag-err:empty{display:none}
-.ag-choice{margin:auto;padding:24px;border:1px solid #E5E8EF;border-radius:8px;width:min(520px,90vw);box-shadow:0 6px 16px rgba(0,0,0,.08)}
-.ag-choice::backdrop{background:rgba(31,35,41,.32)}
-.ag-choice header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.ag-choice .ag-source{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 8px;border:0;border-top:1px solid #E5E8EF;background:white;color:#1F2329;text-align:left}
-.ag-choice .ag-source span:last-child{color:#1677FF}
-.ag-new-row{background:#fff;padding:24px 16px;min-width:0;border-top:2px solid #E6F4FF;display:flex;flex-direction:column;gap:8px}
-.ag-new-row strong{font-size:16px;overflow-wrap:anywhere}.ag-new-row p{margin:0;color:#646A73;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ag-btn.on{background:#F0F2F5;color:#1F2329}
+.ag-btn:hover{filter:brightness(.97)}
+.ag-btn:focus-visible,.ag-studio :is(input,textarea,select,button,[tabindex]):focus-visible,.ag-modal :is(input,textarea,select,button):focus-visible{outline:2px solid #1677FF;outline-offset:2px}
+.ag-btn:disabled{opacity:.45;cursor:default}
+.ag-body{flex:1;min-height:0;display:grid;grid-template-columns:180px minmax(0,1fr) 360px}
+.ag-body.ai-closed{grid-template-columns:180px minmax(0,1fr)}
+.ag-body.ai-closed .ag-dock{display:none}
+.ag-palette{border-right:1px solid #E5E8EF;padding:12px;overflow:auto;background:#fff}
+.ag-palette .t{font-size:12px;font-weight:600;margin-bottom:8px}
+.ag-search{width:100%;border:1px solid #E5E8EF;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;color:#1F2329;background:#fff;margin-bottom:12px;box-sizing:border-box}
+.ag-group{margin-bottom:12px}
+.ag-group h4{margin:0 0 4px;font-size:11px;color:#8F959E;font-weight:500}
+.ag-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;font-size:12px;cursor:pointer;color:#1F2329;border:0;background:transparent;width:100%;text-align:left;font-family:inherit}
+.ag-item:hover{background:#F5F9FF}
+.ag-item .g{width:14px;height:14px;border:1px solid #8F959E;border-radius:3px;flex:none}
+.ag-canvas{position:relative;overflow:auto;background-color:#FBFCFF;background-image:radial-gradient(#E3E9F3 1px,transparent 1px);background-size:20px 20px}
+.ag-inner{position:relative;width:800px;height:600px;margin:12px}
+.ag-edges{position:absolute;left:0;top:0;width:800px;height:600px;overflow:visible;pointer-events:none}
+.ag-edge{fill:none;stroke:#C9D2E0;stroke-width:1.5}
+.ag-edge-label{font-size:10px;fill:#8F959E;paint-order:stroke;stroke:#FBFCFF;stroke-width:3}
+.ag-node{position:absolute;width:120px;box-sizing:border-box;border:1px solid #E5E8EF;border-radius:8px;background:#fff;padding:6px 8px;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(19,44,82,.04);transition:border-color .15s,box-shadow .15s}
+.ag-node:hover{border-color:#BEDAFF}
+.ag-node.sel{border-color:#1677FF;box-shadow:0 0 0 2px #E6F4FF}
+.ag-node.locked{background:#F7F8FA;cursor:default}
+.ag-node.locked:hover{border-color:#E5E8EF}
+.ag-node.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.08);z-index:5}
+.ag-node .nt{display:flex;align-items:center;gap:6px;font-weight:500;line-height:18px;font-size:12px}
+.ag-node .g{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px;background:#E6F4FF;color:#1677FF;font-weight:600;flex:none}
+.ag-node.locked .g{background:#EDEFF3;color:#646A73}
+.ag-node .ns{font-size:11px;color:#8F959E;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-node .lk{width:12px;height:12px;margin-left:auto;color:#8F959E;flex:none}
+.ag-dock{border-left:1px solid #E5E8EF;display:flex;flex-direction:column;min-height:0;background:#fff}
+.ag-dock-head{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1px solid #E5E8EF}
+.ag-tabs{display:inline-flex;background:#F7F8FA;border-radius:8px;padding:2px}
+.ag-tab{border:0;background:transparent;padding:4px 10px;border-radius:6px;color:#646A73;font:inherit;font-size:12px;cursor:pointer;line-height:18px}
+.ag-tab[aria-selected=true]{background:#fff;color:#1F2329;font-weight:500;box-shadow:0 1px 2px rgba(19,44,82,.08)}
+.ag-dock-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.ag-chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ag-msg{max-width:100%;border:1px solid #E5E8EF;background:#fff;padding:8px 10px;font-size:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ag-msg.me{align-self:flex-end;background:#E6F4FF;border-color:#BEDAFF}
+.ag-who{font-size:11px;color:#8F959E;margin-bottom:2px}
+.ag-typing{font-size:12px;color:#8F959E;padding:0 2px}
+.ag-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.ag-quick button{border:1px solid #BEDAFF;background:#F5F9FF;color:#1677FF;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.ag-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #E5E8EF;align-items:flex-end}
+.ag-input textarea{flex:1;min-height:36px;max-height:96px;resize:vertical;border:1px solid #E5E8EF;border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;color:#1F2329;box-sizing:border-box}
+.ag-input .ag-btn{flex:none}
+.ag-formcard{border:1px solid #1F2329;border-radius:8px;padding:10px;background:#fff;margin-top:4px}
+.ag-formcard h4{margin:0 0 8px;font-size:12px}
+.ag-frow{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start;margin-bottom:6px}
+.ag-frow>label{font-size:11px;color:#646A73;padding-top:5px}
+.ag-frow input[type=text]{width:100%;border:1px solid #E5E8EF;border-radius:6px;padding:4px 6px;font:inherit;font-size:12px;box-sizing:border-box}
+.ag-frow .ag-checks{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.ag-frow .ag-checks label{font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer}
+.ag-frow .ag-checks input{accent-color:#1677FF;margin:0}
+.ag-submit{margin-top:4px}
+.ag-summary{display:flex;justify-content:space-between;gap:8px;background:#F7F8FA;border:1px solid #E5E8EF;border-radius:8px;padding:6px 10px;font-size:12px}
+.ag-summary button{border:0;background:transparent;color:#1677FF;font:inherit;font-size:12px;cursor:pointer;padding:0}
+.ag-actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ag-actions-row button{border:1px solid #E5E8EF;background:#fff;border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:#1F2329}
+.ag-config{flex:1;overflow:auto;padding:14px}
+.ag-field{margin-bottom:12px}
+.ag-field>label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
+.ag-field input[type=text],.ag-field input[type=number],.ag-field textarea,.ag-field select{width:100%;border:1px solid #E5E8EF;border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;color:#1F2329;background:#fff;box-sizing:border-box}
+.ag-field textarea{min-height:64px;resize:vertical}
+.ag-hint{font-size:11px;color:#8F959E;margin-top:4px;font-weight:400}
+.ag-field .ag-hint{font-size:11px;color:#8F959E;margin-top:4px}
+.ag-checkline{display:flex;align-items:center;gap:8px;min-height:30px;font-size:12px}
+.ag-checkline input{accent-color:#1677FF;width:15px;height:15px;margin:0}
+.ag-switch{position:relative;display:inline-flex;width:32px;height:18px;flex:none}
+.ag-switch input{position:absolute;inset:0;opacity:0;width:32px;height:18px;margin:0;cursor:pointer;z-index:1}
+.ag-switch i{position:absolute;inset:0;border-radius:9px;background:#D5DAE3;transition:background .15s}
+.ag-switch i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(19,44,82,.16);transition:transform .15s}
+.ag-switch input:checked+i{background:#1677FF}
+.ag-switch input:checked+i::after{transform:translateX(14px)}
+.ag-rule{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F0F2F5;font-size:12px}
+.ag-rule:last-child{border-bottom:0}
+.ag-rule .txt{flex:1;min-width:0}
+.ag-rule input[type=text]{border-color:transparent;background:transparent;padding:3px 4px;border-radius:4px;width:100%}
+.ag-rule input[type=text]:hover{background:#F7F8FA}
+.ag-rule input[type=text]:focus{background:#fff;border-color:#E5E8EF}
+.ag-danger{border:0;background:transparent;color:#FF4D4F;font:inherit;font-size:12px;cursor:pointer;padding:6px 0}
+.ag-trace{border:1px solid #E5E8EF;border-radius:8px;margin:0 14px 10px;font-size:11px;color:#646A73}
+.ag-trace .th{padding:6px 10px;border-bottom:1px solid #F0F2F5;color:#1F2329}
+.ag-trace .tr{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:4px 10px;border-bottom:1px dashed #F0F2F5}
+.ag-trace .tr:last-child{border-bottom:0}
+.ag-drawer{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid #E5E8EF;z-index:950;display:flex;flex-direction:column;box-shadow:-6px 0 16px rgba(19,44,82,.06)}
+.ag-drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E5E8EF;font-weight:600}
+.ag-drawer .body{flex:1;overflow:auto;padding:14px 16px}
+.ag-drawer h5{margin:0 0 6px;font-size:11px;color:#8F959E;font-weight:500}
+.ag-vrow{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:4px 0;border-bottom:1px dashed #F0F2F5;font-size:12px}
+.ag-vrow:last-child{border-bottom:0}
+.ag-vrow .src{font-size:11px;color:#8F959E}
+.ag-modal{margin:auto;border:1px solid #E5E8EF;border-radius:12px;width:min(560px,92vw);padding:0;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.ag-modal::backdrop{background:rgba(31,35,41,.32)}
+.ag-modal header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.ag-modal h2{font-size:18px;font-weight:600;margin:0}
+.ag-modal .body{padding:14px 22px}
+.ag-modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 18px}
+.ag-modal .x{border:0;background:transparent;color:#8F959E;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:4px}
+.ag-list{display:flex;flex-direction:column}
+.ag-list button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border:0;border-bottom:1px solid #F0F2F5;background:none;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:#1F2329}
+.ag-list button:last-child{border-bottom:0}
+.ag-list .meta{color:#8F959E;font-size:12px}
+.ag-ver{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F5;font-size:12px;flex-wrap:wrap}
+.ag-ver:last-child{border-bottom:0}
+.ag-ver .v{font-weight:600;white-space:nowrap}
+.ag-ver .t{color:#8F959E;white-space:nowrap}
+.ag-ver .note{flex:1;min-width:0;color:#646A73;overflow-wrap:anywhere}
+.ag-ver .cur{color:#1677FF;white-space:nowrap}
+.ag-ver button{border:0;background:transparent;color:#1677FF;font:inherit;font-size:12px;cursor:pointer;padding:0}
+.ag-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1F2329;color:#fff;border-radius:8px;padding:8px 16px;font-size:13px;z-index:9999;opacity:0;transition:opacity .15s;pointer-events:none}
+.ag-toast.show{opacity:1}
+.ag-err{color:#CF1322;font-size:11px;margin-top:4px}
+.ag-new-row{background:#fff;padding:24px 16px;min-width:0;border:1px solid #E9EEF6;border-top:2px solid #E6F4FF;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+.ag-new-row strong{font-size:16px;overflow-wrap:anywhere}
+.ag-new-row p{margin:0;color:#646A73;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .ag-new-row .ag-row-action{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.ag-new-row button{border:0;background:transparent;color:#1677FF;padding:4px 0}
-@media(max-width:880px){.ag-fields,.ag-trial{padding:16px}.ag-editor header{gap:8px;padding:8px 16px}}
-@media(max-width:640px){.ag-edit-body{display:block}.ag-trial{border-left:0;border-top:1px solid #E5E8EF}}
+.ag-new-row button{border:0;background:transparent;color:#1677FF;padding:4px 0;font:inherit;cursor:pointer}
+.ag-state{color:#646A73;font-size:12px}
+@media(max-width:900px){.ag-body{grid-template-columns:150px minmax(0,1fr)}.ag-body:not(.ai-closed){grid-template-columns:150px minmax(0,1fr) 320px}.ag-head{padding:8px 12px}}
 `;
 
-  /* 作为函数源码注入智能体快照。编辑和试跑共享同一份尚未保存的表单。 */
+  /* 智能体画布（2026-12-01）：画布是唯一工作区，AI 侧栏做冷启动与修改。
+     旧智能体的「工作要求/知识/工具」在打开时映射进节点配置，不再单独保存。 */
   function reaAgentEditor(){
-    const grid=document.querySelector('[class*="_agentGrid_"]');
-    const page=grid&&grid.closest('.ant-pro-page-container');
-    const demo=window.AgentDemo;
+    'use strict';
+    var grid=document.querySelector('[class*="_agentGrid_"]');
+    var page=grid&&grid.closest('.ant-pro-page-container');
+    var demo=window.AgentDemo;
     if(!page||!demo) return;
-    const create=grid.querySelector('[class*="_newCard_"]');
-    const originals=new Map();
-    let editor, activeId, originalConfig, returnFocus;
-    const salesId='6af094f9-b8aa-4049-ae98-8e9378a82c17';
-    // 快照只有卡片元信息。销售的原提示词为迁移验收用的虚构旧数据。
-    const legacyPrompt={ [salesId]:'你是一名销售顾问。先了解客户的门店和需求，再介绍合适的产品。\n遇到无法确认的价格或折扣，请交由销售本人确认。' };
-    function node(tag, text, cls){
-      const el=document.createElement(tag);
-      if(text!=null) el.textContent=text;
+
+    var TEAMS=['华东销售','华南销售','华北销售'];
+    var MODELS=['GPT-4o','DeepSeek-V3','通义千问-Max'];
+    var KBS=['门店产品手册','售后政策问答','产品常见问题'];
+    var TYPES={
+      start:{title:'消息进入',glyph:'入'},
+      compliance:{title:'前置合规',glyph:'规'},
+      intent:{title:'意图分类',glyph:'意'},
+      retrieve:{title:'知识检索',glyph:'知'},
+      llm:{title:'回复生成',glyph:'回'},
+      agent:{title:'Agent',glyph:'A'},
+      code:{title:'代码',glyph:'ƒ'},
+      http:{title:'HTTP 请求',glyph:'H'},
+      condition:{title:'条件分支',glyph:'条'},
+      collect:{title:'字段收集',glyph:'收'},
+      variable:{title:'变量赋值',glyph:'变'},
+      aggregate:{title:'变量聚合',glyph:'聚'},
+      template:{title:'模板转换',glyph:'模'},
+      human:{title:'转人工',glyph:'人'},
+      tool:{title:'工具',glyph:'具'},
+      check:{title:'硬校验',glyph:'校'},
+      send:{title:'发送',glyph:'发'}
+    };
+    var GROUPS=[
+      {name:'基础',items:[['intent','意图分类'],['retrieve','知识检索'],['llm','大模型']]},
+      {name:'逻辑',items:[['condition','条件分支'],['collect','字段收集'],['variable','变量赋值'],['aggregate','变量聚合'],['template','模板转换'],['human','转人工']]},
+      {name:'工具',items:[['tool:查标准报价','查标准报价'],['tool:查订单','查订单'],['tool:查门店','查门店'],['http','HTTP 请求']]},
+      {name:'扩展',items:[['code','代码'],['agent','Agent']]}
+    ];
+    var NODE_W=120;
+
+    var studio=null, bodyEl=null, paletteEl=null, canvasEl=null, dockEl=null;
+    var nameEl=null, stateEl=null, aiBtn=null, pubBtn=null;
+    var activeId=null, record=null, cfg=null, savedJson='', returnFocus=null;
+    var selectedId=null, dockTab='ai', aiOpen=true, generating=false;
+    var messages=[], trialMessages=[], form=null, lastTrial=null, lastRoute=[];
+    var toastEl=null, toastTimer=null;
+
+    function h(tag,cls,text){
+      var el=document.createElement(tag);
       if(cls) el.className=cls;
+      if(text!=null) el.textContent=text;
       return el;
     }
-    function status(r){
+    function uid(){return Math.random().toString(36).slice(2,10);}
+    function clone(o){return JSON.parse(JSON.stringify(o));}
+    function nowLabel(){
+      var d=new Date();
+      function p(n){return n<10?'0'+n:''+n;}
+      return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }
+    function toast(text){
+      if(!toastEl){toastEl=h('div','ag-toast');toastEl.setAttribute('role','status');document.body.append(toastEl);}
+      toastEl.textContent=text;toastEl.classList.add('show');
+      clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2200);
+    }
+    function rule(id,text,on){return {id:id,text:text,on:on!==false};}
+    function defaultRules(){return [
+      rule('quote','报价、折扣必须由员工确认'),
+      rule('handoff','超出知识范围内或风险问题转人工'),
+      rule('promise','不承诺效果与时限')
+    ];}
+    function emptyFlow(){
+      return {nodes:[
+        {id:'start',type:'start',title:'消息进入',x:8,y:250,locked:true,teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'},
+        {id:'compliance',type:'compliance',title:'前置合规',x:132,y:250,locked:true,note:'拦截违规与敏感内容'},
+        {id:'check',type:'check',title:'硬校验',x:380,y:250,locked:true,rules:defaultRules()},
+        {id:'send',type:'send',title:'发送',x:380,y:360,locked:true,channel:'按值班表分配',note:'发送或转人工'}
+      ],edges:[
+        {from:'start',to:'compliance'},
+        {from:'compliance',to:'check'},
+        {from:'check',to:'send'}
+      ]};
+    }
+    function buildFlowFromLegacy(c){
+      var f=emptyFlow();
+      var start=f.nodes[0],check=f.nodes.find(function(n){return n.type==='check';});
+      var send=f.nodes.find(function(n){return n.type==='send';});
+      check.x=504;check.y=395;send.x=504;send.y=505;
+      start.teams=c.teams&&c.teams.length?c.teams.slice():['华东销售'];
+      check.rules=defaultRules();
+      check.rules.forEach(function(r){
+        if(r.id==='quote') r.on=c.quote!==false;
+        if(r.id==='promise') r.on=/不承诺|禁止承诺/.test(c.requirements||'');
+      });
+      f.nodes.splice(2,0,
+        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
+        {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
+        {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
+        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'}
+      );
+      f.edges=[
+        {from:'start',to:'compliance'},
+        {from:'compliance',to:'intent'},
+        {from:'intent',to:'retrieve',label:'产品咨询'},
+        {from:'intent',to:'agent',label:'复杂 / 预约'},
+        {from:'retrieve',to:'llm'},
+        {from:'agent',to:'llm'},
+        {from:'llm',to:'check'},
+        {from:'check',to:'send'}
+      ];
+      return f;
+    }
+    function generatedFlow(fm){
+      var f=emptyFlow();
+      var start=f.nodes[0],check=f.nodes.find(function(n){return n.type==='check';});
+      var send=f.nodes.find(function(n){return n.type==='send';});
+      check.x=504;check.y=395;send.x=504;send.y=505;
+      start.teams=fm.teams&&fm.teams.length?fm.teams.slice():['华东销售'];
+      check.rules=defaultRules();
+      check.rules.forEach(function(r){
+        if(r.id==='quote'&&/价格|折扣|优惠|报价/.test(fm.forbidden||'')) r.on=true;
+        if(r.id==='promise'&&/承诺|保证|提分/.test(fm.forbidden||'')) r.on=true;
+      });
+      f.nodes.splice(2,0,
+        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
+        {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:(fm.kbs&&fm.kbs[0])||KBS[0],topK:5},
+        {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:fm.handoff?'复杂问题与转人工判断':'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
+        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:fm.what||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'}
+      );
+      f.edges=[
+        {from:'start',to:'compliance'},
+        {from:'compliance',to:'intent'},
+        {from:'intent',to:'retrieve',label:'产品咨询'},
+        {from:'intent',to:'agent',label:'复杂 / 预约'},
+        {from:'retrieve',to:'llm'},
+        {from:'agent',to:'llm'},
+        {from:'llm',to:'check'},
+        {from:'check',to:'send'}
+      ];
+      return f;
+    }
+    function normalize(c){
+      var out=Object.assign(demo.blank(),c||{});
+      if(!out.flow) out.flow=buildFlowFromLegacy(out);
+      out.versions=Array.isArray(out.versions)?out.versions:[];
+      var hasMiddle=out.flow.nodes.some(function(n){
+        return ['intent','retrieve','llm','agent','code','http','condition','collect','variable','aggregate','template','human','tool'].indexOf(n.type)>=0;
+      });
+      out.generated=c&&c.generated===false?false:(c&&c.generated===true)||hasMiddle;
+      out.name=out.name||'新建数智员工';
+      return out;
+    }
+    function statusText(r){
       if(!r||!r.published) return '草稿';
-      return '已发布 v'+r.version+(JSON.stringify(r.draft)!==JSON.stringify(r.published)?' · 有更新草稿':'');
+      var dirty=JSON.stringify(r.draft)!==JSON.stringify(r.published);
+      return '已发布 v'+r.version+(dirty?' · 有更新草稿':'');
     }
-    function openRecord(id, opener){
-      const r=demo.get(id);
-      if(r) edit(id,r.draft||r.published,opener);
+    function setState(text,kind){
+      if(!stateEl) return;
+      stateEl.textContent=text;
+      stateEl.className='ag-chip'+(kind==='on'?' on':'')+(kind==='warn'?' warn':'');
     }
-    Array.from(grid.children).forEach(card=>{
-      const identity=card.querySelector('[class*="_agentIdCopy_"]');
+    function markDirty(){
+      if(!record) setState('未保存','warn');
+      else if(JSON.stringify(cfg)!==savedJson) setState(record.published?'有未保存修改':'未保存修改','warn');
+      else setState(statusText(record),record.published?'on':'');
+    }
+
+    /* ---------- 列表 ---------- */
+    var originals=new Map();
+    var createCard=grid.querySelector('[class*="_newCard_"]');
+    function refresh(){
+      grid.querySelectorAll('.ag-new-row').forEach(function(el){el.remove();});
+      var frag=document.createDocumentFragment();
+      demo.list('enterprise').forEach(function(r){
+        var c=r.draft||r.published;
+        if(originals.has(r.id)){
+          var o=originals.get(r.id);o.name.textContent=c.name;
+          var st=o.card.querySelector('.ag-state');
+          if(!st){st=h('span','ag-state');o.name.after(st);}
+          st.textContent=statusText(r);
+          return;
+        }
+        var row=h('div','ag-new-row'),actions=h('div','ag-row-action');
+        var use=h('button',null,'配置');use.type='button';use.dataset.agentId=r.id;
+        use.onclick=function(){openRecord(r.id,use);};
+        actions.append(h('span','ag-state',statusText(r)),use);
+        row.append(h('strong',null,c.name),h('p',null,c.requirements||''),actions);
+        frag.append(row);
+      });
+      if(createCard) createCard.after(frag);
+    }
+    function openRecord(id,opener){
+      var r=demo.get(id);
+      if(r) open(id,r.draft||r.published,opener);
+    }
+    Array.from(grid.children).forEach(function(card){
+      var identity=card.querySelector('[class*="_agentIdCopy_"]');
       if(!identity) return;
-      const id=identity.textContent.trim(), name=card.querySelector('[class*="_agentName_"]');
-      const action=Array.from(card.querySelectorAll('span')).find(el=>!el.children.length&&el.textContent.trim()==='配置');
+      var id=identity.textContent.trim(),name=card.querySelector('[class*="_agentName_"]');
+      var action=Array.from(card.querySelectorAll('span')).find(function(el){return !el.children.length&&el.textContent.trim()==='配置';});
       if(!action||!name) return;
-      originals.set(id,{card,name});
-      const oldName=name.textContent;
+      originals.set(id,{card:card,name:name});
+      var oldName=name.textContent;
       action.setAttribute('role','button');action.tabIndex=0;
-      const open=()=>{
+      function openCard(){
         if(!demo.get(id)){
-          /* 旧智能体按原名称带入一条工作要求；没有抓到原提示词的卡片给一句业务口径，
-             否则随手点开任意一张旧卡都是空要求。工具留「查标准报价」、案例关着，
-             验收 01 的「给旧智能体增加工具」才有东西可加。 */
-          const config=demo.blank();
-          config.name=oldName;
-          config.requirements=legacyPrompt[id]||'负责客户咨询的接待与产品介绍。价格与折扣交销售确认。';
-          config.knowledge=true;config.quote=true;
-          config.teams=['华东销售','华南销售'];
-          demo.seed(id,'enterprise',config);
+          var c=demo.blank();c.name=oldName;
+          c.requirements='你是一名销售顾问。先了解客户的门店和需求，再介绍合适的产品。\n遇到无法确认的价格或折扣，请交由销售本人确认。';
+          c.knowledge=true;c.quote=true;c.cases=true;c.teams=['华东销售','华南销售'];
+          demo.seed(id,'enterprise',c);
         }
         openRecord(id,action);
-      };
-      action.addEventListener('click',open);
-      action.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();open();}});
+      }
+      action.addEventListener('click',openCard);
+      action.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();openCard();}});
     });
-    function refresh(){
-      grid.querySelectorAll('.ag-new-row').forEach(el=>el.remove());
-      const fragment=document.createDocumentFragment();
-      for(const r of demo.list('enterprise')){
-        const c=r.draft||r.published;
-        if(originals.has(r.id)){
-          const o=originals.get(r.id);o.name.textContent=c.name;
-          let state=o.card.querySelector('.ag-state');
-          if(!state){state=node('span','','ag-state');o.name.after(state);}
-          state.textContent=status(r);continue;
-        }
-        const row=node('div',null,'ag-new-row'), actions=node('div',null,'ag-row-action');
-        const use=node('button','配置');use.type='button';use.dataset.agentId=r.id;
-        use.onclick=()=>openRecord(r.id,use);
-        actions.append(node('span',status(r),'ag-state'),use);
-        row.append(node('strong',c.name),node('p',c.requirements),actions);
-        fragment.append(row);
-      }
-      create.after(fragment);
+    if(createCard){
+      createCard.addEventListener('click',function(){newAgent(createCard);});
+      createCard.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();newAgent(createCard);}});
     }
-    function choose(){
-      const d=node('dialog',null,'ag-choice');
-      d.setAttribute('aria-labelledby','ag-choice-title');
-      d.innerHTML='<header><h2 id="ag-choice-title">创建新的智能体</h2><button type="button" class="ag-btn ag-quiet">取消</button></header>'
-        +'<button type="button" class="ag-source" data-source="blank"><span>从空白创建</span><span aria-hidden="true">→</span></button>'
-        +'<button type="button" class="ag-source" data-source="template"><span>售前顾问</span><span>使用模板</span></button>';
-      d.addEventListener('click',e=>{
-        const b=e.target.closest('button');
-        if(!b) return;
-        d.close();
-        if(b.dataset.source) edit(null,demo[b.dataset.source](),create);
-      });
-      d.addEventListener('close',()=>d.remove(),{once:true});
-      document.body.append(d);d.showModal();
+    function newAgent(opener){
+      var c=demo.blank();
+      c.generated=false;c.flow=emptyFlow();c.name='新建数智员工';
+      open(null,c,opener);
     }
-    create.addEventListener('click',choose);
-    create.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
-    function field(id){return editor.querySelector('#ag-'+id);}
-    function config(){
-      return {name:field('name').value.trim(),requirements:field('requirements').value,
-        knowledge:field('knowledge').checked, quote:field('quote').checked,cases:field('cases').checked,
-        teams:Array.from(editor.querySelectorAll('[name=ag-team]:checked'),el=>el.value)};
-    }
-    function savedState(message){
-      const r=activeId&&demo.get(activeId),c=config();
-      const dirty=JSON.stringify(c)!==originalConfig;
-      field('state').textContent=message||(dirty?'未保存修改':(r?status(r):'新草稿'));
-      field('publish').textContent=r&&r.published?'发布更新':'发布';
-      field('publish').disabled=!!(r&&r.published&&!dirty&&status(r).indexOf('更新草稿')<0);
-    }
-    function closeEditor(){
-      editor.remove();editor=null;page.classList.remove('ag-editing');refresh();
-      if(returnFocus&&returnFocus.isConnected) returnFocus.focus();
-      else {const back=Array.from(grid.querySelectorAll('[data-agent-id]')).find(el=>el.dataset.agentId===activeId);(back||create).focus();}
-    }
-    function persist(publishing){
-      const c=config();
-      const missing=!c.name?'name':publishing&&!c.requirements.trim()?'requirements':publishing&&!c.teams.length?'teams':'';
-      if(missing){
-        field(missing+'-error').textContent={name:'请填写名称',requirements:'请填写工作要求',teams:'请选择发布团队'}[missing];
-        (missing==='teams'?editor.querySelector('[name=ag-team]'):field(missing)).focus();return;
-      }
-      const r=publishing?demo.publish(activeId,'enterprise',c):demo.save(activeId,'enterprise',c);
-      activeId=r.id;originalConfig=JSON.stringify(c);
-      field('title').textContent='配置智能体';
-      savedState(publishing?'已发布 v'+r.version:'草稿已保存'+(r.published?' · 当前使用 v'+r.version:''));
-    }
-    function run(){
-      const question=field('question').value.trim();
-      if(!question){field('question-error').textContent='请输入客户原话';field('question').focus();return;}
-      const result=demo.run(config(),question), wrap=field('result');wrap.replaceChildren();
-      const answer=node('div',null,'ag-answer');
-      answer.append(node('h3',result.kind==='draft'?'回复草稿':result.kind==='internal'?'内部处理提示':'试跑提示'),node('div',result.text));
-      const log=node('details');log.append(node('summary','本轮调用记录（'+result.steps.length+'）'));
-      const ol=node('ol');
-      for(const step of result.steps){
-        const li=node('li');li.append(node('strong',step.tool));
-        const dl=node('dl');
-        for(const [key,label] of [['query','查询条件'],['result','返回结果'],['source','出处']]){
-          if(step[key]) dl.append(node('dt',label),node('dd',step[key]));
-        }
-        li.append(dl);ol.append(li);
-      }
-      log.append(result.steps.length?ol:node('p','本轮未调用工具'));
-      wrap.append(answer,log);
-    }
-    function edit(id,c,opener){
+
+    /* ---------- 工作台 ---------- */
+    function open(id,c,opener){
       activeId=id;returnFocus=opener;
-      editor=node('main',null,'ag-editor');
-      editor.innerHTML='<header><button type="button" id="ag-back" class="ag-btn ag-quiet">← 返回列表</button><h1 id="ag-title"></h1><span class="ag-state" id="ag-state" role="status"></span>'
-        +'<div class="ag-actions"><button type="button" class="ag-btn" id="ag-save">保存草稿</button><button type="button" class="ag-btn ag-primary" id="ag-publish">发布</button></div></header>'
-        +'<div class="ag-edit-body"><div class="ag-fields"><section><h2>基本配置</h2><label class="ag-label" for="ag-name">名称</label><input type="text" id="ag-name" aria-describedby="ag-name-error"><div class="ag-err" id="ag-name-error" role="alert"></div>'
-        +'<label class="ag-label" for="ag-requirements">工作要求</label><textarea id="ag-requirements" rows="4" aria-describedby="ag-requirements-error"></textarea><div class="ag-err" id="ag-requirements-error" role="alert"></div></section>'
-        +'<section><h2>知识与工具</h2><div>知识</div><label class="ag-opt"><input type="checkbox" id="ag-knowledge">门店产品手册</label><div style="margin-top:16px">工具</div>'
-        +'<div class="ag-options"><label class="ag-opt"><input type="checkbox" id="ag-quote">查标准报价</label><label class="ag-opt"><input type="checkbox" id="ag-cases">找客户案例</label></div></section>'
-        +'<section><h2>发布团队</h2><div class="ag-options"><label class="ag-opt"><input type="checkbox" name="ag-team" value="华东销售">华东销售</label><label class="ag-opt"><input type="checkbox" name="ag-team" value="华南销售">华南销售</label></div>'
-        +'<div class="ag-err" id="ag-teams-error" role="alert"></div></section></div>'
-        +'<div class="ag-trial"><div class="ag-trial-head"><h2>试跑</h2><select aria-label="选择示例问题" id="ag-sample"><option value="">示例问题</option><option value="0">标准报价</option><option value="1">版本与案例</option><option value="2">折扣咨询</option><option value="3">版本与案例 · 缺行业</option></select></div>'
-        +'<label class="ag-label" for="ag-question">客户原话</label><textarea id="ag-question" rows="3"></textarea><div class="ag-err" id="ag-question-error" role="alert"></div><div class="ag-actions"><button type="button" class="ag-btn" id="ag-run">试跑</button></div><div id="ag-result" class="ag-result" aria-live="polite"></div></div></div>';
-      page.append(editor);page.classList.add('ag-editing');
-      field('title').textContent=id?'配置智能体':'新建智能体';
-      field('name').value=c.name;field('requirements').value=c.requirements;
-      for(const key of ['knowledge','quote','cases']) field(key).checked=c[key];
-      editor.querySelectorAll('[name=ag-team]').forEach(el=>el.checked=c.teams.includes(el.value));
-      originalConfig=JSON.stringify(config());savedState();
-      field('back').onclick=closeEditor;field('save').onclick=()=>persist(false);field('publish').onclick=()=>persist(true);field('run').onclick=run;
-      field('sample').onchange=e=>{
-        if(e.target.value==='') return;
-        field('question').value=demo.samples[Number(e.target.value)];field('question-error').textContent='';field('result').replaceChildren();field('question').focus();e.target.selectedIndex=0;
-      };
-      editor.addEventListener('input',e=>{
-        const isQuestion=e.target===field('question');
-        const error=e.target.name==='ag-team'?field('teams-error'):editor.querySelector('#'+e.target.id+'-error');
-        if(error) error.textContent='';
-        if(isQuestion||['ag-knowledge','ag-quote','ag-cases','ag-requirements'].includes(e.target.id)) field('result').replaceChildren();
-        if(!isQuestion&&e.target!==field('sample')) savedState();
-      });
-      field('name').focus();
+      record=id?demo.get(id):null;
+      cfg=normalize(c&&clone(c));
+      savedJson=JSON.stringify(cfg);
+      selectedId=null;dockTab='ai';aiOpen=true;generating=false;
+      lastTrial=null;lastRoute=[];
+      if(cfg.generated){
+        messages=[{role:'ai',kind:'text',text:'我是这个员工的副驾。描述要改的地方，或先在画布上选中节点再说。'}];
+        form=null;
+      } else {
+        form={what:'',teams:[],forbidden:'',handoff:'',kbs:[],submitted:false};
+        messages=[{role:'ai',kind:'form'}];
+      }
+      trialMessages=[];
+      buildStudio();
     }
+    function closeStudio(){
+      document.querySelectorAll('.ag-modal').forEach(function(m){try{m.close();}catch(_){}});
+      document.querySelectorAll('.ag-drawer').forEach(function(d){d.remove();});
+      if(studio){studio.remove();studio=null;}
+      document.body.style.overflow='';
+      if(returnFocus&&returnFocus.isConnected) returnFocus.focus();
+      else if(createCard) createCard.focus();
+      refresh();
+    }
+    function buildStudio(){
+      if(studio) studio.remove();
+      studio=h('div','ag-studio');
+      var head=h('header','ag-head');
+      var back=h('button','ag-back','← 返回列表');back.type='button';
+      nameEl=h('input','ag-name');nameEl.type='text';nameEl.value=cfg.name;nameEl.setAttribute('aria-label','名称');
+      stateEl=h('span','ag-chip');
+      var actions=h('div','ag-actions');
+      aiBtn=h('button','ag-btn on','AI');aiBtn.type='button';aiBtn.setAttribute('aria-pressed','true');
+      var vars=h('button','ag-btn ag-quiet','变量');vars.type='button';
+      var vers=h('button','ag-btn ag-quiet','版本');vers.type='button';
+      var save=h('button','ag-btn','保存草稿');save.type='button';
+      var pub=h('button','ag-btn'+(cfg.generated?' ag-primary':''),'发布');pub.type='button';pubBtn=pub;
+      actions.append(aiBtn,vars,vers,save,pub);
+      head.append(back,nameEl,stateEl,actions);
+      bodyEl=h('div','ag-body');
+      paletteEl=h('div','ag-palette');
+      canvasEl=h('div','ag-canvas');
+      dockEl=h('aside','ag-dock');
+      bodyEl.append(paletteEl,canvasEl,dockEl);
+      studio.append(head,bodyEl);
+      document.body.append(studio);
+      document.body.style.overflow='hidden';
+      back.onclick=tryClose;
+      nameEl.oninput=function(){cfg.name=nameEl.value.trim();markDirty();};
+      aiBtn.onclick=toggleAI;
+      vars.onclick=openVariables;
+      vers.onclick=showVersions;
+      save.onclick=function(){saveDraft();};
+      pub.onclick=showPublish;
+      setState(record?statusText(record):'未保存',record&&record.published?'on':'warn');
+      renderPalette();renderCanvas();renderDock();
+      if(!cfg.name) nameEl.focus();
+    }
+    function toggleAI(){
+      aiOpen=!aiOpen;
+      bodyEl.classList.toggle('ai-closed',!aiOpen);
+      aiBtn.classList.toggle('on',aiOpen);
+      aiBtn.setAttribute('aria-pressed',aiOpen?'true':'false');
+      if(aiOpen){dockTab='ai';renderDock();}
+    }
+    function tryClose(){
+      if(JSON.stringify(cfg)===savedJson){closeStudio();return;}
+      modal('有未保存的修改',function(body){
+        body.append(h('p',null,'离开后这些修改会丢失。'));
+      },['取消','放弃修改','保存草稿'],function(i,close){
+        if(i===0){close();return;}
+        if(i===1){closeStudio();}
+        if(i===2){saveDraft();if(JSON.stringify(cfg)===savedJson) closeStudio();else close();}
+      });
+    }
+
+    /* ---------- 节点面板 ---------- */
+    function renderPalette(){
+      paletteEl.innerHTML='';
+      paletteEl.append(h('div','t','节点'));
+      var search=h('input','ag-search');search.type='text';search.placeholder='搜索节点';
+      search.oninput=function(){
+        var q=search.value.trim();
+        paletteEl.querySelectorAll('.ag-item').forEach(function(el){
+          el.style.display=!q||el.textContent.indexOf(q)>=0?'':'none';
+        });
+      };
+      paletteEl.append(search);
+      GROUPS.forEach(function(g){
+        var box=h('div','ag-group');
+        box.append(h('h4',null,g.name));
+        g.items.forEach(function(it){
+          var b=h('button','ag-item');
+          var gd=h('span','g');
+          var label=it[1];
+          b.append(gd,h('span',null,label));
+          b.type='button';
+          b.onclick=function(){addNode(it[0]);};
+          box.append(b);
+        });
+        paletteEl.append(box);
+      });
+    }
+    function getNode(id){
+      var ns=cfg.flow.nodes;
+      for(var i=0;i<ns.length;i++) if(ns[i].id===id) return ns[i];
+      return null;
+    }
+    function nodeSub(n){
+      if(n.type==='retrieve') return (n.kb||'门店产品手册')+' · Top '+(n.topK||5);
+      if(n.type==='agent') return '工具 '+(n.tools||[]).length+' 项 · 最多 '+(n.maxSteps||5)+' 步';
+      if(n.type==='llm') return '模型 '+(n.model||MODELS[0]);
+      if(n.type==='intent') return (n.intents||[]).length+' 个意图';
+      if(n.type==='code') return (n.lang||'JavaScript')+' · 隔离运行';
+      if(n.type==='http') return (n.method||'GET')+' '+(n.url||'https://api.example.com');
+      if(n.type==='condition') return '按条件选择分支';
+      if(n.type==='collect') return (n.fields||'时间、人数').split(/[,，\n]/).filter(Boolean).length+' 个字段';
+      if(n.type==='variable') return '写入会话变量';
+      if(n.type==='aggregate') return '汇合分支结果';
+      if(n.type==='template') return '模板拼装';
+      if(n.type==='human') return n.channel||'按值班表分配';
+      if(n.type==='tool') return n.note||'平台提供';
+      if(n.type==='compliance') return n.note||'不可删除';
+      if(n.type==='start') return '团队 · 账号 · 时段';
+      if(n.type==='check') return (n.rules||[]).filter(function(r){return r.on;}).length+' 条规则';
+      if(n.type==='send') return '发送或转人工';
+      return '';
+    }
+    function renderCanvas(){
+      canvasEl.innerHTML='';
+      var inner=h('div','ag-inner');
+      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('class','ag-edges');
+      svg.innerHTML='<defs><marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9D2E0"/></marker></defs>';
+      inner.append(svg);
+      cfg.flow.nodes.forEach(function(n){
+        var el=h('div','ag-node'+(n.locked?' locked':'')+(selectedId===n.id?' sel':''));
+        el.style.left=n.x+'px';el.style.top=n.y+'px';
+        el.dataset.id=n.id;el.tabIndex=0;el.setAttribute('role','button');
+        el.setAttribute('aria-label',(TYPES[n.type]?TYPES[n.type].title:'节点')+' '+n.title);
+        var t=h('div','nt');
+        t.append(h('span','g',(TYPES[n.type]||{glyph:'?'}).glyph),h('span',null,n.title));
+        if(n.locked) t.append(lockIcon());
+        el.append(t,h('div','ns',nodeSub(n)));
+        el.addEventListener('click',function(e){e.stopPropagation();selectNode(n.id);});
+        el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(n.id);}});
+        if(!n.locked) bindDrag(el,n);
+        inner.append(el);
+      });
+      canvasEl.append(inner);
+      drawEdges();
+      inner.addEventListener('click',function(e){if(e.target===inner||e.target===svg){selectedId=null;renderCanvas();if(dockTab==='config')renderDock();}});
+    }
+    function lockIcon(){
+      var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      s.setAttribute('class','lk');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
+      s.innerHTML='<rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>';
+      return s;
+    }
+    function selectNode(id){
+      selectedId=id;dockTab='config';aiOpen=true;bodyEl.classList.remove('ai-closed');
+      aiBtn.classList.add('on');aiBtn.setAttribute('aria-pressed','true');
+      renderCanvas();renderDock();
+    }
+    function bindDrag(el,n){
+      el.addEventListener('pointerdown',function(e){
+        if(e.button!==0) return;
+        var sx=e.clientX,sy=e.clientY,ox=n.x,oy=n.y,moved=false;
+        try{el.setPointerCapture(e.pointerId);}catch(_){}
+        el.classList.add('drag');
+        function move(ev){
+          var dx=ev.clientX-sx,dy=ev.clientY-sy;
+          if(Math.abs(dx)+Math.abs(dy)>3) moved=true;
+          n.x=Math.max(0,Math.min(680,ox+dx));
+          n.y=Math.max(0,Math.min(540,oy+dy));
+          el.style.left=n.x+'px';el.style.top=n.y+'px';
+          drawEdges();
+        }
+        function up(){
+          el.classList.remove('drag');
+          try{el.releasePointerCapture(e.pointerId);}catch(_){}
+          el.removeEventListener('pointermove',move);
+          el.removeEventListener('pointerup',up);
+          el.removeEventListener('pointercancel',up);
+          if(!moved) selectNode(n.id);
+        }
+        el.addEventListener('pointermove',move);
+        el.addEventListener('pointerup',up);
+        el.addEventListener('pointercancel',up);
+      });
+    }
+    function drawEdges(){
+      var svg=canvasEl&&canvasEl.querySelector('.ag-edges');
+      if(!svg) return;
+      var H=48;
+      function pt(id,side){
+        var n=getNode(id);if(!n) return null;
+        return side==='out'?{x:n.x+NODE_W,y:n.y+H/2}:{x:n.x,y:n.y+H/2};
+      }
+      Array.from(svg.querySelectorAll('path,text')).forEach(function(el){el.remove();});
+      cfg.flow.edges.forEach(function(edge){
+        var a=pt(edge.from,'out'),b=pt(edge.to,'in');
+        if(!a||!b) return;
+        var dx=b.x-a.x,dy=b.y-a.y,d;
+        if(Math.abs(dy)<18) d='M'+a.x+' '+a.y+' L'+b.x+' '+b.y;
+        else if(Math.abs(dx)<70) d='M'+a.x+' '+a.y+' C'+a.x+' '+(a.y+dy*.4)+', '+b.x+' '+(b.y-dy*.4)+', '+b.x+' '+b.y;
+        else d='M'+a.x+' '+a.y+' C'+(a.x+50)+' '+a.y+', '+(b.x-50)+' '+b.y+', '+b.x+' '+b.y;
+        var path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('class','ag-edge');
+        path.setAttribute('d',d);
+        path.setAttribute('marker-end','url(#ag-arrow)');
+        svg.append(path);
+        if(edge.label){
+          var text=document.createElementNS('http://www.w3.org/2000/svg','text');
+          text.setAttribute('class','ag-edge-label');
+          text.setAttribute('x',(a.x+b.x)/2-14);
+          text.setAttribute('y',(a.y+b.y)/2-4);
+          text.textContent=edge.label;
+          svg.append(text);
+        }
+      });
+    }
+    function addNode(spec){
+      var type=spec.indexOf('tool:')===0?'tool':spec;
+      var tool=spec.indexOf('tool:')===0?spec.slice(5):'';
+      var selected=selectedId?getNode(selectedId):null;
+      var n={id:uid(),type:type,title:tool||(TYPES[type]?TYPES[type].title:'节点'),x:selected?Math.min(680,selected.x+150):300,y:selected?Math.min(540,selected.y+80):430};
+      if(type==='intent') n.intents=['产品咨询','预约到店','售后问题','其他'];
+      if(type==='retrieve'){n.kb=KBS[0];n.topK=5;}
+      if(type==='llm'){n.model=MODELS[0];n.persona='';n.guidance='语气亲切、简短。';}
+      if(type==='agent'){n.goal='处理需要多轮或查资料的咨询';n.tools=['知识检索'];n.maxSteps=5;}
+      if(type==='code'){n.lang='JavaScript';n.code='// 输入：input\nreturn { ok: true };';}
+      if(type==='http'){n.method='GET';n.url='https://api.example.com';n.timeout=10;n.onFail='转人工';}
+      if(type==='condition') n.branches='金额 > 10000 → 转人工\n其他 → 正常回复';
+      if(type==='collect'){n.fields='时间，人数，门店';n.ask=true;}
+      if(type==='variable') n.assign='intent = 意图分类.result';
+      if(type==='aggregate') n.sources='分支 A、分支 B';
+      if(type==='template') n.template='{{#node.var#}}';
+      if(type==='human'){n.channel='按值班表分配';n.hint='已为您转接顾问';}
+      if(type==='tool') n.note='平台工具 · '+tool;
+      cfg.flow.nodes.push(n);
+      cfg.flow.edges.push({from:selected?selected.id:'compliance',to:n.id});
+      selectedId=n.id;dockTab='config';
+      markDirty();renderCanvas();renderDock();
+    }
+    function removeNode(id){
+      var n=getNode(id);if(!n||n.locked) return;
+      cfg.flow.nodes=cfg.flow.nodes.filter(function(x){return x.id!==id;});
+      cfg.flow.edges=cfg.flow.edges.filter(function(e){return e.from!==id&&e.to!==id;});
+      selectedId=null;dockTab='config';
+      markDirty();renderCanvas();renderDock();
+    }
+
+    /* ---------- 右侧停靠区 ---------- */
+    function renderDock(){
+      dockEl.innerHTML='';
+      var head=h('div','ag-dock-head');
+      var tabs=h('div','ag-tabs');tabs.setAttribute('role','tablist');
+      [['ai','AI'],['config','节点配置'],['trial','试跑']].forEach(function(t){
+        var b=h('button','ag-tab',t[1]);b.type='button';b.setAttribute('role','tab');
+        b.setAttribute('aria-selected',dockTab===t[0]?'true':'false');
+        b.onclick=function(){dockTab=t[0];if(t[0]==='config'&&!selectedId){var first=cfg.flow.nodes.find(function(n){return !n.locked;});if(first)selectedId=first.id;}renderCanvas();renderDock();};
+        tabs.append(b);
+      });
+      head.append(tabs);
+      var body=h('div','ag-dock-body');
+      dockEl.append(head,body);
+      if(dockTab==='ai') renderAI(body);
+      else if(dockTab==='config') renderConfig(body);
+      else renderTrial(body);
+    }
+
+    /* ---------- AI 侧栏 ---------- */
+    function renderAI(body){
+      body.innerHTML='';
+      var chat=h('div','ag-chat');
+      messages.forEach(function(m){ renderMessage(chat,m); });
+      if(generating){chat.append(h('div','ag-typing','正在生成…'));}
+      if(form&&form.submitted&&!cfg.generated&&!generating){
+        var quick=h('div','ag-quick');
+        ['不给，转销售','可以给九折'].forEach(function(q){
+          var b=h('button',null,q);b.type='button';
+          b.onclick=function(){sendAI(q);};
+          quick.append(b);
+        });
+        chat.append(quick);
+      }
+      body.append(chat);
+      var canChat=(cfg.generated||!form||form.submitted)&&!generating;
+      var inputWrap=h('div','ag-input');
+      var ta=h('textarea');ta.rows=2;ta.disabled=!canChat;
+      ta.placeholder=generating?'正在生成…':(!canChat?'先填写上面的表单':(cfg.generated?'描述要改的地方':'接着回答'));
+      ta.onkeydown=function(e){if(e.key==='Enter'&&!(e.shiftKey)){e.preventDefault();sendAI(ta.value,ta);}};
+      var send=h('button','ag-btn','发送');send.type='button';send.disabled=!canChat;
+      send.onclick=function(){sendAI(ta.value,ta);};
+      inputWrap.append(ta,send);
+      body.append(inputWrap);
+      chat.scrollTop=chat.scrollHeight;
+    }
+    function renderMessage(chat,m){
+      if(m.role==='ai'&&m.kind==='form'){chat.append(renderFormCard());return;}
+      if(m.kind==='summary'){
+        var s=h('div','ag-summary');
+        s.append(h('span',null,'已提交 · '+m.count+' 项'));
+        var v=h('button',null,'查看');v.type='button';
+        v.onclick=function(){form.submitted=false;messages=[{role:'ai',kind:'form'}];renderDock();};
+        s.append(v);chat.append(s);return;
+      }
+      var el=h('div','ag-msg'+(m.role==='user'?' me':''));
+      var who=h('div','ag-who',m.role==='user'?'你':'AI');el.append(who);
+      el.append(document.createTextNode(m.text||''));
+      if(m.kind==='result'){
+        var row=h('div','ag-actions-row');
+        var view=h('button',null,'查看画布');view.type='button';view.onclick=function(){aiOpen=false;bodyEl.classList.add('ai-closed');aiBtn.classList.remove('on');aiBtn.setAttribute('aria-pressed','false');};
+        var undo=h('button',null,'撤销');undo.type='button';undo.onclick=undoGeneration;
+        row.append(view,undo);el.append(row);
+      }
+      chat.append(el);
+    }
+    function renderFormCard(){
+      var card=h('div','ag-formcard');
+      card.append(h('h4',null,'先填基本信息'));
+      function row(label,control){
+        var r=h('div','ag-frow');r.append(h('label',null,label),control);card.append(r);
+      }
+      var what=h('input');what.type='text';what.placeholder='门店售前咨询';what.value=form.what;
+      what.oninput=function(){form.what=what.value;};
+      row('做什么',what);
+      var teams=h('div','ag-checks');
+      TEAMS.forEach(function(t){
+        var lab=h('label');
+        var cb=h('input');cb.type='checkbox';cb.checked=form.teams.indexOf(t)>=0;
+        cb.onchange=function(){
+          var i=form.teams.indexOf(t);
+          if(cb.checked&&i<0) form.teams.push(t);
+          if(!cb.checked&&i>=0) form.teams.splice(i,1);
+        };
+        lab.append(cb,h('span',null,t));teams.append(lab);
+      });
+      row('服务团队',teams);
+      var forbidden=h('input');forbidden.type='text';forbidden.placeholder='价格、承诺提分';forbidden.value=form.forbidden;
+      forbidden.oninput=function(){form.forbidden=forbidden.value;};
+      row('哪些话不能说',forbidden);
+      var handoff=h('input');handoff.type='text';handoff.placeholder='投诉、退款';handoff.value=form.handoff;
+      handoff.oninput=function(){form.handoff=handoff.value;};
+      row('什么情况转人工',handoff);
+      var kbs=h('div','ag-checks');
+      KBS.forEach(function(k){
+        var lab=h('label');
+        var cb=h('input');cb.type='checkbox';cb.checked=form.kbs.indexOf(k)>=0;
+        cb.onchange=function(){
+          var i=form.kbs.indexOf(k);
+          if(cb.checked&&i<0) form.kbs.push(k);
+          if(!cb.checked&&i>=0) form.kbs.splice(i,1);
+        };
+        lab.append(cb,h('span',null,k));kbs.append(lab);
+      });
+      row('资料',kbs);
+      var err=h('div','ag-err');
+      var submit=h('button','ag-btn ag-primary ag-submit','提交');submit.type='button';
+      submit.onclick=function(){
+        if(!form.what.trim()){err.textContent='请先填写这个员工做什么';what.focus();return;}
+        form.submitted=true;
+        var count=1+(form.teams.length?1:0)+(form.forbidden?1:0)+(form.handoff?1:0)+(form.kbs.length?1:0);
+        messages=[{role:'ai',kind:'summary',count:count},{role:'ai',kind:'ask',text:'还差一个：价格问题要不要直接给折扣？'}];
+        cfg.generated=false;
+        renderDock();
+      };
+      card.append(submit,err);
+      return card;
+    }
+    function sendAI(text,ta){
+      text=(text||'').trim();
+      if(!text||generating) return;
+      messages.push({role:'user',kind:'text',text:text});
+      if(ta) ta.value='';
+      if(!cfg.generated&&form&&form.submitted){
+        generating=true;renderDock();
+        setTimeout(function(){generateFromForm(text);},900);
+      } else {
+        renderDock();
+        setTimeout(function(){respondToEdit(text);},500);
+      }
+    }
+    function generateFromForm(answer){
+      if(!cfg.generated){
+        cfg.flow=generatedFlow(form);
+        cfg.generated=true;
+      }
+      if(cfg.name==='新建数智员工'&&form&&form.what){cfg.name=form.what.slice(0,20);if(nameEl)nameEl.value=cfg.name;}
+      markDirty();generating=false;
+      if(pubBtn) pubBtn.className='ag-btn ag-primary';
+      renderCanvas();
+      var shell=['start','compliance','check','send'];
+      var mid=cfg.flow.nodes.filter(function(n){return shell.indexOf(n.type)<0;});
+      var midIds=mid.map(function(n){return n.id;});
+      var edgeCount=cfg.flow.edges.filter(function(e){return midIds.indexOf(e.from)>=0||midIds.indexOf(e.to)>=0;}).length;
+      messages.push({role:'ai',kind:'result',text:'明白。已生成草稿：'+mid.length+' 个节点、'+edgeCount+' 条连线。画布上是草稿，可撤销。'});
+      renderDock();
+    }
+    function undoGeneration(){
+      cfg.flow=emptyFlow();cfg.generated=false;
+      messages.push({role:'ai',kind:'text',text:'已撤销。画布回到四枚外壳。'});
+      markDirty();selectedId=null;renderCanvas();renderDock();
+      if(pubBtn) pubBtn.className='ag-btn';
+    }
+    function respondToEdit(text){
+      if(/库存/.test(text)){
+        var llm=getNode('llm'),check=getNode('check'),send=getNode('send');
+        if(llm&&check&&send&&llm.x<580){llm.x+=140;check.x+=140;send.x+=140;}
+        var nx=llm?llm.x-140:380;
+        var n={id:uid(),type:'http',title:'查库存',x:nx,y:470,method:'GET',url:'https://api.example.com/stock',timeout:10,onFail:'转人工'};
+        cfg.flow.nodes.push(n);
+        cfg.flow.edges.push({from:'retrieve',to:n.id});
+        cfg.flow.edges.push({from:n.id,to:'llm'});
+        messages.push({role:'ai',kind:'text',text:'已加 1 个节点：查库存，接在知识检索和回复生成之间；失败转人工。'});
+        markDirty();renderCanvas();
+      } else {
+        messages.push({role:'ai',kind:'text',text:'先选中要改的节点，再告诉我要改成什么；我会给差异，确认后才改画布。'});
+      }
+      renderDock();
+    }
+
+    /* ---------- 节点配置 ---------- */
+    function renderConfig(body){
+      var n=selectedId?getNode(selectedId):null;
+      if(!n){
+        body.append(h('div','ag-config', '在画布上选中一个节点'));
+        return;
+      }
+      var wrap=h('div','ag-config');
+      var title=h('div','ag-field');
+      title.append(h('label',null,(TYPES[n.type]?TYPES[n.type].title:'节点')+(n.locked?' · 锁定':'')));
+      var name=h('input');name.type='text';name.value=n.title;
+      name.oninput=function(){n.title=name.value;markDirty();renderCanvas();};
+      title.append(name);wrap.append(title);
+      if(n.type==='start'){
+        var teams=h('div','ag-field');
+        teams.append(h('label',null,'适用团队'));
+        TEAMS.forEach(function(t){
+          var lab=h('label','ag-checkline');
+          var cb=h('input');cb.type='checkbox';cb.checked=(n.teams||[]).indexOf(t)>=0;
+          cb.onchange=function(){
+            n.teams=n.teams||[];
+            var i=n.teams.indexOf(t);
+            if(cb.checked&&i<0)n.teams.push(t);
+            if(!cb.checked&&i>=0)n.teams.splice(i,1);
+            markDirty();renderCanvas();
+          };
+          lab.append(cb,h('span',null,t));teams.append(lab);
+        });
+        wrap.append(teams);
+        var sess=h('div','ag-field');sess.append(h('label',null,'会话'));
+        [['privateChat','私聊'],['groupChat','群聊']].forEach(function(p){
+          var lab=h('label','ag-checkline');
+          var sw=h('label','ag-switch');
+          var cb=h('input');cb.type='checkbox';cb.checked=!!n[p[0]];
+          cb.onchange=function(){n[p[0]]=cb.checked;markDirty();};
+          sw.append(cb,h('i'));lab.append(sw,h('span',null,p[1]));sess.append(lab);
+        });
+        wrap.append(sess);
+        var hours=h('div','ag-field');hours.append(h('label',null,'时段'));
+        var hi=h('input');hi.type='text';hi.value=n.hours||'';
+        hi.oninput=function(){n.hours=hi.value;markDirty();};
+        hours.append(hi);wrap.append(hours);
+      }
+      if(n.type==='check'){
+        var rulesBox=h('div','ag-field');rulesBox.append(h('label',null,'系统强制规则'));
+        (n.rules||[]).forEach(function(r){
+          var row=h('div','ag-rule');
+          var sw=h('label','ag-switch');
+          var cb=h('input');cb.type='checkbox';cb.checked=!!r.on;
+          cb.onchange=function(){r.on=cb.checked;markDirty();renderCanvas();};
+          sw.append(cb,h('i'));
+          var tw=h('div','txt');
+          var txt=h('input');txt.type='text';txt.value=r.text;
+          txt.oninput=function(){r.text=txt.value;markDirty();};
+          tw.append(txt);
+          row.append(sw,tw);rulesBox.append(row);
+        });
+        rulesBox.append(h('div','ag-hint','系统执行，不能绕过；节点不可删除'));
+        wrap.append(rulesBox);
+      }
+      if(n.type==='send'){
+        var ch=h('div','ag-field');ch.append(h('label',null,'转人工分配'));
+        var ci=h('input');ci.type='text';ci.value=n.channel||'';
+        ci.oninput=function(){n.channel=ci.value;markDirty();renderCanvas();};
+        ch.append(ci,h('div','ag-hint','发送与转人工是锁定外壳，不可删除'));wrap.append(ch);
+      }
+      if(n.type==='compliance'){
+        wrap.append(h('div','ag-hint',n.note||'前置合规拦截，不可删除'));
+      }
+      if(n.type==='intent'){
+        var intents=h('div','ag-field');intents.append(h('label',null,'意图（每行一个）'));
+        var ta=h('textarea');ta.value=(n.intents||[]).join('\n');
+        ta.oninput=function(){n.intents=ta.value?ta.value.split('\n').filter(Boolean):[];markDirty();renderCanvas();};
+        intents.append(ta);wrap.append(intents);
+      }
+      if(n.type==='retrieve'){
+        var kb=h('div','ag-field');kb.append(h('label',null,'知识库'));
+        var btn=h('button','ag-btn','选择知识库');btn.type='button';
+        btn.onclick=function(){pickKnowledge(n);};
+        kb.append(btn,h('div','ag-hint','当前：'+(n.kb||KBS[0])));wrap.append(kb);
+        var top=h('div','ag-field');top.append(h('label',null,'召回条数'));
+        var ti=h('input');ti.type='number';ti.min='1';ti.max='20';ti.value=n.topK||5;
+        ti.oninput=function(){n.topK=Number(ti.value)||5;markDirty();renderCanvas();};
+        top.append(ti);wrap.append(top);
+      }
+      if(n.type==='llm'){
+        var model=h('div','ag-field');model.append(h('label',null,'模型'));
+        var sel=h('select');MODELS.forEach(function(m){var o=h('option',null,m);o.value=m;sel.append(o);});
+        sel.value=n.model||MODELS[0];
+        sel.onchange=function(){n.model=sel.value;markDirty();renderCanvas();};
+        model.append(sel);wrap.append(model);
+        var persona=h('div','ag-field');persona.append(h('label',null,'人设'));
+        var pa=h('textarea');pa.value=n.persona||'';
+        pa.oninput=function(){n.persona=pa.value;markDirty();};
+        persona.append(pa);wrap.append(persona);
+        var guide=h('div','ag-field');guide.append(h('label',null,'回复指引'));
+        var ga=h('textarea');ga.value=n.guidance||'';
+        ga.oninput=function(){n.guidance=ga.value;markDirty();};
+        guide.append(ga);wrap.append(guide);
+      }
+      if(n.type==='agent'){
+        var goal=h('div','ag-field');goal.append(h('label',null,'目标'));
+        var g=h('textarea');g.value=n.goal||'';
+        g.oninput=function(){n.goal=g.value;markDirty();};
+        goal.append(g);wrap.append(goal);
+        var tools=h('div','ag-field');tools.append(h('label',null,'工具'));
+        ['知识检索','查标准报价','查订单','查门店'].forEach(function(t){
+          var lab=h('label','ag-checkline');
+          var cb=h('input');cb.type='checkbox';cb.checked=(n.tools||[]).indexOf(t)>=0;
+          cb.onchange=function(){
+            n.tools=n.tools||[];var i=n.tools.indexOf(t);
+            if(cb.checked&&i<0)n.tools.push(t);
+            if(!cb.checked&&i>=0)n.tools.splice(i,1);
+            markDirty();renderCanvas();
+          };
+          lab.append(cb,h('span',null,t));tools.append(lab);
+        });
+        wrap.append(tools);
+        var steps=h('div','ag-field');steps.append(h('label',null,'最大步数'));
+        var si=h('input');si.type='number';si.min='1';si.max='20';si.value=n.maxSteps||5;
+        si.oninput=function(){n.maxSteps=Number(si.value)||5;markDirty();renderCanvas();};
+        steps.append(si,h('div','ag-hint','不能直接发消息，结果交回画布'));wrap.append(steps);
+      }
+      if(n.type==='code'){
+        var lang=h('div','ag-field');lang.append(h('label',null,'语言'));
+        var ls=h('select');['JavaScript','Python'].forEach(function(x){var o=h('option',null,x);o.value=x;ls.append(o);});
+        ls.value=n.lang||'JavaScript';ls.onchange=function(){n.lang=ls.value;markDirty();renderCanvas();};
+        lang.append(ls);wrap.append(lang);
+        var code=h('div','ag-field');code.append(h('label',null,'代码'));
+        var ca=h('textarea');ca.value=n.code||'';ca.spellcheck=false;
+        ca.oninput=function(){n.code=ca.value;markDirty();};
+        code.append(ca,h('div','ag-hint','隔离运行，限时、限内存、网络白名单'));wrap.append(code);
+      }
+      if(n.type==='http'){
+        var method=h('div','ag-field');method.append(h('label',null,'方法'));
+        var ms=h('select');['GET','POST','PUT'].forEach(function(x){var o=h('option',null,x);o.value=x;ms.append(o);});
+        ms.value=n.method||'GET';ms.onchange=function(){n.method=ms.value;markDirty();renderCanvas();};
+        method.append(ms);wrap.append(method);
+        var url=h('div','ag-field');url.append(h('label',null,'地址'));
+        var ui=h('input');ui.type='text';ui.value=n.url||'';
+        ui.oninput=function(){n.url=ui.value;markDirty();renderCanvas();};
+        url.append(ui);wrap.append(url);
+        var timeout=h('div','ag-field');timeout.append(h('label',null,'超时（秒）'));
+        var ti2=h('input');ti2.type='number';ti2.min='1';ti2.max='60';ti2.value=n.timeout||10;
+        ti2.oninput=function(){n.timeout=Number(ti2.value)||10;markDirty();};
+        timeout.append(ti2);wrap.append(timeout);
+        var fail=h('div','ag-field');fail.append(h('label',null,'失败处理'));
+        var fs=h('select');['转人工','继续回复','停止'].forEach(function(x){var o=h('option',null,x);o.value=x;fs.append(o);});
+        fs.value=n.onFail||'转人工';fs.onchange=function(){n.onFail=fs.value;markDirty();};
+        fail.append(fs);wrap.append(fail);
+      }
+      if(n.type==='condition'){
+        var br=h('div','ag-field');br.append(h('label',null,'分支（每行一条）'));
+        var ba=h('textarea');ba.value=n.branches||'';
+        ba.oninput=function(){n.branches=ba.value;markDirty();};
+        br.append(ba);wrap.append(br);
+      }
+      if(n.type==='collect'){
+        var fields=h('div','ag-field');fields.append(h('label',null,'字段（逗号或换行分隔）'));
+        var fa=h('textarea');fa.value=n.fields||'';
+        fa.oninput=function(){n.fields=fa.value;markDirty();renderCanvas();};
+        fields.append(fa);wrap.append(fields);
+        var ask=h('label','ag-checkline');
+        var ac=h('input');ac.type='checkbox';ac.checked=n.ask!==false;
+        ac.onchange=function(){n.ask=ac.checked;markDirty();};
+        ask.append(ac,h('span',null,'缺字段先追问'));wrap.append(ask);
+      }
+      if(n.type==='variable'){
+        var va=h('div','ag-field');va.append(h('label',null,'赋值'));
+        var vat=h('textarea');vat.value=n.assign||'';
+        vat.oninput=function(){n.assign=vat.value;markDirty();};
+        va.append(vat);wrap.append(va);
+      }
+      if(n.type==='aggregate'){
+        var ag=h('div','ag-field');ag.append(h('label',null,'汇合来源'));
+        var agt=h('textarea');agt.value=n.sources||'';
+        agt.oninput=function(){n.sources=agt.value;markDirty();};
+        ag.append(agt);wrap.append(ag);
+      }
+      if(n.type==='template'){
+        var tp=h('div','ag-field');tp.append(h('label',null,'模板'));
+        var tpt=h('textarea');tpt.value=n.template||'';
+        tpt.oninput=function(){n.template=tpt.value;markDirty();};
+        tp.append(tpt);wrap.append(tp);
+      }
+      if(n.type==='human'){
+        var hc=h('div','ag-field');hc.append(h('label',null,'分配方式'));
+        var hci=h('input');hci.type='text';hci.value=n.channel||'';
+        hci.oninput=function(){n.channel=hci.value;markDirty();renderCanvas();};
+        hc.append(hci);wrap.append(hc);
+        var hh=h('div','ag-field');hh.append(h('label',null,'转接提示'));
+        var hhi=h('input');hhi.type='text';hhi.value=n.hint||'';
+        hhi.oninput=function(){n.hint=hhi.value;markDirty();};
+        hh.append(hhi);wrap.append(hh);
+      }
+      if(n.type==='tool'){
+        wrap.append(h('div','ag-hint',n.note||'平台工具，参数由平台维护'));
+      }
+      if(!n.locked){
+        var del=h('button','ag-danger','删除节点');del.type='button';
+        del.onclick=function(){removeNode(n.id);};
+        wrap.append(del);
+      }
+      body.append(wrap);
+    }
+    function pickKnowledge(n){
+      var d=modal('选择知识库',function(body){
+        KBS.forEach(function(k){
+          var lab=h('label','ag-checkline');
+          var cb=h('input');cb.type='checkbox';cb.checked=n.kb===k;
+          cb.onchange=function(){
+            if(cb.checked) n.kb=k;
+            else if(n.kb===k) n.kb='';
+            d.querySelectorAll('input[type=checkbox]').forEach(function(x){if(x!==cb)x.checked=false;});
+          };
+          lab.append(cb,h('span',null,k));body.append(lab);
+        });
+      },['取消','确定'],function(i,close){
+        if(i!==1){close();return;}
+        if(!n.kb)n.kb=KBS[0];markDirty();renderCanvas();renderDock();close();
+      });
+    }
+
+    /* ---------- 试跑 ---------- */
+    function renderTrial(body){
+      body.innerHTML='';
+      var chat=h('div','ag-chat');
+      if(!trialMessages.length) chat.append(h('div','ag-typing','输入客户原话试跑'));
+      trialMessages.forEach(function(m){
+        var el=h('div','ag-msg'+(m.role==='user'?' me':''));
+        el.append(h('div','ag-who',m.role==='user'?'客户':'智能体'));
+        el.append(document.createTextNode(m.text));
+        chat.append(el);
+      });
+      body.append(chat);
+      if(lastTrial){
+        var tr=h('div','ag-trace');
+        tr.append(h('div','th','本轮经过 '+lastRoute.length+' 个节点 · '+lastTrial.steps.length+' 次工具调用'));
+        lastRoute.forEach(function(id){
+          var n=getNode(id);if(!n) return;
+          var out='通过';
+          if(n.type==='intent') out='判断意图';
+          if(n.type==='retrieve') out='命中 '+(n.kb||'知识库')+' 2 段';
+          if(n.type==='agent') out='工具 '+(n.tools||[]).length+' 项';
+          if(n.type==='llm') out='生成回复';
+          if(n.type==='check') out='校验通过';
+          if(n.type==='send') out=lastTrial.kind==='internal'?'转人工':'发送';
+          var row=h('div','tr');row.append(h('span',null,n.title),h('span',null,out));tr.append(row);
+        });
+        lastTrial.steps.forEach(function(s){
+          var row=h('div','tr');row.append(h('span',null,s.tool),h('span',null,s.result||''));tr.append(row);
+        });
+        body.append(tr);
+      }
+      var inputWrap=h('div','ag-input');
+      var ta=h('textarea');ta.placeholder='输入客户原话';ta.rows=2;
+      ta.onkeydown=function(e){if(e.key==='Enter'&&!(e.shiftKey)){e.preventDefault();runTrial(ta.value);}};
+      var send=h('button','ag-btn','发送');send.type='button';send.onclick=function(){runTrial(ta.value);};
+      inputWrap.append(ta,send);body.append(inputWrap);
+      chat.scrollTop=chat.scrollHeight;
+    }
+    function trialConfig(){
+      var start=getNode('start')||{},check=getNode('check')||{},llm=getNode('llm')||{};
+      var c=clone(cfg);
+      c.teams=(start.teams||[]).slice();
+      c.knowledge=!!getNode('retrieve');
+      c.cases=true;
+      c.quote=!!(check.rules||[]).find(function(r){return r.id==='quote'&&r.on;});
+      c.requirements=[llm.persona,llm.guidance].filter(Boolean).concat((check.rules||[]).filter(function(r){return r.on;}).map(function(r){return r.text;})).join('\n');
+      return c;
+    }
+    function runTrial(text){
+      text=(text||'').trim();if(!text) return;
+      trialMessages.push({role:'user',text:text});
+      var result=demo.run(trialConfig(),text);
+      lastTrial=result;
+      lastRoute=walk(text);
+      trialMessages.push({role:'agent',text:result.text});
+      renderDock();
+    }
+    function walk(text){
+      var route=[],cur='start',guard=0;
+      while(cur&&guard++<14){
+        route.push(cur);
+        if(cur==='send') break;
+        var outs=cfg.flow.edges.filter(function(e){return e.from===cur;});
+        if(!outs.length) break;
+        var next=outs[0];
+        if(cur==='intent'){
+          var complex=/预约|到店|售后|复杂|投诉|退换/.test(text);
+          var pick=outs.find(function(e){return e.label&&((complex&&/复杂|预约/.test(e.label))||(!complex&&/产品/.test(e.label)));});
+          if(pick) next=pick;
+        }
+        cur=next.to;
+      }
+      return route;
+    }
+
+    /* ---------- 变量抽屉 ---------- */
+    function openVariables(){
+      var d=h('div','ag-drawer');
+      var head=h('header');
+      head.append(h('span',null,'变量'));
+      var close=h('button','ag-btn ag-quiet','关闭');close.type='button';
+      head.append(close);
+      var body=h('div','body');
+      function group(title,rows){
+        body.append(h('h5',null,title));
+        rows.forEach(function(r){
+          var row=h('div','ag-vrow');
+          row.append(h('span',null,r[0]),h('span','src',r[1]));
+          body.append(row);
+        });
+      }
+      group('系统变量',[['sys.query','本条客户消息'],['conversation_id','当前会话']]);
+      group('会话变量',[['intent','产品咨询 · 本轮写入'],['stores','3 · 客户自述'],['pending_field','时间、人数 · 待收集']]);
+      group('客户画像',[['预算','20 万 · 客户自述 · 11-28'],['意向版本','连锁版 · 模型推断 · 11-30']]);
+      body.append(h('div','ag-hint','画像跨会话；会话变量随会话结束失效。'));
+      d.append(head,body);
+      close.onclick=function(){d.remove();};
+      document.body.append(d);
+    }
+
+    /* ---------- 保存 / 发布 / 版本 ---------- */
+    function saveDraft(){
+      if(!cfg.name||!cfg.name.trim()){toast('请先填写名称');nameEl.focus();return;}
+      record=demo.save(activeId,'enterprise',cfg);
+      activeId=record.id;savedJson=JSON.stringify(cfg);
+      setState('草稿已保存');toast('草稿已保存');refresh();
+    }
+    function showPublish(){
+      var start=getNode('start')||{};
+      var teams=(start.teams||[]).length?start.teams.slice():['华东销售'];
+      modal('发布',function(body){
+        var note=h('div','ag-field');note.append(h('label',null,'版本说明'));
+        var ni=h('input');ni.type='text';ni.placeholder='这次改了什么';note.append(ni);body.append(note);
+        var tp=h('div','ag-field');tp.append(h('label',null,'发布团队'));
+        var tw=h('div');
+        TEAMS.forEach(function(t){
+          var lab=h('label','ag-checkline');
+          var cb=h('input');cb.type='checkbox';cb.value=t;cb.checked=teams.indexOf(t)>=0;cb.name='ag-pub-team';
+          lab.append(cb,h('span',null,t));tw.append(lab);
+        });
+        tp.append(tw);body.append(tp);
+        var roll=h('div','ag-field');roll.append(h('label',null,'灰度'));
+        ['先给 1 个团队','全部团队'].forEach(function(x,i){
+          var lab=h('label','ag-checkline');
+          var cb=h('input');cb.type='radio';cb.name='ag-roll';cb.checked=i===0;
+          lab.append(cb,h('span',null,x));roll.append(lab);
+        });
+        body.append(roll);
+        body.dataset.noteInput='1';
+        body._note=ni;
+        body._teams=tw;
+      },['取消','发布'],function(i,close,body){
+        if(i!==1){close();return;}
+        var chosen=Array.from(body.querySelectorAll('input[name=ag-pub-team]:checked')).map(function(x){return x.value;});
+        if(!chosen.length){toast('至少选择一个团队');return;}
+        if(!cfg.name||!cfg.name.trim()){toast('请先填写名称');close();nameEl.focus();return;}
+        var startNode=getNode('start');
+        if(startNode) startNode.teams=chosen;
+        var note=body._note?body._note.value.trim():'';
+        var next=(record?record.version:0)+1;
+        var snap=clone(cfg);snap.versions=[];
+        cfg.versions=cfg.versions||[];
+        cfg.versions.unshift({v:next,time:nowLabel(),note:note||'更新配置',snapshot:snap});
+        record=demo.publish(activeId,'enterprise',cfg);
+        activeId=record.id;savedJson=JSON.stringify(cfg);
+        close();
+        setState('已发布 v'+record.version,'on');toast('已发布 v'+record.version);refresh();
+      });
+    }
+    function showVersions(){
+      var versions=(cfg.versions||[]).slice();
+      if(record&&record.published&&!versions.length){
+        versions=[{v:record.version,time:'历史',note:'已上线版本',snapshot:null}];
+      }
+      modal('版本',function(body){
+        if(!versions.length){body.append(h('div','ag-hint','还没有发布版本'));return;}
+        versions.forEach(function(v){
+          var row=h('div','ag-ver');
+          row.append(h('span','v','v'+v.v),h('span','t',v.time||''),h('span','note',v.note||''));
+          if(record&&v.v===record.version) row.append(h('span','cur','当前'));
+          else {
+            var rb=h('button',null,'回滚');rb.type='button';
+            rb.onclick=function(){
+              if(!v.snapshot){toast('这一版没有快照');return;}
+              var keep=cfg.versions;
+              cfg=normalize(clone(v.snapshot));cfg.versions=keep;
+              savedJson='';
+              document.querySelectorAll('.ag-modal').forEach(function(m){m.close();});
+              nameEl.value=cfg.name;selectedId=null;
+              renderCanvas();renderDock();
+              setState('已回滚到 v'+v.v+' · 未保存','warn');
+              toast('已回滚到 v'+v.v+'，保存后生效');
+            };
+            row.append(rb);
+          }
+          body.append(row);
+        });
+      },['关闭'],function(i,close){close();});
+    }
+    function modal(title,fill,actions,onAction){
+      var d=h('dialog','ag-modal');
+      var head=h('header');
+      head.append(h('h2',null,title));
+      var x=h('button','x','×');x.type='button';x.setAttribute('aria-label','关闭');
+      head.append(x);
+      var body=h('div','body');
+      var foot=h('div','foot');
+      d.append(head,body,foot);
+      fill(body);
+      actions.forEach(function(label,i){
+        var b=h('button','ag-btn'+(i===actions.length-1?' ag-primary':''),label);b.type='button';
+        b.onclick=function(){onAction(i,function(){d.close();},body);};
+        foot.append(b);
+      });
+      x.onclick=function(){d.close();};
+      d.addEventListener('close',function(){d.remove();},{once:true});
+      document.body.append(d);d.showModal();
+      return d;
+    }
+
     refresh();
   }
 
