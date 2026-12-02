@@ -4861,7 +4861,7 @@ window.AgentDemo = (function () {
   var samples = ['我们有三家店，标准价多少？', '我们有三家烘焙店，适合哪个版本？有同行案例吗？', '今天签能给七折吗？',
     '我们有三家店，适合哪个版本？有同行案例吗？'];
   function blank() {
-    return {name:'', requirements:'', knowledge:false, quote:false, cases:false, teams:[]};
+    return {name:'', desc:'', kind:'workflow', requirements:'', knowledge:false, quote:false, cases:false, teams:[]};
   }
   function template() {
     return {name:'售前顾问', requirements:'按门店数查标准报价。客户需要案例时，按查到的版本和客户行业找。折扣交销售确认。',
@@ -41512,8 +41512,8 @@ draw();
   }
 
   var REA_AGENT_CSS = `
-/* 智能体画布（2026-12-01）：画布是唯一工作区；AI 侧栏做冷启动与修改。
-   视觉按 ADR-0082：白底、无卡片框、浅蓝只做强调，一屏一个主操作。 */
+/* 智能体（2026-12-02）：创建页分流——工作流走画布，标准智能体走现网创建表单。
+   画布的 AI 侧栏做冷启动与修改；视觉按 ADR-0082：白底、无卡片框、浅蓝只做强调。 */
 .ag-studio,.ag-modal,.ag-toast,.ag-new-row{color:#1F2329;font:400 14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 .ag-studio{position:fixed;inset:0;z-index:900;background:#fff;display:flex;flex-direction:column}
 .ag-head{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid #E5E8EF;min-height:56px;flex-wrap:wrap}
@@ -41709,11 +41709,52 @@ draw();
 .ag-new-row .ag-row-action{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .ag-new-row button{border:0;background:transparent;color:#1677FF;padding:4px 0;font:inherit;cursor:pointer}
 .ag-state{color:#646A73;font-size:12px}
-@media(max-width:900px){.ag-body{grid-template-columns:150px minmax(0,1fr)}.ag-body:not(.ai-closed){grid-template-columns:150px minmax(0,1fr) 320px}.ag-head{padding:8px 12px}}
+.ag-kind{display:inline-flex;align-items:center;font-size:11px;line-height:18px;color:#646A73;background:#F7F8FA;border:1px solid #E5E8EF;border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:2px;white-space:nowrap;flex:none}
+.ag-new-row .ag-headline{display:flex;align-items:center;min-width:0}
+.ag-new-row .ag-headline strong{overflow-wrap:anywhere}
+/* 创建智能体（2026-12-02）：列表虚线卡先开这一页，再按方式分流到画布或现网表单。 */
+.ag-create{position:fixed;inset:0;z-index:920;background:#fff;display:flex;flex-direction:column;color:#1F2329;font:400 14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.ag-create-head{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #E5E8EF;flex:none}
+.ag-create-head h2{margin:0;font-size:20px;font-weight:600}
+.ag-create-x{border:0;background:transparent;color:#8F959E;font-size:24px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}
+.ag-create-x:hover{background:#F7F8FA;color:#1F2329}
+.ag-create-body{flex:1;min-height:0;overflow:auto;width:100%;max-width:1240px;margin:0 auto;padding:40px 48px;box-sizing:border-box;display:grid;grid-template-columns:minmax(360px,480px) minmax(0,1fr);gap:64px}
+.ag-create-field{margin-bottom:20px}
+.ag-create-field>label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.ag-create-field input[type=text],.ag-create-field textarea{width:100%;box-sizing:border-box;border:1px solid #E5E8EF;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:#1F2329;background:#fff}
+.ag-create-field input[type=text]{height:40px}
+.ag-create-field textarea{min-height:88px;resize:vertical}
+.ag-create-field input:focus,.ag-create-field textarea:focus{outline:2px solid #1677FF;outline-offset:1px;border-color:#1677FF}
+.ag-create-field .ag-count{text-align:right;font-size:12px;color:#8F959E;margin-top:4px}
+.ag-create-field .ag-err{display:none;color:#CF1322;font-size:12px;margin-top:4px}
+.ag-create-field.bad .ag-err{display:block}
+.ag-create-field.bad input{border-color:#FF4D4F}
+.ag-create-types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ag-type-card{border:1px solid #E5E8EF;border-radius:8px;background:#fff;padding:16px;text-align:left;font:inherit;cursor:pointer;color:#1F2329;display:flex;flex-direction:column;gap:6px;min-height:104px}
+.ag-type-card:hover{border-color:#BEDAFF}
+.ag-type-card[aria-pressed=true]{border-color:#1677FF;background:#F5F9FF;box-shadow:inset 0 0 0 1px #1677FF}
+.ag-type-card strong{font-size:14px;font-weight:600}
+.ag-type-card span{font-size:12px;line-height:18px;color:#646A73}
+.ag-type-icon{width:28px;height:28px;border-radius:8px;background:#E6F4FF;color:#1677FF;display:grid;place-items:center;font-size:13px;font-weight:600}
+.ag-create-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:28px}
+.ag-create-preview{border-left:1px solid #E5E8EF;padding-left:48px;min-height:420px;display:flex;flex-direction:column;gap:16px}
+.ag-preview-title{font-size:12px;color:#8F959E;letter-spacing:.08em;text-transform:uppercase}
+.ag-preview-stage{flex:1;min-height:360px;border-radius:12px;background:#F7F8FA;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:32px}
+.ag-pv-canvas{position:relative;width:100%;max-width:420px;height:280px}
+.ag-pv-node{position:absolute;width:92px;padding:8px;border:1px solid #DCE6F5;border-radius:8px;background:#fff;font-size:11px;line-height:1.4;box-shadow:0 1px 2px rgba(19,44,82,.04);box-sizing:border-box}
+.ag-pv-node b{display:block;font-size:10px;color:#8F959E;font-weight:500;margin-bottom:2px}
+.ag-pv-edge{position:absolute;height:0;border-top:1.5px solid #C9D2E0}
+.ag-pv-form{width:100%;max-width:320px;background:#fff;border:1px solid #E5E8EF;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.ag-pv-line{height:10px;border-radius:5px;background:#EEF1F5}
+.ag-pv-line.short{width:56%}
+.ag-pv-chat{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ag-pv-bubble{max-width:82%;height:28px;border-radius:10px;background:#E6F4FF}
+.ag-pv-bubble.me{align-self:flex-end;background:#F0F2F5}
+@media(max-width:900px){.ag-body{grid-template-columns:150px minmax(0,1fr)}.ag-body:not(.ai-closed){grid-template-columns:150px minmax(0,1fr) 320px}.ag-head{padding:8px 12px}.ag-create-body{grid-template-columns:minmax(0,1fr);padding:24px 20px;gap:24px}.ag-create-preview{display:none}.ag-create-types{grid-template-columns:1fr}}
 `;
 
-  /* 智能体画布（2026-12-01）：画布是唯一工作区，AI 侧栏做冷启动与修改。
-     旧智能体的「工作要求/知识/工具」在打开时映射进节点配置，不再单独保存。 */
+  /* 智能体列表（2026-12-02）：创建页分流；工作流进画布，标准智能体走进现网创建页。
+     旧卡按标准智能体打开，不再把「工作要求/知识/工具」映射进节点。 */
   function reaAgentEditor(){
     'use strict';
     var grid=document.querySelector('[class*="_agentGrid_"]');
@@ -41749,7 +41790,7 @@ draw();
     ];
     var NODE_W=120;
 
-    var studio=null, bodyEl=null, paletteEl=null, canvasEl=null, dockEl=null;
+    var studio=null, createEl=null, bodyEl=null, paletteEl=null, canvasEl=null, dockEl=null;
     var nameEl=null, stateEl=null, aiBtn=null, pubBtn=null, saveBtn=null;
     var activeId=null, record=null, cfg=null, savedJson='', returnFocus=null;
     var selectedId=null, selectedEdgeId=null, dockTab='ai', aiOpen=true, generating=false;
@@ -41982,7 +42023,18 @@ draw();
       out.name=out.name||'新建数智员工';
       return out;
     }
+    /* 两类对象：工作流走画布，标准智能体走现网表单。旧数据没有 kind：
+       有 flow／scenario 的按工作流，其余按现网表单建的。 */
+    function kindOf(c){
+      if(!c) return 'workflow';
+      if(c.kind==='live') return 'live';
+      if(c.kind==='workflow') return 'workflow';
+      return (c.flow||c.scenario)?'workflow':'live';
+    }
+    function kindLabel(c){return kindOf(c)==='live'?'标准智能体':'工作流';}
     function statusText(r){
+      var c=r&&(r.draft||r.published);
+      if(kindOf(c)==='live') return '已创建';
       if(!r||!r.published) return '草稿';
       var dirty=JSON.stringify(r.draft)!==JSON.stringify(r.published);
       return '已发布 v'+r.version+(dirty?' · 有更新草稿':'');
@@ -42009,16 +42061,24 @@ draw();
         var c=r.draft||r.published;
         if(originals.has(r.id)){
           var o=originals.get(r.id);o.name.textContent=c.name;
-          var st=o.card.querySelector('.ag-state');
-          if(!st){st=h('span','ag-state');o.name.after(st);}
-          st.textContent=statusText(r);
+          var od=o.card.querySelector('[class*="_agentDesc_"]');
+          if(od&&c.desc) od.textContent=c.desc;
+          /* 快照卡是现网智能体，状态留给快照原样；只有工作流记录才改写状态 */
+          if(kindOf(c)!=='live'){
+            var st=o.card.querySelector('.ag-state');
+            if(!st){st=h('span','ag-state');o.name.after(st);}
+            st.textContent=statusText(r);
+          }
           return;
         }
         var row=h('div','ag-new-row'),actions=h('div','ag-row-action');
         var use=h('button',null,'配置');use.type='button';use.dataset.agentId=r.id;
         use.onclick=function(){openRecord(r.id,use);};
         actions.append(h('span','ag-state',statusText(r)),use);
-        row.append(h('strong',null,c.name),h('p',null,c.requirements||''),actions);
+        var head=h('div','ag-headline');
+        head.append(h('strong',null,c.name),h('span','ag-kind',kindLabel(c)));
+        row.dataset.kind=kindOf(c);
+        row.append(head,h('p',null,c.desc||c.requirements||''),actions);
         row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',c.name+' · 配置');
         row.onclick=function(e){if(e.target&&e.target.closest&&e.target.closest('button'))return;openRecord(r.id,row);};
         row.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openRecord(r.id,row);}};
@@ -42028,7 +42088,10 @@ draw();
     }
     function openRecord(id,opener){
       var r=demo.get(id);
-      if(r) open(id,r.draft||r.published,opener);
+      if(!r) return;
+      var c=r.draft||r.published;
+      if(kindOf(c)==='live') openLiveCreate({mode:'edit',id:id,name:c.name,desc:c.desc||''},opener);
+      else open(id,c,opener);
     }
     Array.from(grid.children).forEach(function(card){
       var identity=card.querySelector('[class*="_agentIdCopy_"]');
@@ -42038,27 +42101,146 @@ draw();
       if(!action||!name) return;
       originals.set(id,{card:card,name:name});
       var oldName=name.textContent;
+      if(!card.querySelector('[data-agent-kind]')){
+        var chip=h('span','ag-kind','标准智能体');chip.setAttribute('data-agent-kind','live');
+        if(name.parentNode) name.parentNode.insertBefore(chip,name.nextSibling);
+      }
       action.setAttribute('role','button');action.tabIndex=0;
       function openCard(){
-        if(!demo.get(id)){
-          var c=demo.blank();c.name=oldName;
-          c.requirements='你是一名销售顾问。先了解客户的门店和需求，再介绍合适的产品。\n遇到无法确认的价格或折扣，请交由销售本人确认。';
-          c.knowledge=true;c.quote=true;c.cases=true;c.teams=['华东销售','华南销售'];
-          demo.seed(id,'enterprise',c);
+        var rec=demo.get(id), c=rec&&(rec.draft||rec.published);
+        if(!c||kindOf(c)!=='live'){
+          var base=demo.blank();base.kind='live';base.name=oldName;base.teams=[];
+          var d=card.querySelector('[class*="_agentDesc_"]');
+          base.desc=d?(d.textContent||'').trim():'';
+          if(base.desc==='暂无描述') base.desc='';
+          rec=demo.publish(id,'enterprise',base);
         }
-        openRecord(id,action);
+        var lc=rec&&(rec.draft||rec.published);
+        openLiveCreate({mode:'edit',id:id,name:lc?lc.name:oldName,desc:lc?(lc.desc||''):''},action);
       }
       action.addEventListener('click',openCard);
       action.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();openCard();}});
     });
     if(createCard){
-      createCard.addEventListener('click',function(){newAgent(createCard);});
-      createCard.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();newAgent(createCard);}});
+      createCard.addEventListener('click',function(){openCreatePage(createCard);});
+      createCard.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openCreatePage(createCard);}});
     }
-    function newAgent(opener){
-      var c=demo.blank();
-      c.generated=false;c.flow=emptyFlow();c.name='新建数智员工';
-      open(null,c,opener);
+    /* 现网智能体：把名称/描述交给抓存页 `智能体 · 创建`，由那张页的脚本负责保存与回列表。 */
+    function openLiveCreate(seed,opener){
+      try{sessionStorage.setItem('yxz.agent-create-seed',JSON.stringify(seed||{mode:'new'}));}catch(_){}
+      returnFocus=opener;
+      parent.postMessage({reaPage:'智能体 · 创建'},'*');
+    }
+    /* 创建分流页：名称、描述、两种方式。工作流进画布；标准智能体进现网表单。 */
+    function openCreatePage(opener){
+      if(createEl){createEl.remove();createEl=null;}
+      returnFocus=opener;
+      var kind='workflow';
+      var root=h('div','ag-create');
+      root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','创建智能体');
+      var head=h('header','ag-create-head');
+      head.append(h('h2',null,'创建智能体'));
+      var x=h('button','ag-create-x','×');x.type='button';x.setAttribute('aria-label','关闭');
+      head.append(x);
+      var body=h('div','ag-create-body');
+      var left=h('div','ag-create-left');
+      var nameField=h('div','ag-create-field');
+      var nameLabel=h('label',null,'智能体名称');nameLabel.htmlFor='agCreateName';
+      var nameInput=h('input');nameInput.type='text';nameInput.id='agCreateName';
+      nameInput.placeholder='给你的智能体起个名字';nameInput.autocomplete='off';
+      nameField.append(nameLabel,nameInput,h('div','ag-err','请填写智能体名称'));
+      var descField=h('div','ag-create-field');
+      var descLabel=h('label',null,'描述');descLabel.htmlFor='agCreateDesc';
+      var descInput=h('textarea');descInput.id='agCreateDesc';descInput.maxLength=200;
+      descInput.placeholder='简单描述智能体的用途';
+      var count=h('div','ag-count','0 / 200');
+      descField.append(descLabel,descInput,count);
+      var types=h('div','ag-create-types'),cardEls={};
+      var typeData=[
+        {k:'workflow',glyph:'流',name:'工作流',desc:'按节点编排，适合有分支、查资料、调接口的对话'},
+        {k:'live',glyph:'智',name:'标准智能体',desc:'填模型、角色设定和知识库，快速上线'}
+      ];
+      typeData.forEach(function(t){
+        var b=h('button','ag-type-card');b.type='button';b.dataset.kind=t.k;
+        b.setAttribute('aria-pressed',t.k===kind?'true':'false');
+        b.append(h('span','ag-type-icon',t.glyph),h('strong',null,t.name),h('span',null,t.desc));
+        b.onclick=function(){
+          kind=t.k;
+          Object.keys(cardEls).forEach(function(k){cardEls[k].setAttribute('aria-pressed',k===kind?'true':'false');});
+          drawPreview();
+        };
+        cardEls[t.k]=b;types.append(b);
+      });
+      var foot=h('div','ag-create-foot');
+      var cancel=h('button','ag-btn ag-quiet','取消');cancel.type='button';
+      var create=h('button','ag-btn ag-primary','创建');create.type='button';create.disabled=true;
+      foot.append(cancel,create);
+      left.append(nameField,descField,types,foot);
+      var preview=h('div','ag-create-preview');
+      body.append(left,preview);
+      root.append(head,body);
+      document.body.append(root);
+      createEl=root;
+      function previewNode(label,sub,leftPx,topPx){
+        var n=h('div','ag-pv-node');n.style.left=leftPx+'px';n.style.top=topPx+'px';
+        n.append(h('b',null,label),document.createTextNode(sub||''));
+        return n;
+      }
+      function drawPreview(){
+        var t=typeData.filter(function(x){return x.k===kind;})[0];
+        var title=h('div','ag-preview-title',t.name);
+        var stage=h('div','ag-preview-stage');
+        if(kind==='workflow'){
+          var cv=h('div','ag-pv-canvas');
+          var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+          svg.setAttribute('viewBox','0 0 420 280');
+          svg.setAttribute('width','420');svg.setAttribute('height','280');
+          svg.style.cssText='position:absolute;inset:0';
+          svg.innerHTML='<path d="M102 144 H126 V64 H150" fill="none" stroke="#C9D2E0" stroke-width="1.5"/>'
+            +'<path d="M102 144 H126 V214 H150" fill="none" stroke="#C9D2E0" stroke-width="1.5"/>'
+            +'<path d="M242 64 H271 V144 H300" fill="none" stroke="#C9D2E0" stroke-width="1.5"/>'
+            +'<path d="M242 214 H271 V144 H300" fill="none" stroke="#C9D2E0" stroke-width="1.5"/>';
+          cv.append(svg,
+            previewNode('输入','message',10,120),previewNode('大模型','人设',150,40),
+            previewNode('条件分支','命中？',150,190),previewNode('发消息','回复',300,120)
+          );
+          stage.append(cv);
+        }else{
+          var form=h('div','ag-pv-form');
+          form.append(h('div','ag-pv-line short'),h('div','ag-pv-line'),h('div','ag-pv-line'));
+          var chat=h('div','ag-pv-chat');
+          chat.append(h('div','ag-pv-bubble'),h('div','ag-pv-bubble me'));
+          form.append(chat);stage.append(form);
+        }
+        preview.replaceChildren(title,stage);
+      }
+      function close(){
+        if(createEl){createEl.remove();createEl=null;}
+        document.removeEventListener('keydown',onKey);
+        if(returnFocus&&returnFocus.isConnected) returnFocus.focus();
+        else if(createCard) createCard.focus();
+      }
+      function onKey(e){if(e.key==='Escape'){e.preventDefault();close();}}
+      nameInput.oninput=function(){
+        var ok=!!nameInput.value.trim();
+        create.disabled=!ok;
+        if(ok) nameField.classList.remove('bad');
+      };
+      descInput.oninput=function(){count.textContent=descInput.value.length+' / 200';};
+      x.onclick=close;cancel.onclick=close;
+      create.onclick=function(){
+        var name=nameInput.value.trim();
+        if(!name){nameField.classList.add('bad');nameInput.focus();return;}
+        var desc=descInput.value.trim();
+        close();
+        if(kind==='live'){openLiveCreate({mode:'new',name:name,desc:desc},opener);return;}
+        var c=demo.blank();c.kind='workflow';c.generated=false;c.flow=emptyFlow();
+        c.name=name;c.desc=desc;
+        open(null,c,opener);
+      };
+      document.addEventListener('keydown',onKey);
+      drawPreview();
+      nameInput.focus();
     }
 
     /* ---------- 工作台 ---------- */
@@ -44032,6 +44214,52 @@ draw();
       + '})();';
   }
 
+  /* 智能体 · 创建（2026-12-02）：现网抓存页原样，只接名称/描述回显、返回与「完成创建」。
+     创建结果写进 AgentDemo（kind='live'），回列表后落到一张「标准智能体」卡；
+     名称是必填，空的就地标红并聚焦，不弹窗。 */
+  var REA_AGENT_CREATE_CSS = `
+.rea-ac-err{color:#FF4D4F;font-size:12px;line-height:18px;margin-top:4px}
+.rea-ac-bad .ant-input-affix-wrapper,.rea-ac-bad .ant-input{border-color:#FF4D4F!important}
+`;
+  function reaAgentCreateJs(){
+    return '(function(){'
+      + 'var seed={};try{seed=JSON.parse(sessionStorage.getItem("yxz.agent-create-seed")||"{}")}catch(e){}'
+      + 'try{sessionStorage.removeItem("yxz.agent-create-seed")}catch(e){}'
+      + 'var name=document.getElementById("name"),desc=document.getElementById("description");'
+      + 'if(name&&seed.name)name.value=seed.name;'
+      + 'if(desc&&seed.desc)desc.value=seed.desc;'
+      + 'function count(){var c=document.querySelector(".ant-input-data-count");'
+        + 'if(c&&desc)c.textContent=desc.value.length+" / 200";}'
+      + 'if(desc){desc.addEventListener("input",count);count();}'
+      + 'function back(){parent.postMessage({reaPage:"智能体"},"*")}'
+      + 'var backBtn=document.querySelector("[class*=\\"_backButton_\\"]");'
+      + 'if(backBtn)backBtn.addEventListener("click",function(e){e.preventDefault();back()});'
+      + 'var create=null,cancel=null,bs=document.querySelectorAll(".ant-page-header-heading-extra .ant-btn");'
+      + 'for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||"").replace(/\\s+/g,"");'
+        + 'if(t==="完成创建")create=bs[i];else if(t==="取消")cancel=bs[i];}'
+      + 'if(cancel)cancel.addEventListener("click",function(e){e.preventDefault();back()});'
+      + 'if(!create)return;'
+      + 'if(seed.mode==="edit"){var pt=document.querySelector("[class*=\\"_pageTitle_\\"]");'
+        + 'if(pt)pt.textContent="编辑智能体";'
+        + 'var ps=create.querySelector("span");if(ps)ps.textContent="保存";else create.textContent="保存";}'
+      + 'function bad(){var box=name?name.closest(".ant-form-item"):null;if(!box)return;'
+        + 'box.classList.add("rea-ac-bad");var e=box.querySelector(".rea-ac-err");'
+        + 'if(!e){e=document.createElement("div");e.className="rea-ac-err";'
+        + 'e.textContent="请填写智能体名称";box.appendChild(e);}name.focus();}'
+      + 'if(name)name.addEventListener("input",function(){var box=name.closest(".ant-form-item");'
+        + 'if(box){box.classList.remove("rea-ac-bad");var e=box.querySelector(".rea-ac-err");if(e)e.remove();}});'
+      + 'create.addEventListener("click",function(e){'
+        + 'e.preventDefault();e.stopPropagation();'
+        + 'var n=(name&&name.value||"").trim();if(!n){bad();return;}'
+        + 'var d=(desc&&desc.value||"").trim();'
+        + 'var cfg=window.AgentDemo.blank();cfg.kind="live";cfg.name=n;cfg.desc=d;cfg.teams=[];'
+        + 'try{window.AgentDemo.save(seed.mode==="edit"&&seed.id?seed.id:null,"enterprise",cfg);}'
+        + 'catch(err){console.error(err);return;}'
+        + 'parent.postMessage({reaPage:"智能体"},"*");'
+      + '},true);'
+    + '})();';
+  }
+
   /* 大众点评互动 · 新建（2026-11-24）：评论区之后插一段可增减的「点评页其他必填项」。
      表单项沿用快照那套 .ant-form-item 结构，样式只补这一段的零件；载体文件不动。 */
   var REA_DP_CSS = `
@@ -44773,7 +45001,8 @@ draw();
     '智能体 · 自有机器人': { js: function(){ return reaDseJs('智能体 · 自有机器人'); } },
     '智能体 · 阿里百炼': { js: function(){ return reaDseJs('智能体 · 阿里百炼'); } },
     '智能体 · 调用日志': { js: function(){ return reaDseJs('智能体 · 调用日志'); } },
-    '智能体 · 创建自有机器人': { js: function(){ return reaDseJs('智能体 · 创建自有机器人'); } }
+    '智能体 · 创建自有机器人': { js: function(){ return reaDseJs('智能体 · 创建自有机器人'); } },
+    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return reaAgentCreateJs(); } }
   };
 
   /* 把被覆盖页的正文区（contentStart..contentEnd，构建脚本给出的那道缝）换成它登记表里那个载体的内容。
