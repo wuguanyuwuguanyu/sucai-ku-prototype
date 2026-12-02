@@ -41809,22 +41809,13 @@ draw();
 .ag-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;padding:24px}
 .ag-empty-inner{width:100%;max-width:680px;pointer-events:auto}
 .ag-empty-title{font-size:13px;color:#8F959E;margin:0 0 12px;text-align:center}
-.ag-empty-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ag-empty-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .ag-empty-card{border:1px dashed #C9D2E0;background:#fff;border-radius:10px;padding:14px;text-align:left;font:inherit;color:#1F2329;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:132px}
 .ag-empty-card:hover{border-color:#1677FF;box-shadow:0 2px 8px rgba(22,119,255,.08)}
 .ag-empty-card .ag-ico{width:24px;height:24px;color:#1677FF}
 .ag-empty-card b{font-size:13px;font-weight:600}
 .ag-empty-card span{font-size:12px;line-height:1.5;color:#646A73}
 .ag-empty-card .more{margin-top:auto;font-size:12px;color:#1677FF}
-.ag-empty-tpl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:11px;color:#8F959E}
-.ag-empty-tpl button{border:1px solid #E5E8EF;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:11px;color:#646A73;cursor:pointer}
-.ag-empty-tpl button:hover{border-color:#BEDAFF;color:#1677FF}
-.ag-tpl-list{display:flex;flex-direction:column}
-.ag-tpl-item{display:block;text-align:left;border:0;border-bottom:1px solid #F0F2F5;background:none;padding:12px 0;font:inherit;cursor:pointer;color:#1F2329}
-.ag-tpl-item:last-child{border-bottom:0}
-.ag-tpl-item b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
-.ag-tpl-item span{display:block;font-size:12px;color:#646A73;line-height:1.5}
-.ag-tpl-item:hover b{color:#1677FF}
 .ag-dock{position:relative}
 .ag-splitter{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:7}
 .ag-splitter:hover{background:#E6F4FF}
@@ -42702,10 +42693,6 @@ draw();
       var inner=h('div','ag-empty-inner');
       inner.append(h('div','ag-empty-title','选一种开始方式'));
       var grid=h('div','ag-empty-grid');
-      var tpl=h('button','ag-empty-card');
-      tpl.type='button';
-      tpl.append(iconEl('layers'),h('b',null,'从模板开始'),h('span',null,'客户接待、售后分诊，先拿一条能跑的通路。'),h('span','more','选模板'));
-      tpl.onclick=openTemplates;
       var ai=h('button','ag-empty-card');
       ai.type='button';
       ai.append(iconEl('sparkle'),h('b',null,'描述给 AI'),h('span',null,'用一句话说清要做什么，AI 生成草稿，可撤销。'),h('span','more','开始描述'));
@@ -42720,49 +42707,10 @@ draw();
       manual.type='button';
       manual.append(iconEl('plus'),h('b',null,'自己拖节点'),h('span',null,'从左侧拖入节点，手动连线；适合已经想清楚的人。'),h('span','more','收起引导'));
       manual.onclick=function(){emptyDismissed=true;renderCanvas();toast('从左侧拖入节点');};
-      grid.append(tpl,ai,manual);
-      var strip=h('div','ag-empty-tpl');
-      strip.append(h('span',null,'最近使用：'));
-      [['客户接待助手',function(){applyTemplate(customerServiceFlow(),'客户接待助手','customer-service');}],
-       ['售后分诊',function(){applyTemplate(generatedFlow({what:'售后问题分诊',handoff:'投诉、退款'}),'售后分诊','');}]].forEach(function(t){
-        var b=h('button',null,t[0]);b.type='button';b.onclick=t[1];strip.append(b);
-      });
-      inner.append(grid,strip);
+      grid.append(ai,manual);
+      inner.append(grid);
       box.append(inner);
       return box;
-    }
-    function applyTemplate(flow,name,scenario){
-      cfg.flow=flow;
-      cfg.generated=true;
-      if(!cfg.name||cfg.name==='新建数智员工'){cfg.name=name;if(nameEl)nameEl.value=name;}
-      if(scenario==='customer-service'){
-        cfg.scenario='customer-service';cfg.scenarioVersion=2;
-        messages=csGenerationMessages();
-      }else{
-        cfg.scenario='';messages=[{role:'ai',kind:'text',text:'已应用模板。可以试跑，也可以继续改。'}];
-      }
-      emptyDismissed=true;
-      selectedId=null;selectedEdgeId=null;dockTab='ai';
-      checkpointNow();markDirty();renderCanvas();renderDock();
-      requestAnimationFrame(fitCanvas);
-      toast('已应用模板');
-    }
-    function openTemplates(){
-      var d=modal('从模板开始',function(body){
-        var list=h('div','ag-tpl-list');
-        [['客户接待助手','查用户信息、判断情绪与可补字段，再查知识库；负面转人工',function(){return customerServiceFlow();},'customer-service'],
-         ['售后分诊','识别售后问题，超出范围转人工',function(){return generatedFlow({what:'售后问题分诊',handoff:'投诉、退款'});},'']].forEach(function(t){
-          var b=h('button','ag-tpl-item');b.type='button';
-          b.append(h('b',null,t[0]),h('span',null,t[1]));
-          b.onclick=function(){
-            document.querySelectorAll('.ag-modal').forEach(function(m){try{m.close();}catch(_){}});
-            applyTemplate(t[2](),t[0],t[3]);
-          };
-          list.append(b);
-        });
-        body.append(list);
-      },['取消'],function(i,close){close();});
-      var p=d.querySelector('.foot .ag-primary');if(p)p.classList.remove('ag-primary');
     }
     function sizeViewport(vp){
       if(!vp)vp=canvasEl&&canvasEl.querySelector('.ag-viewport');
