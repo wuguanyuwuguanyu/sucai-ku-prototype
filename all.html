@@ -38225,6 +38225,251 @@ checkCross();
 `;
   }
 
+  /* 数智员工托管（2026-12-02）：抓存件只落了「回复消息平台」这一页签，「托管执行任务」的正文
+     根本没进 DOM——点过去内容区是空的。这一笔把任务页签补出来：25 类任务卡、点选、
+     拖动排序优先级；两个页签共用的底部两枚开关与「保存」从平台页签里提出来，摆在页签内容之后
+     （现网两个页签底下都看得见，只此一份状态）。正文其余部分仍是快照，不动 _online-admin.js。 */
+  var REA_HC_CSS = `
+.rea-hc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.rea-hc-card{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:60px;padding:0 16px;border:1px solid #E8E8E8;border-radius:4px;background:#fff;color:rgba(0,0,0,.88);font-size:14px;line-height:22px;text-align:center;cursor:pointer;user-select:none;transition:border-color .15s}
+.rea-hc-card:hover{border-color:#91CAFF}
+.rea-hc-card.is-on{border-color:#1677FF}
+.rea-hc-card:focus-visible{outline:2px solid rgba(22,119,255,.35);outline-offset:1px}
+.rea-hc-card.is-dragging{opacity:.45}
+.rea-hc-toast{position:fixed;top:24px;left:50%;z-index:1300;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08);color:#1F2329;font-size:14px;line-height:20px;opacity:0;visibility:hidden;transform:translate(-50%,-8px);transition:opacity .18s,transform .18s,visibility .18s}
+.rea-hc-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.rea-hc-toast::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#52C41A}
+@media(max-width:1080px){.rea-hc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.rea-hc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+
+  function reaHostCfgJs(){
+    return String.raw`
+(function(){
+'use strict';
+/* 这一页的表单不在 .pagecontent 里（快照把正文挂在页头后面、.pagecontent 是空的），
+   所以按「带 task 页签的那个 .ant-tabs」认，不从 pagecontent 下探。 */
+var box=null,boxes=document.querySelectorAll('.ant-tabs'),i;
+for(i=0;i<boxes.length;i++)if(boxes[i].querySelector('.ant-tabs-tab[data-node-key="task"]')){box=boxes[i];break}
+if(!box)return;
+var tabs=Array.prototype.slice.call(box.querySelectorAll('.ant-tabs-tab'));
+var platTab=null,taskTab=null;
+for(i=0;i<tabs.length;i++){
+  var key=tabs[i].getAttribute('data-node-key');
+  if(key==='platform')platTab=tabs[i];
+  if(key==='task')taskTab=tabs[i];
+}
+if(!platTab||!taskTab)return;
+var platBtn=platTab.querySelector('[role="tab"]');
+var taskBtn=taskTab.querySelector('[role="tab"]');
+if(!taskBtn)return;
+var platPaneId=platBtn&&platBtn.getAttribute('aria-controls');
+var platPane=platPaneId?document.getElementById(platPaneId):null;
+if(!platPane)return;
+var content=platPane.parentNode;
+var ink=box.querySelector('.ant-tabs-ink-bar');
+function txt(n){return ((n&&n.textContent)||'').replace(/\s+/g,'')}
+function on(el,c){return !!(el&&el.classList&&el.classList.contains(c))}
+
+/* 保存按钮与它前面两枚开关在快照里长在平台页签里；现网两个页签底下是同一份，
+   整段提到页签容器之后，切页签时状态只此一份。 */
+var allBtn=document.querySelectorAll('button.ant-btn'),saveBtn=null;
+for(i=0;i<allBtn.length;i++)if(txt(allBtn[i])==='保存'){saveBtn=allBtn[i];break}
+if(!saveBtn)return;
+function topChild(el,anc){while(el&&el.parentNode!==anc)el=el.parentNode;return el}
+var saveWrap=topChild(saveBtn,platPane),foot=[];
+Array.prototype.forEach.call(platPane.children,function(ch){
+  if(ch===saveWrap||(ch.querySelector&&ch.querySelector('.ant-switch')))foot.push(ch);
+});
+var anchor=box.nextSibling;
+foot.forEach(function(ch){box.parentNode.insertBefore(ch,anchor)});
+
+/* 任务页签的正文：25 类任务卡，点选、拖动排序 */
+var pane=document.createElement('div');
+var pid=taskBtn.getAttribute('aria-controls')||'rea-hc-panel-task';
+pane.id=pid;
+pane.className='ant-tabs-tabpane ant-tabs-tabpane-hidden';
+pane.setAttribute('role','tabpanel');
+pane.setAttribute('tabindex','0');
+pane.setAttribute('aria-hidden','true');
+if(taskBtn.id)pane.setAttribute('aria-labelledby',taskBtn.id);
+var wrap=document.createElement('div');
+wrap.style.marginBottom='16px';
+var h=document.createElement('h3');
+h.style.marginBottom='16px';
+h.textContent='设置托管执行任务（支持拖动排序优先级）';
+var grid=document.createElement('div');
+grid.className='rea-hc-grid';
+grid.setAttribute('role','group');
+grid.setAttribute('aria-label','设置托管执行任务');
+wrap.appendChild(h);wrap.appendChild(grid);pane.appendChild(wrap);
+content.appendChild(pane);
+
+var NAMES=[
+  '发朋友圈任务','微信群发好友任务','微信加好友任务','抖音发布任务','抖音拓客任务',
+  '小红书拓客任务','小红书发布任务','AI朋友圈互动','AI客户画像分析','发视频号任务',
+  '短视频数据更新','客户唤醒任务','WhatsApp加好友任务','企业微信添加好友任务','微信发客户群消息任务',
+  '微信新建群聊任务','微信群设置任务','微信群成员管理任务','微信群信息变更任务','自动打招呼',
+  '视频号互动','抖音评论互动','小红书评论互动','企业微信群发客户任务','企业微信群发客户群任务'
+];
+var LS='rea-hostcfg-v1',saved=null;
+try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+var order=NAMES.slice();
+if(saved&&saved.order&&saved.order.length===NAMES.length){
+  var ok=true,seen={};
+  for(i=0;i<saved.order.length;i++){
+    var n=saved.order[i];
+    if(NAMES.indexOf(n)<0||seen[n]){ok=false;break}
+    seen[n]=1;
+  }
+  if(ok)order=saved.order.slice();
+}
+var picked={};
+if(saved&&saved.tasks&&saved.tasks.length!==undefined){
+  for(i=0;i<saved.tasks.length;i++)if(NAMES.indexOf(saved.tasks[i])>=0)picked[saved.tasks[i]]=1;
+}else{
+  picked[NAMES[0]]=1;
+}
+
+var draggedAt=0;
+function makeCard(name){
+  var card=document.createElement('div');
+  card.className='rea-hc-card'+(picked[name]?' is-on':'');
+  card.setAttribute('role','checkbox');
+  card.setAttribute('aria-checked',picked[name]?'true':'false');
+  card.setAttribute('tabindex','0');
+  card.setAttribute('draggable','true');
+  card.setAttribute('data-task',name);
+  card.textContent=name;
+  card.addEventListener('click',function(){
+    if(Date.now()-draggedAt<150)return;
+    var v=!card.classList.contains('is-on');
+    card.classList.toggle('is-on',v);
+    card.setAttribute('aria-checked',v?'true':'false');
+  });
+  card.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}
+  });
+  card.addEventListener('dragstart',function(e){
+    e.dataTransfer.effectAllowed='move';
+    try{e.dataTransfer.setData('text/plain',name)}catch(err){}
+    card.classList.add('is-dragging');
+  });
+  card.addEventListener('dragend',function(){
+    draggedAt=Date.now();
+    card.classList.remove('is-dragging');
+  });
+  return card;
+}
+order.forEach(function(n){grid.appendChild(makeCard(n))});
+
+/* 拖动时按指针所在的卡与左右半区决定落点；指在两卡之间就按最近的一张判断。 */
+grid.addEventListener('dragover',function(e){
+  var drag=grid.querySelector('.rea-hc-card.is-dragging');
+  if(!drag)return;
+  e.preventDefault();
+  try{e.dataTransfer.dropEffect='move'}catch(err){}
+  var cards=Array.prototype.slice.call(grid.querySelectorAll('.rea-hc-card')).filter(function(c){return c!==drag});
+  var best=null,bestD=Infinity,bestBefore=false;
+  for(var k=0;k<cards.length;k++){
+    var r=cards[k].getBoundingClientRect();
+    var cx=r.left+r.width/2,cy=r.top+r.height/2;
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      best=cards[k];bestBefore=e.clientX<cx;break;
+    }
+    var dx=e.clientX-cx,dy=e.clientY-cy,d=dx*dx+dy*dy;
+    if(d<bestD){bestD=d;best=cards[k];bestBefore=e.clientY<cy-4?true:(e.clientY>cy+4?false:e.clientX<cx)}
+  }
+  if(!best)return;
+  if(bestBefore)grid.insertBefore(drag,best);
+  else grid.insertBefore(drag,best.nextSibling);
+});
+grid.addEventListener('drop',function(e){e.preventDefault()});
+
+/* 页签：活动态、aria、下划线一起挪；任务页签的正文刚补出来，同样按 AntD 的换法。 */
+function setTab(tab){
+  var btn=tab.querySelector('[role="tab"]');
+  var pid2=btn?btn.getAttribute('aria-controls'):'';
+  tabs.forEach(function(t){
+    var on=t===tab;
+    t.classList.toggle('ant-tabs-tab-active',on);
+    var b=t.querySelector('[role="tab"]');
+    if(b){b.setAttribute('aria-selected',on?'true':'false');b.setAttribute('tabindex',on?'0':'-1')}
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('.ant-tabs-tabpane'),function(p){
+    var on=p.id===pid2;
+    p.classList.toggle('ant-tabs-tabpane-active',on);
+    p.classList.toggle('ant-tabs-tabpane-hidden',!on);
+    p.setAttribute('aria-hidden',on?'false':'true');
+  });
+  if(ink){
+    ink.style.width=(btn?btn.offsetWidth:tab.offsetWidth)+'px';
+    ink.style.left=(tab.offsetLeft+tab.offsetWidth/2)+'px';
+    ink.style.transform='translateX(-50%)';
+  }
+}
+tabs.forEach(function(t){
+  t.addEventListener('click',function(e){e.preventDefault();setTab(t)});
+  var b=t.querySelector('[role="tab"]');
+  if(b)b.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();setTab(t)}
+  });
+});
+
+/* 底部两枚开关按标题认；保存时与任务选择、排序一起落本地，下次进页回显。 */
+var swApp=null,swClose=null,sws=document.querySelectorAll('.ant-switch');
+for(i=0;i<sws.length;i++){
+  var label=txt(sws[i].parentNode);
+  if(label.indexOf('默认APP直接进入托管状态')>=0)swApp=sws[i];
+  else if(label.indexOf('关闭托管状态')>=0)swClose=sws[i];
+}
+function setSw(sw,v){
+  if(!sw)return;
+  sw.classList.toggle('ant-switch-checked',!!v);
+  sw.setAttribute('aria-checked',v?'true':'false');
+}
+if(saved&&typeof saved.app==='boolean')setSw(swApp,saved.app);
+if(saved&&typeof saved.close==='boolean')setSw(swClose,saved.close);
+
+var toast=document.createElement('div');
+toast.className='rea-hc-toast';
+toast.setAttribute('role','status');
+document.body.appendChild(toast);
+var toastT=null;
+function say(msg){
+  toast.textContent=msg;
+  toast.classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){toast.classList.remove('on')},2200);
+}
+saveBtn.addEventListener('click',function(e){
+  e.preventDefault();
+  var ord=[],tasks=[],cs=grid.querySelectorAll('.rea-hc-card');
+  for(var j=0;j<cs.length;j++){
+    var nm=cs[j].getAttribute('data-task');
+    ord.push(nm);
+    if(cs[j].classList.contains('is-on'))tasks.push(nm);
+  }
+  try{
+    localStorage.setItem(LS,JSON.stringify({
+      order:ord,tasks:tasks,
+      app:on(swApp,'ant-switch-checked'),
+      close:on(swClose,'ant-switch-checked')
+    }));
+  }catch(err){}
+  var sp=saveBtn.querySelector('span'),old=sp?sp.textContent:saveBtn.textContent;
+  saveBtn.disabled=true;
+  if(sp)sp.textContent='保存中…';else saveBtn.textContent='保存中…';
+  setTimeout(function(){
+    saveBtn.disabled=false;
+    if(sp)sp.textContent=old;else saveBtn.textContent=old;
+    say('设置已保存');
+  },420);
+});
+})();
+`;
+  }
+
   /* 客户唤醒 · 新建（2026-11-11）：快照只画了静态表单——「添加回复内容」弹窗、
      唤醒人群的单位下拉、执行人员选择全是死的。这一笔只补交互，正文仍是快照，
      弹窗照快照那套 AntD 画（本页没换设计语言）。
@@ -43481,6 +43726,10 @@ draw();
     /* 操作频率设置（2026-11-10）：正文整段另造，五组上限＋步进/校验/统一执行状态 */
     /* 操作频率设置（2026-11-10）：正文沿用快照，只补步进/校验/不限制/toast */
     '操作频率设置': { css: REA_OPF_CSS, js: reaOpfJs },
+    /* 数智员工托管（2026-12-02）：快照只落了「回复消息平台」页签，任务页签的正文没进 DOM。
+       这一页补出「托管执行任务」正文（25 类任务卡、点选、拖动排序优先级），两个页签共用的
+       底部开关与保存提到页签之后；正文其余部分仍是快照。 */
+    '数智员工托管': { css: REA_HC_CSS, js: reaHostCfgJs },
     /* 大众点评互动 · 新建（2026-11-24）：评论区后插一段可增减的「点评页其他必填项」，
        正文其余部分仍是快照；取消的回程改由本页脚本接（覆盖页不归通用接线） */
     '大众点评互动 · 新建': { css: REA_DP_CSS, js: reaDpNewJs },
