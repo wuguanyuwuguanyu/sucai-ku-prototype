@@ -41898,7 +41898,6 @@ draw();
     var demo=window.AgentDemo;
     if(!page||!demo) return;
 
-    var TEAMS=['华东销售','华南销售','华北销售'];
     var MODELS=['GPT-4o','DeepSeek-V3','通义千问-Max'];
     var KBS=['门店产品手册','售后政策问答','产品常见问题'];
     var TYPES={
@@ -42010,13 +42009,12 @@ draw();
     }
     function emptyFlow(){
       return {nodes:[
-        {id:'start',type:'start',title:'输入',x:8,y:250,locked:true,inputs:defaultStartInputs(),teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'}
+        {id:'start',type:'start',title:'输入',x:8,y:250,locked:true,inputs:defaultStartInputs(),privateChat:true,groupChat:false,hours:'09:00-21:00'}
       ],edges:[]};
     }
     function buildFlowFromLegacy(c){
       var f=emptyFlow();
       var start=f.nodes[0];
-      start.teams=c.teams&&c.teams.length?c.teams.slice():['华东销售'];
       f.nodes.push(
         {id:'intent',type:'intent',title:'意图分类',x:240,y:245,intents:['产品咨询','预约到店','售后问题','其他'],classes:[{id:'c-product',name:'产品咨询',description:''},{id:'c-appt',name:'预约到店',description:''},{id:'c-after',name:'售后问题',description:''},{id:'c-other',name:'其他',description:''}]},
         {id:'retrieve',type:'retrieve',title:'知识检索',x:400,y:120,kb:KBS[0],topK:5},
@@ -42035,7 +42033,6 @@ draw();
     function generatedFlow(fm){
       var f=emptyFlow();
       var start=f.nodes[0];
-      start.teams=fm.teams&&fm.teams.length?fm.teams.slice():['华东销售'];
       var guidance='语气亲切、简短；先回答问题，再追问必要信息。';
       if(fm.forbidden) guidance+=' 不要直接给出：'+fm.forbidden+'。';
       if(fm.handoff) guidance+=' 遇到这些情况转人工：'+fm.handoff+'。';
@@ -42059,7 +42056,7 @@ draw();
     function customerServiceFlow(){
       var f=emptyFlow();
       var start=f.nodes[0];
-      start.teams=['华东销售'];start.privateChat=true;start.groupChat=true;start.hours='09:00-21:00';
+      start.privateChat=true;start.groupChat=true;start.hours='09:00-21:00';
       f.nodes.push(
         {id:'query',type:'http',title:'查询用户信息',x:190,y:300,method:'GET',url:'/api/customers/{{#start.customer_id#}}',timeout:10,onFail:'继续回复',params:[],body:''},
         {id:'analyze',type:'llm',title:'对话分析',x:340,y:300,model:MODELS[0],
@@ -42105,7 +42102,7 @@ draw();
       return {
         name:'客户接待助手',
         requirements:'先查用户信息，再判断情绪与可补字段；负面转人工；知识库能答才回复。',
-        knowledge:true,quote:false,cases:false,teams:['华东销售'],
+        knowledge:true,quote:false,cases:false,
         scenario:'customer-service',scenarioVersion:2,
         flow:customerServiceFlow()
       };
@@ -42287,7 +42284,7 @@ draw();
       function openCard(){
         var rec=demo.get(id), c=rec&&(rec.draft||rec.published);
         if(!c||kindOf(c)!=='live'){
-          var base=demo.blank();base.kind='live';base.name=oldName;base.teams=[];
+          var base=demo.blank();base.kind='live';base.name=oldName;
           var d=card.querySelector('[class*="_agentDesc_"]');
           base.desc=d?(d.textContent||'').trim():'';
           if(base.desc==='暂无描述') base.desc='';
@@ -42440,7 +42437,7 @@ draw();
           :[{role:'ai',kind:'text',text:'我是这个员工的副驾。描述要改的地方，或先在画布上选中节点再说。'}];
         form=null;
       } else {
-        form={what:'',teams:[],forbidden:'',handoff:'',kbs:[],submitted:false};
+        form={what:'',forbidden:'',handoff:'',kbs:[],submitted:false};
         messages=[{role:'ai',kind:'form'}];
       }
       trialMessages=[];
@@ -42727,7 +42724,7 @@ draw();
       var strip=h('div','ag-empty-tpl');
       strip.append(h('span',null,'最近使用：'));
       [['客户接待助手',function(){applyTemplate(customerServiceFlow(),'客户接待助手','customer-service');}],
-       ['售后分诊',function(){applyTemplate(generatedFlow({what:'售后问题分诊',handoff:'投诉、退款',teams:['华东销售']}),'售后分诊','');}]].forEach(function(t){
+       ['售后分诊',function(){applyTemplate(generatedFlow({what:'售后问题分诊',handoff:'投诉、退款'}),'售后分诊','');}]].forEach(function(t){
         var b=h('button',null,t[0]);b.type='button';b.onclick=t[1];strip.append(b);
       });
       inner.append(grid,strip);
@@ -42754,7 +42751,7 @@ draw();
       var d=modal('从模板开始',function(body){
         var list=h('div','ag-tpl-list');
         [['客户接待助手','查用户信息、判断情绪与可补字段，再查知识库；负面转人工',function(){return customerServiceFlow();},'customer-service'],
-         ['售后分诊','识别售后问题，超出范围转人工',function(){return generatedFlow({what:'售后问题分诊',handoff:'投诉、退款',teams:['华东销售']});},'']].forEach(function(t){
+         ['售后分诊','识别售后问题，超出范围转人工',function(){return generatedFlow({what:'售后问题分诊',handoff:'投诉、退款'});},'']].forEach(function(t){
           var b=h('button','ag-tpl-item');b.type='button';
           b.append(h('b',null,t[0]),h('span',null,t[1]));
           b.onclick=function(){
@@ -43378,18 +43375,6 @@ draw();
       var what=h('input');what.type='text';what.placeholder='门店售前咨询';what.value=form.what;
       what.oninput=function(){form.what=what.value;};
       row('做什么',what);
-      var teams=h('div','ag-checks');
-      TEAMS.forEach(function(t){
-        var lab=h('label');
-        var cb=h('input');cb.type='checkbox';cb.checked=form.teams.indexOf(t)>=0;
-        cb.onchange=function(){
-          var i=form.teams.indexOf(t);
-          if(cb.checked&&i<0) form.teams.push(t);
-          if(!cb.checked&&i>=0) form.teams.splice(i,1);
-        };
-        lab.append(cb,h('span',null,t));teams.append(lab);
-      });
-      row('默认调用团队',teams);
       var forbidden=h('input');forbidden.type='text';forbidden.placeholder='价格、承诺提分';forbidden.value=form.forbidden;
       forbidden.oninput=function(){form.forbidden=forbidden.value;};
       row('哪些话不能说',forbidden);
@@ -43413,7 +43398,7 @@ draw();
       submit.onclick=function(){
         if(!form.what.trim()){err.textContent='请先填写这个员工做什么';what.focus();return;}
         form.submitted=true;
-        var count=1+(form.teams.length?1:0)+(form.forbidden?1:0)+(form.handoff?1:0)+(form.kbs.length?1:0);
+        var count=1+(form.forbidden?1:0)+(form.handoff?1:0)+(form.kbs.length?1:0);
         messages=[{role:'ai',kind:'summary',count:count},{role:'ai',kind:'ask',text:'还差一个：价格问题要不要直接给折扣？'}];
         cfg.generated=false;
         renderDock();
@@ -43697,21 +43682,6 @@ draw();
         wrap.append(ib);
         var trigger=h('div','ag-field');trigger.append(h('label',null,'默认调用配置'),h('div','ag-hint','调用方自己的设置可覆盖，不属于能力入参'));
         wrap.append(trigger);
-        var teams=h('div','ag-field');
-        teams.append(h('label',null,'默认适用团队'));
-        TEAMS.forEach(function(t){
-          var lab=h('label','ag-checkline');
-          var cb=h('input');cb.type='checkbox';cb.checked=(n.teams||[]).indexOf(t)>=0;
-          cb.onchange=function(){
-            n.teams=n.teams||[];
-            var i=n.teams.indexOf(t);
-            if(cb.checked&&i<0)n.teams.push(t);
-            if(!cb.checked&&i>=0)n.teams.splice(i,1);
-            markDirty();renderCanvas();
-          };
-          lab.append(cb,h('span',null,t));teams.append(lab);
-        });
-        wrap.append(teams);
         var sess=h('div','ag-field');sess.append(h('label',null,'会话'));
         [['privateChat','私聊'],['groupChat','群聊']].forEach(function(p){
           var lab=h('label','ag-checkline');
@@ -44117,7 +44087,6 @@ draw();
     function trialConfig(){
       var start=getNode('start')||{},llm=getNode('llm')||{};
       var c=clone(cfg);
-      c.teams=(start.teams||[]).slice();
       c.knowledge=!!getNode('retrieve');
       c.cases=true;c.quote=true;
       c.requirements=[llm.persona,llm.guidance].filter(Boolean).join('\n');
