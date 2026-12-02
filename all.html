@@ -41788,7 +41788,7 @@ draw();
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
         {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'},
-        {id:'send',type:'send',title:'输出',x:504,y:390,action:'send',replySelector:['llm','text'],tags:'',delay:0,profileSelector:null}
+        {id:'send',type:'send',title:'输出',x:504,y:390,action:'send',replySelector:['llm','text'],delay:0}
       );
       f.edges=[
         {from:'start',to:'intent'},
@@ -41850,7 +41850,7 @@ draw();
           outputs:[{name:'has_answer',type:'string',desc:'能否回答：有/无'}]},
         {id:'cond-answer',type:'condition',title:'资料能回答？',x:1240,y:340,
           cases:[{id:'answerable',name:'有答案',conditions:[{id:uid(),variable:['reply','has_answer'],operator:'is',value:'有'}]}]},
-        {id:'send',type:'send',title:'输出 · 发送',x:1390,y:240,action:'send',replySelector:['reply','text'],tags:'',delay:0,profileSelector:['analyze','profile_updates']},
+        {id:'send',type:'send',title:'输出 · 发送',x:1390,y:240,action:'send',replySelector:['reply','text'],delay:0},
         {id:'human',type:'human',title:'输出 · 转人工',x:940,y:640,action:'transfer',reason:'负面情绪或资料不足',hint:'已为您转接人工顾问'}
       );
       f.edges=[
@@ -42466,7 +42466,7 @@ draw();
       if(type==='aggregate') n.sources=[];
       if(type==='template') n.template='{{#node.var#}}';
       if(type==='human'){n.action='transfer';n.reason='';n.hint='已为您转接人工顾问';}
-      if(type==='send'){n.action='send';n.replySelector=null;n.tags='';n.delay=0;n.profileSelector=null;}
+      if(type==='send'){n.action='send';n.replySelector=null;n.delay=0;}
       if(type==='tool') n.note='平台工具 · '+tool;
       cfg.flow.nodes.push(n);
       checkpointNow();
@@ -42970,7 +42970,7 @@ draw();
       if(n.type==='aggregate')return [{key:'output',label:'聚合结果',type:'any'}];
       if(n.type==='template')return [{key:'output',label:'文本',type:'string'}];
       if(n.type==='human')return [{key:'action',label:'返回动作',type:'string'},{key:'reason',label:'转接原因',type:'string'},{key:'hint',label:'转接提示',type:'string'}];
-      if(n.type==='send')return [{key:'reply_text',label:'回复文本',type:'string'},{key:'action',label:'返回动作',type:'string'},{key:'tags',label:'标签',type:'array'},{key:'delay',label:'延迟秒',type:'number'},{key:'profile_updates',label:'画像更新',type:'object'}];
+      if(n.type==='send')return [{key:'reply_text',label:'回复文本',type:'string'},{key:'action',label:'返回动作',type:'string'},{key:'delay',label:'延迟秒',type:'number'}];
       if(n.type==='tool')return [{key:'result',label:'结果',type:'string'}];
       return [];
     }
@@ -43100,16 +43100,10 @@ draw();
         var rt=h('div','ag-field');rt.append(h('label',null,'回复文本'));
         rt.append(varBtn(n.replySelector,n,function(sel){n.replySelector=sel;markDirty();renderDock();}));
         wrap.append(rt);
-        var tg=h('div','ag-field');tg.append(h('label',null,'标签（逗号分隔）'));
-        var tgi=h('input');tgi.type='text';tgi.value=n.tags||'';tgi.placeholder='例如：高意向,待回访';
-        tgi.oninput=function(){n.tags=tgi.value;markDirty();};tg.append(tgi);wrap.append(tg);
         var dl=h('div','ag-field');dl.append(h('label',null,'延迟（秒）'));
         var dli=h('input');dli.type='number';dli.min='0';dli.value=n.delay||0;
         dli.oninput=function(){n.delay=Number(dli.value)||0;markDirty();};dl.append(dli);wrap.append(dl);
-        var pu=h('div','ag-field');pu.append(h('label',null,'画像更新'));
-        pu.append(varBtn(n.profileSelector,n,function(sel){n.profileSelector=sel;markDirty();renderDock();}));
-        wrap.append(pu);
-        wrap.append(h('div','ag-hint','这些字段返回给调用方；发送、打标签、延迟由手机或聊天辅助执行'));
+        wrap.append(h('div','ag-hint','这些字段返回给调用方；发送、延迟由手机或聊天辅助执行'));
       }
       if(n.type==='intent'){
         n.classes=n.classes||[];
@@ -43632,7 +43626,6 @@ draw();
       if(n.type==='aggregate')(n.sources||[]).forEach(function(s,i){if(s)refs.push({sel:s,label:'来源 '+(i+1)});});
       if(n.type==='send'){
         if(n.replySelector)refs.push({sel:n.replySelector,label:'回复文本'});
-        if(n.profileSelector)refs.push({sel:n.profileSelector,label:'画像更新'});
       }
       return refs;
     }
