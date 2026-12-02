@@ -41471,6 +41471,19 @@ draw();
 .ag-node:hover .ag-port,.ag-node.sel .ag-port{opacity:1}
 .ag-port:hover{border-color:#1677FF;background:#E6F4FF}
 .ag-node.drop-target{border-color:#1677FF;box-shadow:0 0 0 3px #E6F4FF}
+.ag-branches{margin-top:5px;padding-top:4px;border-top:1px solid #F0F2F5}
+.ag-branch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;font-size:11px;color:#646A73}
+.ag-branch>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-class{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.ag-class input{border:1px solid #E5E8EF;border-radius:6px;padding:4px 6px;font:inherit;font-size:12px;min-width:0}
+.ag-case{border:1px solid #E5E8EF;border-radius:6px;padding:6px;margin-bottom:8px}
+.ag-cond{display:grid;grid-template-columns:1fr 76px 1fr auto;gap:4px;margin-bottom:4px;align-items:center}
+.ag-cond input,.ag-cond select{border:1px solid #E5E8EF;border-radius:6px;padding:3px 5px;font:inherit;font-size:11px;min-width:0}
+.ag-var-btn{border:1px solid #E5E8EF;background:#fff;border-radius:6px;padding:3px 6px;font:inherit;font-size:11px;color:#1F2329;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-var-btn:hover{border-color:#BEDAFF;background:#F5F9FF}
+.ag-outlist{display:flex;flex-direction:column;gap:2px}
+.ag-outrow{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#646A73}
+.ag-outrow b{font-weight:500;color:#1F2329}
 .ag-ghost{position:fixed;z-index:9999;background:#fff;border:1px solid #1677FF;border-radius:8px;padding:6px 10px;font-size:12px;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .ag-edge-label{font-size:10px;fill:#8F959E;paint-order:stroke;stroke:#FBFCFF;stroke-width:3}
 .ag-node{position:absolute;width:120px;box-sizing:border-box;border:1px solid #E5E8EF;border-radius:8px;background:#fff;padding:6px 8px;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(19,44,82,.04);transition:border-color .15s,box-shadow .15s}
@@ -41662,7 +41675,7 @@ draw();
       var start=f.nodes[0];
       start.teams=c.teams&&c.teams.length?c.teams.slice():['华东销售'];
       f.nodes.push(
-        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
+        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他'],classes:[{id:'c-product',name:'产品咨询',description:''},{id:'c-appt',name:'预约到店',description:''},{id:'c-after',name:'售后问题',description:''},{id:'c-other',name:'其他',description:''}]},
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
         {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'},
@@ -41670,8 +41683,8 @@ draw();
       );
       f.edges=[
         {from:'start',to:'intent'},
-        {from:'intent',to:'retrieve',label:'产品咨询'},
-        {from:'intent',to:'agent',label:'复杂 / 预约'},
+        {from:'intent',to:'retrieve',sourceHandle:'c-product'},
+        {from:'intent',to:'agent',sourceHandle:'c-appt'},
         {from:'retrieve',to:'llm'},
         {from:'agent',to:'llm'},
         {from:'llm',to:'send'}
@@ -41686,7 +41699,7 @@ draw();
       if(fm.forbidden) guidance+=' 不要直接给出：'+fm.forbidden+'。';
       if(fm.handoff) guidance+=' 遇到这些情况转人工：'+fm.handoff+'。';
       f.nodes.push(
-        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
+        {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他'],classes:[{id:'c-product',name:'产品咨询',description:''},{id:'c-appt',name:'预约到店',description:''},{id:'c-after',name:'售后问题',description:''},{id:'c-other',name:'其他',description:''}]},
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:(fm.kbs&&fm.kbs[0])||KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:fm.handoff?'复杂问题与转人工判断':'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
         {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:fm.what||'',guidance:guidance},
@@ -41694,8 +41707,8 @@ draw();
       );
       f.edges=[
         {from:'start',to:'intent'},
-        {from:'intent',to:'retrieve',label:'产品咨询'},
-        {from:'intent',to:'agent',label:'复杂 / 预约'},
+        {from:'intent',to:'retrieve',sourceHandle:'c-product'},
+        {from:'intent',to:'agent',sourceHandle:'c-appt'},
         {from:'retrieve',to:'llm'},
         {from:'agent',to:'llm'},
         {from:'llm',to:'send'}
@@ -41719,6 +41732,26 @@ draw();
         out.flow.nodes=out.flow.nodes.filter(function(n){return extras.indexOf(n.type)<0;});
         out.flow.edges=out.flow.edges.filter(function(e){return extraIds.indexOf(e.from)<0&&extraIds.indexOf(e.to)<0;});
       }
+      out.flow.nodes.forEach(function(n){
+        if(n.type==='intent'&&(!n.classes||!n.classes.length)){
+          var names=(n.intents&&n.intents.length)?n.intents:['产品咨询','预约到店','售后问题','其他'];
+          n.classes=names.map(function(name){return {id:uid(),name:name,description:''};});
+        }
+        if(n.type==='condition'&&(!n.cases||!n.cases.length)){
+          n.cases=[{id:uid(),name:'条件 1',conditions:[]}];
+        }
+      });
+      out.flow.edges.forEach(function(e){
+        if(e.sourceHandle)return;
+        var src=out.flow.nodes.find(function(n){return n.id===e.from;});
+        var bs=src?branchList(src):[];
+        if(!bs.length){e.sourceHandle='source';return;}
+        var label=e.label||'';
+        var match=bs.find(function(b){return b.name===label;}) ||
+          (label&&/预约|复杂/.test(label)?bs.find(function(b){return /预约/.test(b.name);}):null) ||
+          bs[0];
+        e.sourceHandle=match?match.id:'source';
+      });
       out.flow.edges.forEach(function(e){e.id=e.id||uid();});
       out.versions=Array.isArray(out.versions)?out.versions:[];
       var hasMiddle=out.flow.nodes.some(function(n){
@@ -41926,10 +41959,10 @@ draw();
       if(n.type==='retrieve') return (n.kb||'门店产品手册')+' · Top '+(n.topK||5);
       if(n.type==='agent') return '工具 '+(n.tools||[]).length+' 项 · 最多 '+(n.maxSteps||5)+' 步';
       if(n.type==='llm') return '模型 '+(n.model||MODELS[0]);
-      if(n.type==='intent') return (n.intents||[]).length+' 个意图';
+      if(n.type==='intent') return (n.classes||[]).length+' 个分类';
       if(n.type==='code') return (n.lang||'JavaScript')+' · 隔离运行';
       if(n.type==='http') return (n.method||'GET')+' '+(n.url||'https://api.example.com');
-      if(n.type==='condition') return '按条件选择分支';
+      if(n.type==='condition') return (n.cases||[]).length+' 个分支';
       if(n.type==='collect') return (n.fields||'时间、人数').split(/[,，\n]/).filter(Boolean).length+' 个字段';
       if(n.type==='variable') return '写入会话变量';
       if(n.type==='aggregate') return '汇合分支结果';
@@ -41939,6 +41972,25 @@ draw();
       if(n.type==='start') return '团队 · 账号 · 时段';
       if(n.type==='send') return n.mode||'直接发送';
       return '';
+    }
+    function branchList(n){
+      if(n.type==='condition'){
+        n.cases=n.cases||[];
+        return n.cases.map(function(c){return {id:c.id,name:c.name||'条件'};}).concat([{id:'false',name:'其他'}]);
+      }
+      if(n.type==='intent'){
+        n.classes=n.classes||[];
+        return n.classes.map(function(c){return {id:c.id,name:c.name||'分类'};});
+      }
+      return [];
+    }
+    function handleName(n,handle){
+      if(!n||!handle||handle==='source')return '';
+      var b=branchList(n).find(function(x){return x.id===handle;});
+      return b?b.name:'';
+    }
+    function removeEdgesForHandle(nodeId,handle){
+      cfg.flow.edges=cfg.flow.edges.filter(function(e){return !(e.from===nodeId&&e.sourceHandle===handle);});
     }
     function renderCanvas(){
       var prevL=scrollEl?scrollEl.scrollLeft:0;
@@ -41963,10 +42015,26 @@ draw();
         if(n.locked) t.append(lockIcon());
         el.append(t,h('div','ns',nodeSub(n)));
         var pin=h('span','ag-port in');pin.setAttribute('aria-hidden','true');
-        var pout=h('span','ag-port out');pout.setAttribute('aria-hidden','true');pout.title='拖到另一个节点上连线';
-        el.append(pin,pout);
-        pout.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();startConnect(n,ev);});
-        pout.addEventListener('click',function(ev){ev.stopPropagation();});
+        el.append(pin);
+        var branches=branchList(n);
+        if(branches.length){
+          var br=h('div','ag-branches');
+          branches.forEach(function(b){
+            var row=h('div','ag-branch');
+            row.append(h('span',null,b.name));
+            var p=h('span','ag-port out');
+            p.setAttribute('aria-hidden','true');p.dataset.handle=b.id;p.title='从这里拖到另一个节点';
+            p.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();startConnect(n,ev,b.id,p);});
+            p.addEventListener('click',function(ev){ev.stopPropagation();});
+            row.append(p);br.append(row);
+          });
+          el.append(br);
+        } else {
+          var pout=h('span','ag-port out');pout.setAttribute('aria-hidden','true');pout.title='拖到另一个节点上连线';
+          el.append(pout);
+          pout.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();startConnect(n,ev,'source',pout);});
+          pout.addEventListener('click',function(ev){ev.stopPropagation();});
+        }
         el.addEventListener('click',function(e){e.stopPropagation();selectNode(n.id);});
         el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(n.id);}});
         if(!n.locked) bindDrag(el,n);
@@ -42108,14 +42176,19 @@ draw();
     function drawEdges(){
       var svg=canvasEl&&canvasEl.querySelector('.ag-edges');
       if(!svg) return;
-      var H=48;
-      function pt(id,side){
-        var n=getNode(id);if(!n) return null;
-        return side==='out'?{x:n.x+NODE_W,y:n.y+H/2}:{x:n.x,y:n.y+H/2};
+      function nodeEl(id){return canvasEl.querySelector('.ag-node[data-id="'+id+'"]');}
+      function pt(id,handle,side){
+        var n=getNode(id),el=nodeEl(id);if(!n||!el) return null;
+        var sel=side==='out'
+          ? (handle&&handle!=='source'?'.ag-port.out[data-handle="'+handle+'"]':'.ag-port.out:not([data-handle])')
+          : '.ag-port.in';
+        var port=el.querySelector(sel)||el.querySelector('.ag-port.out');
+        if(port)return portWorld(port);
+        return side==='out'?{x:n.x+NODE_W,y:n.y+24}:{x:n.x,y:n.y+24};
       }
       Array.from(svg.querySelectorAll('.ag-edge,.ag-edge-label')).forEach(function(el){el.remove();});
       cfg.flow.edges.forEach(function(edge){
-        var a=pt(edge.from,'out'),b=pt(edge.to,'in');
+        var a=pt(edge.from,edge.sourceHandle||'source','out'),b=pt(edge.to,'target','in');
         if(!a||!b) return;
         var dx=b.x-a.x,dy=b.y-a.y,d;
         if(Math.abs(dy)<18) d='M'+a.x+' '+a.y+' L'+b.x+' '+b.y;
@@ -42128,12 +42201,14 @@ draw();
         path.dataset.edgeId=edge.id;
         path.addEventListener('click',function(ev){ev.stopPropagation();selectedEdgeId=edge.id;selectedId=null;renderCanvas();renderDock();});
         svg.append(path);
-        if(edge.label){
+        var srcNode=getNode(edge.from);
+        var label=handleName(srcNode,edge.sourceHandle)||edge.label||'';
+        if(label){
           var text=document.createElementNS('http://www.w3.org/2000/svg','text');
           text.setAttribute('class','ag-edge-label');
           text.setAttribute('x',(a.x+b.x)/2-14);
           text.setAttribute('y',(a.y+b.y)/2-4);
-          text.textContent=edge.label;
+          text.textContent=label;
           svg.append(text);
         }
       });
@@ -42145,16 +42220,16 @@ draw();
       var p=pos||(selected?{x:selected.x+150,y:selected.y+80}:viewportCenterPoint());
       var n={id:uid(),type:type,title:tool||(TYPES[type]?TYPES[type].title:'节点'),
         x:Math.max(0,Math.min(1460,p.x)),y:Math.max(0,Math.min(1060,p.y))};
-      if(type==='intent') n.intents=['产品咨询','预约到店','售后问题','其他'];
-      if(type==='retrieve'){n.kb=KBS[0];n.topK=5;}
+      if(type==='intent'){n.intents=['产品咨询','预约到店','售后问题','其他'];n.classes=n.intents.map(function(name){return {id:uid(),name:name,description:''};});}
+      if(type==='retrieve'){n.kb=KBS[0];n.topK=5;n.query=['start','message'];}
       if(type==='llm'){n.model=MODELS[0];n.persona='';n.guidance='语气亲切、简短。';}
       if(type==='agent'){n.goal='处理需要多轮或查资料的咨询';n.tools=['知识检索'];n.maxSteps=5;}
-      if(type==='code'){n.lang='JavaScript';n.code='// 输入：input\nreturn { ok: true };';}
-      if(type==='http'){n.method='GET';n.url='https://api.example.com';n.timeout=10;n.onFail='转人工';}
-      if(type==='condition') n.branches='金额 > 10000 → 转人工\n其他 → 正常回复';
+      if(type==='code'){n.lang='JavaScript';n.code='// 输入：input\nreturn { ok: true };';n.inputs=[];n.outputs=[{name:'output',type:'string'}];}
+      if(type==='http'){n.method='GET';n.url='https://api.example.com';n.timeout=10;n.onFail='转人工';n.params=[];}
+      if(type==='condition') n.cases=[{id:uid(),name:'条件 1',conditions:[]}];
       if(type==='collect'){n.fields='时间，人数，门店';n.ask=true;}
-      if(type==='variable') n.assign='intent = 意图分类.result';
-      if(type==='aggregate') n.sources='分支 A、分支 B';
+      if(type==='variable') n.assignments=[];
+      if(type==='aggregate') n.sources=[];
       if(type==='template') n.template='{{#node.var#}}';
       if(type==='human'){n.channel='按值班表分配';n.hint='已为您转接顾问';}
       if(type==='send'){n.mode='直接发送';n.onFail='转人工';}
@@ -42211,7 +42286,13 @@ draw();
       document.addEventListener('pointerup',up);
       document.addEventListener('pointercancel',up);
     }
-    function startConnect(from,ev){
+    function portWorld(el){
+      if(!el||!scrollEl)return null;
+      var inner=canvasEl.querySelector('.ag-inner');if(!inner)return null;
+      var r=el.getBoundingClientRect(),ir=inner.getBoundingClientRect();
+      return {x:(r.left-ir.left+r.width/2)/zoom,y:(r.top-ir.top+r.height/2)/zoom};
+    }
+    function startConnect(from,ev,handle,portEl){
       if(!scrollEl)return;
       var svg=canvasEl.querySelector('.ag-edges');if(!svg)return;
       var temp=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -42222,7 +42303,7 @@ draw();
           y:(e.clientY-r.top+scrollEl.scrollTop-150)/zoom};
       }
       function update(e){
-        var a={x:from.x+NODE_W,y:from.y+24},b=world(e);
+        var a=portWorld(portEl)||{x:from.x+NODE_W,y:from.y+24},b=world(e);
         temp.setAttribute('d','M'+a.x+' '+a.y+' C'+(a.x+50)+' '+a.y+', '+(b.x-50)+' '+b.y+', '+b.x+' '+b.y);
         var el=document.elementFromPoint(e.clientX,e.clientY);
         var target=el&&el.closest?el.closest('.ag-node'):null;
@@ -42240,8 +42321,8 @@ draw();
         var target=el&&el.closest?el.closest('.ag-node'):null;
         var toId=target&&target.dataset.id;
         if(!toId||toId===from.id)return;
-        if(cfg.flow.edges.some(function(x){return x.from===from.id&&x.to===toId;})){toast('这两个节点已经连过了');return;}
-        cfg.flow.edges.push({id:uid(),from:from.id,to:toId});
+        if(cfg.flow.edges.some(function(x){return x.from===from.id&&x.to===toId&&(x.sourceHandle||'source')===(handle||'source');})){toast('这个分支已经连过了');return;}
+        cfg.flow.edges.push({id:uid(),from:from.id,to:toId,sourceHandle:handle||'source'});
         checkpointNow();markDirty();renderCanvas();renderDock();toast('已连线');
       }
       document.addEventListener('pointermove',update);
@@ -42545,6 +42626,81 @@ draw();
     }
 
     /* ---------- 节点配置 ---------- */
+    function outputsOf(n){
+      if(!n)return [];
+      if(n.type==='start')return [{key:'message',label:'客户消息',type:'string'}];
+      if(n.type==='intent')return [{key:'class',label:'命中分类 ID',type:'string'},{key:'class_name',label:'命中分类名',type:'string'}];
+      if(n.type==='retrieve')return [{key:'result',label:'检索结果',type:'array'},{key:'files',label:'文件',type:'array'}];
+      if(n.type==='llm')return [{key:'text',label:'回复文本',type:'string'},{key:'usage',label:'用量',type:'object'}];
+      if(n.type==='agent')return [{key:'text',label:'回复文本',type:'string'},{key:'steps',label:'执行步骤',type:'array'}];
+      if(n.type==='code')return (n.outputs||[]).map(function(o){return {key:o.name,label:o.name,type:o.type||'string'};});
+      if(n.type==='http')return [{key:'body',label:'响应体',type:'string'},{key:'status_code',label:'状态码',type:'number'},{key:'headers',label:'响应头',type:'object'}];
+      if(n.type==='condition')return [{key:'matched',label:'命中分支',type:'string'}];
+      if(n.type==='collect')return (n.fields||'').split(/[,，\n]/).filter(Boolean).map(function(f){return {key:f.trim(),label:f.trim(),type:'string'};});
+      if(n.type==='variable')return (n.assignments||[]).map(function(a){return {key:a.name,label:a.name,type:'string'};});
+      if(n.type==='aggregate')return [{key:'output',label:'聚合结果',type:'any'}];
+      if(n.type==='template')return [{key:'output',label:'文本',type:'string'}];
+      if(n.type==='human')return [{key:'action',label:'处理结果',type:'string'}];
+      if(n.type==='tool')return [{key:'result',label:'结果',type:'string'}];
+      return [];
+    }
+    function upstreamNodes(n){
+      var seen={},queue=[],out=[];
+      cfg.flow.edges.forEach(function(e){if(e.to===n.id&&!seen[e.from]){seen[e.from]=1;queue.push(e.from);}});
+      while(queue.length){
+        var id=queue.shift();
+        var x=getNode(id);
+        if(x)out.push(x);
+        cfg.flow.edges.forEach(function(e){
+          if(e.to===id&&!seen[e.from]){seen[e.from]=1;queue.push(e.from);}
+        });
+      }
+      return out;
+    }
+    function selectorLabel(sel){
+      if(!sel||!sel[0])return '';
+      var n=getNode(sel[0]);if(!n)return '未找到节点';
+      var o=outputsOf(n).find(function(x){return x.key===sel[1];});
+      return n.title+(o?' · '+o.label:' · '+sel[1]);
+    }
+    function varBtn(sel,current,onPick){
+      var b=h('button','ag-var-btn');
+      b.type='button';b.textContent=sel?selectorLabel(sel):'选择变量';
+      b.onclick=function(){pickVariable(current,function(s){onPick(s);});};
+      return b;
+    }
+    function insertVarToken(current,ta){
+      pickVariable(current,function(sel){
+        var token='{{#'+sel[0]+'.'+sel[1]+'#}}';
+        var start=ta.selectionStart==null?ta.value.length:ta.selectionStart;
+        var end=ta.selectionEnd==null?start:ta.selectionEnd;
+        ta.value=ta.value.slice(0,start)+token+ta.value.slice(end);
+        ta.dispatchEvent(new (document.defaultView.Event)('input',{bubbles:true}));
+        ta.focus();
+      });
+    }
+    function pickVariable(current,cb){
+      var ups=upstreamNodes(current);
+      modal('选择变量',function(body){
+        if(!ups.length){body.append(h('div','ag-hint','上游没有可引用的节点'));return;}
+        ups.forEach(function(un){
+          var group=h('div','ag-field');group.append(h('label',null,un.title));
+          var list=h('div','ag-list');
+          var outs=outputsOf(un);
+          if(!outs.length)list.append(h('div','ag-hint','无输出'));
+          outs.forEach(function(o){
+            var b=h('button');b.type='button';
+            b.append(h('span',null,o.label),h('span','meta',o.type));
+            b.onclick=function(){
+              document.querySelectorAll('.ag-modal').forEach(function(m){try{m.close();}catch(_){}});
+              cb([un.id,o.key]);
+            };
+            list.append(b);
+          });
+          group.append(list);body.append(group);
+        });
+      },['取消'],function(i,close){close();});
+    }
     function renderConfig(body){
       var n=selectedId?getNode(selectedId):null;
       if(!n){
@@ -42600,12 +42756,32 @@ draw();
         fail.append(fs);wrap.append(fail);
       }
       if(n.type==='intent'){
-        var intents=h('div','ag-field');intents.append(h('label',null,'意图（每行一个）'));
-        var ta=h('textarea');ta.value=(n.intents||[]).join('\n');
-        ta.oninput=function(){n.intents=ta.value?ta.value.split('\n').filter(Boolean):[];markDirty();renderCanvas();};
-        intents.append(ta);wrap.append(intents);
+        n.classes=n.classes||[];
+        n.query=n.query||['start','message'];
+        var qf=h('div','ag-field');qf.append(h('label',null,'输入'));
+        qf.append(varBtn(n.query,n,function(sel){n.query=sel;markDirty();renderDock();}));
+        wrap.append(qf);
+        var cbx=h('div','ag-field');cbx.append(h('label',null,'分类'));
+        n.classes.forEach(function(c,i){
+          var row=h('div','ag-class');
+          var ni=h('input');ni.type='text';ni.value=c.name||'';ni.placeholder='分类名';
+          ni.oninput=function(){c.name=ni.value;markDirty();renderCanvas();};
+          var di=h('input');di.type='text';di.value=c.description||'';di.placeholder='说明（可选）';
+          di.oninput=function(){c.description=di.value;markDirty();};
+          var rm=h('button','ag-danger','删除');rm.type='button';
+          rm.onclick=function(){removeEdgesForHandle(n.id,c.id);n.classes.splice(i,1);checkpointNow();markDirty();renderCanvas();renderDock();};
+          row.append(ni,di,rm);cbx.append(row);
+        });
+        var addC=h('button','ag-add','+ 添加分类');addC.type='button';
+        addC.onclick=function(){n.classes.push({id:uid(),name:'新分类',description:''});checkpointNow();markDirty();renderCanvas();renderDock();};
+        cbx.append(addC,h('div','ag-hint','每个分类在节点右侧有一个独立输出口'));
+        wrap.append(cbx);
       }
       if(n.type==='retrieve'){
+        n.query=n.query||['start','message'];
+        var qf2=h('div','ag-field');qf2.append(h('label',null,'查询'));
+        qf2.append(varBtn(n.query,n,function(sel){n.query=sel;markDirty();renderDock();}));
+        wrap.append(qf2);
         var kb=h('div','ag-field');kb.append(h('label',null,'知识库'));
         var btn=h('button','ag-btn','选择知识库');btn.type='button';
         btn.onclick=function(){pickKnowledge(n);};
@@ -42628,7 +42804,8 @@ draw();
         var guide=h('div','ag-field');guide.append(h('label',null,'回复指引'));
         var ga=h('textarea');ga.value=n.guidance||'';
         ga.oninput=function(){n.guidance=ga.value;markDirty();};
-        guide.append(ga);wrap.append(guide);
+        var addG=h('button','ag-add','+ 插入变量');addG.type='button';addG.onclick=function(){insertVarToken(n,ga);};
+        guide.append(ga,addG);wrap.append(guide);
       }
       if(n.type==='agent'){
         var goal=h('div','ag-field');goal.append(h('label',null,'目标'));
@@ -42662,6 +42839,30 @@ draw();
         var ca=h('textarea');ca.value=n.code||'';ca.spellcheck=false;
         ca.oninput=function(){n.code=ca.value;markDirty();};
         code.append(ca,h('div','ag-hint','隔离运行，限时、限内存、网络白名单'));wrap.append(code);
+        n.inputs=n.inputs||[];n.outputs=n.outputs||[];
+        var ib=h('div','ag-field');ib.append(h('label',null,'输入'));
+        n.inputs.forEach(function(inp,i){
+          var row=h('div','ag-cond');
+          var ni=h('input');ni.type='text';ni.value=inp.name||'';ni.placeholder='变量名';
+          ni.oninput=function(){inp.name=ni.value;markDirty();};
+          row.append(ni,varBtn(inp.selector,n,function(sel){inp.selector=sel;markDirty();renderDock();}));
+          var rm=h('button','ag-danger','×');rm.type='button';rm.onclick=function(){n.inputs.splice(i,1);markDirty();renderDock();};
+          row.append(rm);ib.append(row);
+        });
+        var addIn=h('button','ag-add','+ 输入');addIn.type='button';addIn.onclick=function(){n.inputs.push({name:'input',selector:null});markDirty();renderDock();};
+        ib.append(addIn);wrap.append(ib);
+        var ob=h('div','ag-field');ob.append(h('label',null,'输出'));
+        n.outputs.forEach(function(out,i){
+          var row=h('div','ag-cond');
+          var ni=h('input');ni.type='text';ni.value=out.name||'';ni.placeholder='输出名';
+          ni.oninput=function(){out.name=ni.value;markDirty();};
+          var ts=h('select');['string','number','array','object'].forEach(function(t){var o=h('option',null,t);o.value=t;ts.append(o);});
+          ts.value=out.type||'string';ts.onchange=function(){out.type=ts.value;markDirty();renderDock();};
+          var rm=h('button','ag-danger','×');rm.type='button';rm.onclick=function(){n.outputs.splice(i,1);markDirty();renderDock();};
+          row.append(ni,ts,rm);ob.append(row);
+        });
+        var addOut=h('button','ag-add','+ 输出');addOut.type='button';addOut.onclick=function(){n.outputs.push({name:'output',type:'string'});markDirty();renderDock();};
+        ob.append(addOut);wrap.append(ob);
       }
       if(n.type==='http'){
         var method=h('div','ag-field');method.append(h('label',null,'方法'));
@@ -42680,12 +42881,54 @@ draw();
         var fs=h('select');['转人工','继续回复','停止'].forEach(function(x){var o=h('option',null,x);o.value=x;fs.append(o);});
         fs.value=n.onFail||'转人工';fs.onchange=function(){n.onFail=fs.value;markDirty();};
         fail.append(fs);wrap.append(fail);
+        n.params=n.params||[];
+        var pb=h('div','ag-field');pb.append(h('label',null,'请求参数'));
+        n.params.forEach(function(p,i){
+          var row=h('div','ag-cond');
+          var ki=h('input');ki.type='text';ki.value=p.key||'';ki.placeholder='参数名';
+          ki.oninput=function(){p.key=ki.value;markDirty();};
+          row.append(ki,varBtn(p.selector,n,function(sel){p.selector=sel;markDirty();renderDock();}));
+          var rm=h('button','ag-danger','×');rm.type='button';rm.onclick=function(){n.params.splice(i,1);markDirty();renderDock();};
+          row.append(rm);pb.append(row);
+        });
+        var addP=h('button','ag-add','+ 参数');addP.type='button';addP.onclick=function(){n.params.push({key:'q',selector:null});markDirty();renderDock();};
+        pb.append(addP);wrap.append(pb);
       }
       if(n.type==='condition'){
-        var br=h('div','ag-field');br.append(h('label',null,'分支（每行一条）'));
-        var ba=h('textarea');ba.value=n.branches||'';
-        ba.oninput=function(){n.branches=ba.value;markDirty();};
-        br.append(ba);wrap.append(br);
+        n.cases=n.cases||[];
+        var cbx2=h('div','ag-field');cbx2.append(h('label',null,'分支条件'));
+        n.cases.forEach(function(c,ci){
+          var card=h('div','ag-case');
+          var head=h('div','ag-class');
+          var ni=h('input');ni.type='text';ni.value=c.name||'';ni.placeholder='分支名';
+          ni.oninput=function(){c.name=ni.value;markDirty();renderCanvas();};
+          var rm=h('button','ag-danger','删除分支');rm.type='button';
+          rm.onclick=function(){removeEdgesForHandle(n.id,c.id);n.cases.splice(ci,1);checkpointNow();markDirty();renderCanvas();renderDock();};
+          head.append(ni,rm);card.append(head);
+          c.conditions=c.conditions||[];
+          c.conditions.forEach(function(cond,i){
+            var row=h('div','ag-cond');
+            row.append(varBtn(cond.variable,n,function(sel){cond.variable=sel;markDirty();renderDock();}));
+            var op=h('select');
+            [['contains','包含'],['is','等于'],['notEqual','不等于'],['empty','为空'],['notEmpty','不为空']].forEach(function(p){
+              var o=h('option',null,p[1]);o.value=p[0];op.append(o);
+            });
+            op.value=cond.operator||'contains';
+            op.onchange=function(){cond.operator=op.value;markDirty();};
+            var val=h('input');val.type='text';val.value=cond.value||'';val.placeholder='值';
+            val.oninput=function(){cond.value=val.value;markDirty();};
+            var rm2=h('button','ag-danger','×');rm2.type='button';rm2.setAttribute('aria-label','删除条件');
+            rm2.onclick=function(){c.conditions.splice(i,1);markDirty();renderDock();};
+            row.append(op,val,rm2);card.append(row);
+          });
+          var addCond=h('button','ag-add','+ 条件');addCond.type='button';
+          addCond.onclick=function(){c.conditions.push({id:uid(),variable:null,operator:'contains',value:''});markDirty();renderDock();};
+          card.append(addCond);cbx2.append(card);
+        });
+        var addCase=h('button','ag-add','+ 分支');addCase.type='button';
+        addCase.onclick=function(){n.cases.push({id:uid(),name:'新分支',conditions:[]});checkpointNow();markDirty();renderCanvas();renderDock();};
+        cbx2.append(addCase,h('div','ag-hint','「其他」分支固定存在'));
+        wrap.append(cbx2);
       }
       if(n.type==='collect'){
         var fields=h('div','ag-field');fields.append(h('label',null,'字段（逗号或换行分隔）'));
@@ -42698,22 +42941,37 @@ draw();
         ask.append(ac,h('span',null,'缺字段先追问'));wrap.append(ask);
       }
       if(n.type==='variable'){
-        var va=h('div','ag-field');va.append(h('label',null,'赋值'));
-        var vat=h('textarea');vat.value=n.assign||'';
-        vat.oninput=function(){n.assign=vat.value;markDirty();};
-        va.append(vat);wrap.append(va);
+        n.assignments=n.assignments||[];
+        var ab=h('div','ag-field');ab.append(h('label',null,'赋值'));
+        n.assignments.forEach(function(as,i){
+          var row=h('div','ag-cond');
+          var ni=h('input');ni.type='text';ni.value=as.name||'';ni.placeholder='变量名';
+          ni.oninput=function(){as.name=ni.value;markDirty();};
+          row.append(ni,varBtn(as.selector,n,function(sel){as.selector=sel;markDirty();renderDock();}));
+          var rm=h('button','ag-danger','×');rm.type='button';rm.onclick=function(){n.assignments.splice(i,1);markDirty();renderDock();};
+          row.append(rm);ab.append(row);
+        });
+        var addA=h('button','ag-add','+ 赋值');addA.type='button';addA.onclick=function(){n.assignments.push({name:'variable',selector:null});markDirty();renderDock();};
+        ab.append(addA);wrap.append(ab);
       }
       if(n.type==='aggregate'){
-        var ag=h('div','ag-field');ag.append(h('label',null,'汇合来源'));
-        var agt=h('textarea');agt.value=n.sources||'';
-        agt.oninput=function(){n.sources=agt.value;markDirty();};
-        ag.append(agt);wrap.append(ag);
+        n.sources=n.sources||[];
+        var gb=h('div','ag-field');gb.append(h('label',null,'汇合来源'));
+        n.sources.forEach(function(sel,i){
+          var row=h('div','ag-cond');
+          row.append(varBtn(sel,n,function(s){n.sources[i]=s;markDirty();renderDock();}));
+          var rm=h('button','ag-danger','×');rm.type='button';rm.onclick=function(){n.sources.splice(i,1);markDirty();renderDock();};
+          row.append(rm);gb.append(row);
+        });
+        var addG=h('button','ag-add','+ 来源');addG.type='button';addG.onclick=function(){n.sources.push(null);markDirty();renderDock();};
+        gb.append(addG);wrap.append(gb);
       }
       if(n.type==='template'){
         var tp=h('div','ag-field');tp.append(h('label',null,'模板'));
         var tpt=h('textarea');tpt.value=n.template||'';
         tpt.oninput=function(){n.template=tpt.value;markDirty();};
-        tp.append(tpt);wrap.append(tp);
+        var addT=h('button','ag-add','+ 插入变量');addT.type='button';addT.onclick=function(){insertVarToken(n,tpt);};
+        tp.append(tpt,addT);wrap.append(tp);
       }
       if(n.type==='human'){
         var hc=h('div','ag-field');hc.append(h('label',null,'分配方式'));
@@ -42728,6 +42986,15 @@ draw();
       if(n.type==='tool'){
         wrap.append(h('div','ag-hint',n.note||'平台工具，参数由平台维护'));
       }
+      var outs=outputsOf(n);
+      var outBox=h('div','ag-field');outBox.append(h('label',null,'输出'));
+      if(!outs.length)outBox.append(h('div','ag-hint','无输出'));
+      else {
+        var ol=h('div','ag-outlist');
+        outs.forEach(function(o){var r=h('div','ag-outrow');r.append(h('b',null,o.label),h('span',null,o.type));ol.append(r);});
+        outBox.append(ol);
+      }
+      wrap.append(outBox);
       if(!n.locked){
         var del=h('button','ag-danger','删除节点');del.type='button';
         del.onclick=function(){removeNode(n.id);};
@@ -42863,6 +43130,17 @@ draw();
       list.forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x);}});
       return out;
     }
+    function selectorRefs(n){
+      var refs=[];
+      if(n.type==='intent'&&n.query)refs.push({sel:n.query,label:'输入'});
+      if(n.type==='retrieve'&&n.query)refs.push({sel:n.query,label:'查询'});
+      if(n.type==='condition')(n.cases||[]).forEach(function(c){(c.conditions||[]).forEach(function(k){if(k.variable)refs.push({sel:k.variable,label:'条件'});});});
+      if(n.type==='code')(n.inputs||[]).forEach(function(i){if(i.selector)refs.push({sel:i.selector,label:'输入 '+i.name});});
+      if(n.type==='http')(n.params||[]).forEach(function(p){if(p.selector)refs.push({sel:p.selector,label:'参数 '+p.key});});
+      if(n.type==='variable')(n.assignments||[]).forEach(function(a){if(a.selector)refs.push({sel:a.selector,label:'赋值 '+a.name});});
+      if(n.type==='aggregate')(n.sources||[]).forEach(function(s,i){if(s)refs.push({sel:s,label:'来源 '+(i+1)});});
+      return refs;
+    }
     function validateGraph(){
       var errors=[],warnings=[];
       var nodes=cfg.flow.nodes||[],edges=cfg.flow.edges||[];
@@ -42870,6 +43148,15 @@ draw();
       if(!nodes.some(function(n){return n.type==='start';})) errors.push('缺少「消息进入」节点');
       if(!nodes.some(function(n){return n.type==='llm';})) errors.push('缺少「回复生成」节点');
       if(!nodes.some(function(n){return n.type==='send';})) errors.push('缺少「发送」节点');
+      nodes.forEach(function(n){
+        var ups=upstreamNodes(n).map(function(x){return x.id;});
+        selectorRefs(n).forEach(function(r){
+          var src=getNode(r.sel[0]);
+          if(!src){errors.push('「'+n.title+'」的'+r.label+'引用了不存在的节点');return;}
+          if(!outputsOf(src).some(function(o){return o.key===r.sel[1];})){errors.push('「'+n.title+'」的'+r.label+'引用了不存在的输出');return;}
+          if(ups.indexOf(src.id)<0) errors.push('「'+n.title+'」的'+r.label+'引用了不在上游的变量');
+        });
+      });
       var out={},inc={};
       nodes.forEach(function(n){out[n.id]=[];inc[n.id]=[];});
       var seenEdge={};
