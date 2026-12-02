@@ -41211,8 +41211,10 @@ draw();
 .ag-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;font-size:12px;cursor:pointer;color:#1F2329;border:0;background:transparent;width:100%;text-align:left;font-family:inherit}
 .ag-item:hover{background:#F5F9FF}
 .ag-item .g{width:14px;height:14px;border:1px solid #8F959E;border-radius:3px;flex:none}
-.ag-canvas{position:relative;overflow:auto;background-color:#FBFCFF;background-image:radial-gradient(#E3E9F3 1px,transparent 1px);background-size:20px 20px}
-.ag-inner{position:relative;width:800px;height:600px;margin:12px}
+.ag-canvas{position:relative;overflow:hidden;background:#FBFCFF}
+.ag-canvas-scroll{position:absolute;inset:0;overflow:auto}
+.ag-viewport{position:relative;width:1600px;height:1200px;background-color:#FBFCFF;background-image:radial-gradient(#E3E9F3 1px,transparent 1px);background-size:20px 20px}
+.ag-inner{position:absolute;left:200px;top:150px;width:800px;height:600px;transform-origin:0 0}
 .ag-edges{position:absolute;left:0;top:0;width:800px;height:600px;overflow:visible;pointer-events:none}
 .ag-edge{fill:none;stroke:#C9D2E0;stroke-width:1.5}
 .ag-edge-label{font-size:10px;fill:#8F959E;paint-order:stroke;stroke:#FBFCFF;stroke-width:3}
@@ -41227,6 +41229,10 @@ draw();
 .ag-node.locked .g{background:#EDEFF3;color:#646A73}
 .ag-node .ns{font-size:11px;color:#8F959E;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ag-node .lk{width:12px;height:12px;margin-left:auto;color:#8F959E;flex:none}
+.ag-zoom{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #E5E8EF;border-radius:8px;box-shadow:0 1px 2px rgba(19,44,82,.06);padding:2px 4px;z-index:3;font-size:12px;color:#646A73}
+.ag-zoom button{border:0;background:transparent;cursor:pointer;font:inherit;padding:2px 8px;color:#1F2329;line-height:20px;border-radius:6px}
+.ag-zoom button:hover{background:#F7F8FA}
+.ag-zoom .pct{min-width:46px;text-align:center;padding:0 4px;color:#646A73}
 .ag-dock{border-left:1px solid #E5E8EF;display:flex;flex-direction:column;min-height:0;background:#fff}
 .ag-dock-head{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1px solid #E5E8EF}
 .ag-tabs{display:inline-flex;background:#F7F8FA;border-radius:8px;padding:2px}
@@ -41362,6 +41368,7 @@ draw();
     var nameEl=null, stateEl=null, aiBtn=null, pubBtn=null;
     var activeId=null, record=null, cfg=null, savedJson='', returnFocus=null;
     var selectedId=null, dockTab='ai', aiOpen=true, generating=false;
+    var scrollEl=null, zoom=1, zoomStart=null, didCenter=false;
     var messages=[], trialMessages=[], form=null, lastTrial=null, lastRoute=[];
     var toastEl=null, toastTimer=null;
 
@@ -41552,6 +41559,7 @@ draw();
       cfg=normalize(c&&clone(c));
       savedJson=JSON.stringify(cfg);
       selectedId=null;dockTab='ai';aiOpen=true;generating=false;
+      zoom=1;zoomStart=null;didCenter=false;scrollEl=null;
       lastTrial=null;lastRoute=[];
       if(cfg.generated){
         messages=[{role:'ai',kind:'text',text:'我是这个员工的副驾。描述要改的地方，或先在画布上选中节点再说。'}];
@@ -41677,8 +41685,14 @@ draw();
       return '';
     }
     function renderCanvas(){
+      var prevL=scrollEl?scrollEl.scrollLeft:0;
+      var prevT=scrollEl?scrollEl.scrollTop:0;
       canvasEl.innerHTML='';
+      scrollEl=h('div','ag-canvas-scroll');
+      var vp=h('div','ag-viewport');
       var inner=h('div','ag-inner');
+      inner.style.transform='scale('+zoom+')';
+      sizeViewport(vp);
       var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('class','ag-edges');
       svg.innerHTML='<defs><marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C9D2E0"/></marker></defs>';
@@ -41697,9 +41711,96 @@ draw();
         if(!n.locked) bindDrag(el,n);
         inner.append(el);
       });
-      canvasEl.append(inner);
+      vp.append(inner);
+      scrollEl.append(vp);
+      canvasEl.append(scrollEl);
+      canvasEl.append(zoomControls());
       drawEdges();
-      inner.addEventListener('click',function(e){if(e.target===inner||e.target===svg){selectedId=null;renderCanvas();if(dockTab==='config')renderDock();}});
+      if(!didCenter){didCenter=true;requestAnimationFrame(centerCanvas);}
+      else{requestAnimationFrame(function(){if(!scrollEl)return;scrollEl.scrollLeft=prevL;scrollEl.scrollTop=prevT;});}
+      scrollEl.addEventListener('click',function(e){
+        if(e.target&&e.target.closest&&e.target.closest('.ag-node'))return;
+        selectedId=null;renderCanvas();if(dockTab==='config')renderDock();
+      });
+      scrollEl.addEventListener('wheel',function(e){
+        if(e.ctrlKey||e.metaKey){
+          e.preventDefault();
+          applyZoom(zoom*Math.exp(-e.deltaY*0.0025),e.clientX,e.clientY);
+        }
+      },{passive:false});
+      scrollEl.addEventListener('gesturestart',function(e){e.preventDefault();zoomStart=zoom;});
+      scrollEl.addEventListener('gesturechange',function(e){e.preventDefault();if(zoomStart)applyZoom(zoomStart*e.scale,e.clientX,e.clientY);});
+      scrollEl.addEventListener('gestureend',function(){zoomStart=null;});
+    }
+    function sizeViewport(vp){
+      if(!vp)vp=canvasEl&&canvasEl.querySelector('.ag-viewport');
+      if(!vp)return;
+      vp.style.width=Math.max(1600,200+800*zoom+400)+'px';
+      vp.style.height=Math.max(1200,150+600*zoom+300)+'px';
+    }
+    function graphBounds(){
+      var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      cfg.flow.nodes.forEach(function(n){
+        minX=Math.min(minX,n.x);minY=Math.min(minY,n.y);
+        maxX=Math.max(maxX,n.x+NODE_W);maxY=Math.max(maxY,n.y+58);
+      });
+      if(!isFinite(minX)){minX=0;minY=0;maxX=800;maxY=600;}
+      return {x:minX,y:minY,w:Math.max(1,maxX-minX),h:Math.max(1,maxY-minY)};
+    }
+    function centerCanvas(){
+      if(!scrollEl)return;
+      var b=graphBounds();
+      scrollEl.scrollLeft=Math.max(0,200+(b.x+b.w/2)*zoom-scrollEl.clientWidth/2);
+      scrollEl.scrollTop=Math.max(0,150+(b.y+b.h/2)*zoom-scrollEl.clientHeight/2);
+    }
+    function zoomControls(){
+      var box=h('div','ag-zoom');
+      var minus=h('button',null,'−');minus.type='button';minus.setAttribute('aria-label','缩小');
+      var pct=h('button','pct',Math.round(zoom*100)+'%');pct.type='button';pct.setAttribute('aria-label','重置为 100%');
+      var plus=h('button',null,'+');plus.type='button';plus.setAttribute('aria-label','放大');
+      var fit=h('button',null,'适应');fit.type='button';
+      function mid(){var r=scrollEl.getBoundingClientRect();return {x:r.left+scrollEl.clientWidth/2,y:r.top+scrollEl.clientHeight/2};}
+      minus.onclick=function(){var m=mid();applyZoom(zoom/1.2,m.x,m.y);};
+      plus.onclick=function(){var m=mid();applyZoom(zoom*1.2,m.x,m.y);};
+      pct.onclick=function(){
+        zoom=1;var inner=canvasEl.querySelector('.ag-inner');
+        if(inner)inner.style.transform='scale(1)';
+        sizeViewport();updateZoomUI();requestAnimationFrame(centerCanvas);
+      };
+      fit.onclick=fitCanvas;
+      box.append(minus,pct,plus,fit);
+      return box;
+    }
+    function updateZoomUI(){
+      var pct=canvasEl&&canvasEl.querySelector('.ag-zoom .pct');
+      if(pct)pct.textContent=Math.round(zoom*100)+'%';
+    }
+    function applyZoom(next,cx,cy){
+      if(!scrollEl)return;
+      next=Math.max(0.4,Math.min(2,next));
+      if(Math.abs(next-zoom)<0.001)return;
+      var rect=scrollEl.getBoundingClientRect();
+      var px=cx==null?scrollEl.clientWidth/2:cx-rect.left;
+      var py=cy==null?scrollEl.clientHeight/2:cy-rect.top;
+      var gx=(scrollEl.scrollLeft+px-200)/zoom;
+      var gy=(scrollEl.scrollTop+py-150)/zoom;
+      zoom=next;
+      var inner=canvasEl.querySelector('.ag-inner');
+      if(inner)inner.style.transform='scale('+zoom+')';
+      sizeViewport();updateZoomUI();
+      requestAnimationFrame(function(){
+        if(!scrollEl)return;
+        scrollEl.scrollLeft=200+gx*zoom-px;
+        scrollEl.scrollTop=150+gy*zoom-py;
+      });
+    }
+    function fitCanvas(){
+      if(!scrollEl)return;
+      var b=graphBounds();
+      zoom=Math.max(0.4,Math.min(2,Math.min((scrollEl.clientWidth-80)/b.w,(scrollEl.clientHeight-80)/b.h,1.6)));
+      var inner=canvasEl.querySelector('.ag-inner');
+      if(inner)inner.style.transform='scale('+zoom+')';
+      sizeViewport();updateZoomUI();requestAnimationFrame(centerCanvas);
     }
     function lockIcon(){
       var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -41721,8 +41822,8 @@ draw();
         function move(ev){
           var dx=ev.clientX-sx,dy=ev.clientY-sy;
           if(Math.abs(dx)+Math.abs(dy)>3) moved=true;
-          n.x=Math.max(0,Math.min(680,ox+dx));
-          n.y=Math.max(0,Math.min(540,oy+dy));
+          n.x=Math.max(0,Math.min(680,ox+dx/zoom));
+          n.y=Math.max(0,Math.min(540,oy+dy/zoom));
           el.style.left=n.x+'px';el.style.top=n.y+'px';
           drawEdges();
         }
