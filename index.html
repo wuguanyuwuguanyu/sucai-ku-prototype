@@ -43285,17 +43285,18 @@ draw();
     }
     function runCustomerServiceTrial(text){
       var a=csAnalyze(text),kb=csKb(text),keys=Object.keys(a.updates);
+      function fieldLabel(k){return {budget:'预算',decision_role:'决策角色',needs:'需求',stores:'门店数'}[k]||k;}
       var route=['start','query','analyze'],info={},steps=[];
       info.start='接收消息 · 客户 cus_1024';
       info.query='返回画像 · 6 个字段有值';
-      info.analyze='情绪='+a.sentiment+(keys.length?' · 可补 '+keys.join('、'):' · 无可补字段');
+      info.analyze='情绪='+a.sentiment+(keys.length?' · 可补 '+keys.map(fieldLabel).join('、'):' · 无可补字段');
       steps.push({tool:'查询用户信息',query:'cus_1024',result:'姓名 张伟 · 公司 杭州麦禾烘焙 · 职位 店长 · 行业 烘焙 · 城市 杭州 · 门店数 3；预算、决策角色为空',source:'GET /api/customers/{{#start.customer_id#}}'});
       route.push('cond-profile');
       if(keys.length){
         info['cond-profile']='有可补字段';
         route.push('edit');
         info.edit='写回 '+keys.length+' 个字段 · 来源=模型推断';
-        steps.push({tool:'编辑用户信息',query:keys.map(function(k){return k+'='+a.updates[k];}).join('，'),result:'写回 '+keys.length+' 个字段，带来源与更新时间',source:'PATCH /api/customers/cus_1024'});
+        steps.push({tool:'编辑用户信息',query:keys.map(function(k){return fieldLabel(k)+'='+a.updates[k];}).join('，'),result:'写回 '+keys.length+' 个字段，带来源与更新时间',source:'PATCH /api/customers/cus_1024'});
       } else {
         info['cond-profile']='其他';
       }
