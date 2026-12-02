@@ -43618,6 +43618,17 @@ draw();
       var vars=(cfg.variables||[]);
       modal('选择变量',function(body){
         if(!ups.length&&!vars.length){body.append(h('div','ag-hint','上游没有可引用的节点，也还没有会话变量'));return;}
+        var search=h('input','ag-search');search.type='text';search.placeholder='搜索变量';
+        search.oninput=function(){
+          var q=search.value.trim();
+          body.querySelectorAll('.ag-list button').forEach(function(b){b.style.display=!q||b.textContent.indexOf(q)>=0?'':'none';});
+          body.querySelectorAll('.ag-field').forEach(function(f){
+            var list=f.querySelector('.ag-list');if(!list)return;
+            var any=Array.from(list.querySelectorAll('button')).some(function(b){return b.style.display!=='none';});
+            f.style.display=any?'':'none';
+          });
+        };
+        body.append(search);
         if(vars.length){
           var vg=h('div','ag-field');vg.append(h('label',null,'会话变量'));
           var vl=h('div','ag-list');
