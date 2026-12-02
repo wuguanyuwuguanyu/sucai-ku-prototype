@@ -8621,7 +8621,7 @@ var HVA_ACTOPT={
                 freq:['5分钟','10分钟','15分钟','自定义分钟']}
 };
 /* 「谁来回复」＋回复这件事自己的口径（平台／更新时间）。**托管级，不是一项能力**（见 ADR-0062）：
-   托管的所有动作都是同一位数智员工在做，回复只是其中一件，所以「谁」不能挂在回复这件事下面。
+   托管由脚本执行；这位数智员工只提供回复能力，所以「谁」是回复这件事的设置，不再是整份托管的执行者。
    这一份与 HVA_ACTCFG 那张表分开住，理由见表头的注释；读它一律走 hvaCurCfg／hvaCurOpt
    （HVA_ACT==='AI智能回复' 时切到这两份），别在渲染里各写一遍三元判断。
    「更新时间」只有这一档是分段器；「回复平台」那颗多选的选项表就是下面那份 HVA_REPLY_PLATS 自己
@@ -8659,14 +8659,13 @@ var HVA_ACTCFG={
   '自动打招呼':{verify:'被动验证（客户主动添加我）',tag:'',note:'日期前缀',noteText:'',hello:false,
                 card:false,freq:'10分钟',freqMin:''}
 };
-/* 托管由**哪一位**数智员工执行（2026-10-15 加，见 ADR-0062）。托管级，一位管全部动作——
-   不是「回复用谁」：回复只是托管的一件活，打招呼、朋友圈互动是同一双手在干。
+/* 托管由脚本执行（2026-12-02，见 ADR-0122）。这位数智员工只提供**回复能力**——
+   不是「整份托管由它执行」：任务范围与顺序在脚本里，打招呼、朋友圈互动也不归它。
    值＝HVA_AGENTS 里的 n（选人那一屏就是 AI配置 那张员工列表，不另立名单）。
    ★ 与 FW_AGENT（辅助回复用谁）**是两件事**：FW_AGENT 管的是工具页上那个辅助回复浮层，不在托管里。
      两个名字眼下都是「小助」只是演示数据凑巧指到同一位；别把两处并成一个变量。
-   ★ 这里是「托管用谁」的**唯一**落点：托管的头卡（hvaHeroHtml）、AI配置 列表上的那枚标记、
-     回复那一屏的首卡都读它；数智员工详情上那枚「参与托管」开关 2026-10-15 一并撤掉
-     （它答的是同一个问题，且能答出"两位都参与"这种与单选语义矛盾的状态）。 */
+   ★ 这里是「回复能力用谁」的**唯一**落点：托管的头卡（hvaHeroHtml）、AI配置 列表上的那枚标记、
+     回复那一屏的首卡都读它；变量名沿用 host，避免大改。 */
 var HVA_HOST_AGENT=hvaStoredPick('host');
 /* 企业管理员那枚「是否允许修改」的演示开关（2026-10-27）：false＝员工照旧能改（现状）；
    true＝只锁**管理员配得到的那几项**——工作时间、闲置时长、AI智能回复（谁回／在哪回／多久）。
@@ -9288,7 +9287,7 @@ function hvaHeroHtml(){
     +hvaActsHtml()
     +'<span class="hva-sr">'+(HVA_ON?'托管已开启。':'托管已关闭，不会自动执行。')
       +'工作时间 '+HVA_WORK+' · 闲置 '+HVA_IDLE+' 分钟</span>'
-    +'<span class="hva-sr hva-kicker">托管执行者 '+esc(hvaSelectionName('host'))+'</span>'
+    +'<span class="hva-sr hva-kicker">回复能力 '+esc(hvaSelectionName('host'))+'</span>'
   +'</div>';
 }
 /* 方案二（并卡）与方案三（两张卡并列）2026-10-27 随「页头布局固定为方案一」一并下线：
@@ -9448,7 +9447,7 @@ REND['host-ai-up']=function(){
    才走得到「这一档还没有员工」那个空态——空态也是要给人看的一屏。
    ★ 卡上**不再有托管态**（2026-10-15，ADR-0062）：原先脚上挂一枚「已开启托管／未开启」，
      那是员工自己的一个开关（详情页上的「参与托管」）。开关撤掉之后，这一列改成**单选语义的
-     一枚标记**——托管只由一位数智员工执行，所以全表最多一枚「当前托管」（见 hvaAgentCard）。
+     一枚标记**——回复能力只由一位数智员工提供，所以全表最多一枚「当前托管」（回复用）（见 hvaAgentCard）。
      那枚开关能答出"两位都参与托管"，而这个产品里没有那件事。 */
 var HVA_SRC=['数智员工','自有员工','阿里百炼'];
 var HVA_OWN=['企业创建','我的创建'];
@@ -9721,6 +9720,18 @@ function hvaRenderBuilder(){
     $('hvaProfFoot').innerHTML='<button class="btn btn-text" onclick="back()">返回</button>';
     HVA_EDIT_ORIGINAL='';return;
   }
+  if(r&&r.owner==='enterprise'){
+    var ecfg=r.published||r.draft||{};
+    var enodes=(ecfg.flow&&ecfg.flow.nodes)||[];
+    $('hvaProfTitle').textContent='数智员工详情';
+    $('hvaProfBody').innerHTML='<p class="ag-meta">企业创建 · 已发布 v'+r.version+'</p>'
+      +'<div class="hva-dp-card"><div class="hva-dp-h"><span>'+esc(ecfg.name||'')+'</span></div>'
+      +'<div class="hva-dp-kds">'+esc(ecfg.requirements||'由管理员在 PC 配置')+'</div></div>'
+      +'<div class="hva-dp-card"><div class="hva-dp-h"><span>能力流程</span></div>'
+      +'<div class="hva-dp-kds">由管理员在 PC 画布配置 · '+enodes.length+' 个节点</div></div>';
+    $('hvaProfFoot').innerHTML='<button class="btn btn-text" onclick="back()">返回</button>';
+    HVA_EDIT_ORIGINAL='';return;
+  }
   var read=legacyForm?true:(!!r&&(r.owner==='enterprise'||HVA_READ_PUBLISHED));
   var config=legacyForm?hvaLegacyProfile(legacy):(r?(read?r.published:(r.draft||r.published)):AgentDemo.template());
   $('hvaProfTitle').textContent=(r||legacyForm)?'数智员工详情':'新建数智员工';
@@ -9829,7 +9840,7 @@ REND['host-ai-set']=function(){
      只把行尾的 › 换成锁，下钻那一屏同样是只读（见 REND['host-ai-act']）。 */
   h+='<div class="hva-form">'
     +'<button class="hva-cell" onclick="hvaOpenReply()"><span class="lb">AI智能回复</span>'
-      +'<span class="vl">由 '+esc(hvaSelectionName('host'))+' 负责</span>'
+      +'<span class="vl">由 '+esc(hvaSelectionName('host'))+' 负责回复</span>'
       +(lk?'<span class="hva-lock">'+I('lock',14,2.2)+'</span>':'<span class="cv">'+I('chev',16,2.4)+'</span>')
     +'</button>'
   +'</div>';
@@ -10104,7 +10115,7 @@ REND['host-ai-act']=function(){
         ?'<button class="hva-host-sw locked" onclick="hvaLockNote()" aria-disabled="true">更换</button>'
         :'<button class="hva-host-sw" onclick="hvaPickHost()">更换</button>')
     +'</div>'
-    /* 副行写「托管的所有动作都由这位执行」——不写这一句，这一卡在页面上跟「设置一位默认员工」
+    /* 副行写「托管需要回复时调用这位」——不写这一句，这一卡在页面上跟「设置一位默认员工」
        没区别，读的人会以为只管回复（这正是它从清单里搬出来的理由，得在卡上说出来）。 */
     +'<div class="hva-acthint">托管的所有动作都由这位执行</div></div>';
     if(lk){
@@ -41703,7 +41714,7 @@ draw();
     var MODELS=['GPT-4o','DeepSeek-V3','通义千问-Max'];
     var KBS=['门店产品手册','售后政策问答','产品常见问题'];
     var TYPES={
-      start:{title:'消息进入',glyph:'入'},
+      start:{title:'输入',glyph:'入'},
       intent:{title:'意图分类',glyph:'意'},
       retrieve:{title:'知识检索',glyph:'知'},
       llm:{title:'大模型',glyph:'回'},
@@ -41717,10 +41728,10 @@ draw();
       template:{title:'模板转换',glyph:'模'},
       human:{title:'转人工',glyph:'人'},
       tool:{title:'工具',glyph:'具'},
-      send:{title:'发送',glyph:'发'}
+      send:{title:'输出',glyph:'出'}
     };
     var GROUPS=[
-      {name:'基础',items:[['intent','意图分类'],['retrieve','知识检索'],['llm','大模型'],['send','发送']]},
+      {name:'基础',items:[['intent','意图分类'],['retrieve','知识检索'],['llm','大模型'],['send','输出']]},
       {name:'逻辑',items:[['condition','条件分支'],['collect','字段收集'],['variable','变量赋值'],['aggregate','变量聚合'],['template','模板转换'],['human','转人工']]},
       {name:'工具',items:[['tool:查标准报价','查标准报价'],['tool:查订单','查订单'],['tool:查门店','查门店'],['http','HTTP 请求']]},
       {name:'扩展',items:[['code','代码'],['agent','Agent']]}
@@ -41755,9 +41766,18 @@ draw();
       toastEl.textContent=text;toastEl.classList.add('show');
       clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2200);
     }
+    function defaultStartInputs(){
+      return [
+        {name:'message',type:'string',desc:'客户这条消息'},
+        {name:'customer_id',type:'string',desc:'客户唯一标识'},
+        {name:'recent_messages',type:'array',desc:'最近 N 轮对话'},
+        {name:'profile',type:'object',desc:'平台已加载的画像'},
+        {name:'context',type:'object',desc:'平台、账号与任务上下文'}
+      ];
+    }
     function emptyFlow(){
       return {nodes:[
-        {id:'start',type:'start',title:'消息进入',x:8,y:250,locked:true,teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'}
+        {id:'start',type:'start',title:'输入',x:8,y:250,locked:true,inputs:defaultStartInputs(),teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'}
       ],edges:[]};
     }
     function buildFlowFromLegacy(c){
@@ -41769,7 +41789,7 @@ draw();
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
         {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'},
-        {id:'send',type:'send',title:'发送',x:504,y:390,mode:'直接发送',onFail:'转人工'}
+        {id:'send',type:'send',title:'输出',x:504,y:390,action:'send',replySelector:['llm','text'],tags:'',delay:0,profileSelector:null}
       );
       f.edges=[
         {from:'start',to:'intent'},
@@ -41831,8 +41851,8 @@ draw();
           outputs:[{name:'has_answer',type:'string',desc:'能否回答：有/无'}]},
         {id:'cond-answer',type:'condition',title:'资料能回答？',x:1240,y:340,
           cases:[{id:'answerable',name:'有答案',conditions:[{id:uid(),variable:['reply','has_answer'],operator:'is',value:'有'}]}]},
-        {id:'send',type:'send',title:'发送',x:1390,y:240,mode:'直接发送',onFail:'转人工'},
-        {id:'human',type:'human',title:'转人工',x:940,y:640,channel:'按值班表分配',hint:'已为您转接人工顾问'}
+        {id:'send',type:'send',title:'输出 · 发送',x:1390,y:240,action:'send',replySelector:['reply','text'],tags:'',delay:0,profileSelector:['analyze','profile_updates']},
+        {id:'human',type:'human',title:'输出 · 转人工',x:940,y:640,action:'transfer',reason:'负面情绪或资料不足',hint:'已为您转接人工顾问'}
       );
       f.edges=[
         {id:uid(),from:'start',to:'query'},
@@ -41857,7 +41877,7 @@ draw();
         name:'客户接待助手',
         requirements:'先查客户画像，再判断情绪与可补字段；负面转人工；知识库能答才回复。',
         knowledge:true,quote:false,cases:false,teams:['华东销售'],
-        scenario:'customer-service',scenarioVersion:1,
+        scenario:'customer-service',scenarioVersion:2,
         flow:customerServiceFlow()
       };
     }
@@ -41877,10 +41897,11 @@ draw();
     function csPlanGroups(){
       return [
         ['画像链路','查询用户信息 → 对话分析 → 有可补字段？→ 编辑用户信息'],
-        ['情绪链路','情绪为负面？→ 转人工'],
-        ['知识库链路','知识检索 → 命中知识库？→ 回复生成 → 资料能回答？→ 发送'],
-        ['汇合','三条失败路径统一进「转人工」'],
-        ['补的能力','消息进入多输出客户 ID/最近对话 · 大模型结构化输出 · HTTP PATCH/JSON 请求体 · 知识检索阈值']
+        ['情绪链路','情绪为负面？→ 输出 · 转人工'],
+        ['知识库链路','知识检索 → 命中知识库？→ 回复生成 → 资料能回答？→ 输出 · 发送'],
+        ['汇合','三条失败路径统一进「输出 · 转人工」'],
+        ['输入输出','输入声明 message/customer_id/最近对话/画像/上下文；输出返回 reply_text 与 action'],
+        ['补的能力','大模型结构化输出 · HTTP PATCH/JSON 请求体 · 知识检索阈值']
       ];
     }
     function csGenerationMessages(){
@@ -41897,7 +41918,7 @@ draw();
       var id='demo-customer-service';
       var existing=demo.get(id);
       var c=existing&&(existing.draft||existing.published);
-      if(!c||c.scenarioVersion!==1){
+      if(!c||c.scenarioVersion!==2){
         if(existing) demo.publish(id,'enterprise',customerServiceConfig());
         else demo.seed(id,'enterprise',customerServiceConfig());
       }
@@ -41920,6 +41941,7 @@ draw();
         out.flow.edges=out.flow.edges.filter(function(e){return extraIds.indexOf(e.from)<0&&extraIds.indexOf(e.to)<0;});
       }
       out.flow.nodes.forEach(function(n){
+        if(n.type==='start'&&(!n.inputs||!n.inputs.length)) n.inputs=defaultStartInputs();
         if(n.type==='intent'&&(!n.classes||!n.classes.length)){
           var names=(n.intents&&n.intents.length)?n.intents:['产品咨询','预约到店','售后问题','其他'];
           n.classes=names.map(function(name){return {id:uid(),name:name,description:''};});
@@ -42171,10 +42193,10 @@ draw();
       if(n.type==='variable') return '写入会话变量';
       if(n.type==='aggregate') return '汇合分支结果';
       if(n.type==='template') return '模板拼装';
-      if(n.type==='human') return n.channel||'按值班表分配';
+      if(n.type==='human') return '返回 '+(n.action||'transfer');
       if(n.type==='tool') return n.note||'平台提供';
-      if(n.type==='start') return '团队 · 账号 · 时段';
-      if(n.type==='send') return n.mode||'直接发送';
+      if(n.type==='start') return '输入字段 · 默认调用配置';
+      if(n.type==='send') return '返回 '+(n.action||'send');
       return '';
     }
     function branchList(n){
@@ -42233,7 +42255,7 @@ draw();
             row.append(p);br.append(row);
           });
           el.append(br);
-        } else if(n.type!=='send'){
+        } else if(n.type!=='send'&&n.type!=='human'){
           var pout=h('span','ag-port out');pout.setAttribute('aria-hidden','true');pout.title='拖到另一个节点上连线';
           el.append(pout);
           pout.addEventListener('pointerdown',function(ev){ev.stopPropagation();ev.preventDefault();startConnect(n,ev,'source',pout);});
@@ -42444,8 +42466,8 @@ draw();
       if(type==='variable') n.assignments=[];
       if(type==='aggregate') n.sources=[];
       if(type==='template') n.template='{{#node.var#}}';
-      if(type==='human'){n.channel='按值班表分配';n.hint='已为您转接顾问';}
-      if(type==='send'){n.mode='直接发送';n.onFail='转人工';}
+      if(type==='human'){n.action='transfer';n.reason='';n.hint='已为您转接人工顾问';}
+      if(type==='send'){n.action='send';n.replySelector=null;n.tags='';n.delay=0;n.profileSelector=null;}
       if(type==='tool') n.note='平台工具 · '+tool;
       cfg.flow.nodes.push(n);
       checkpointNow();
@@ -42767,7 +42789,7 @@ draw();
         };
         lab.append(cb,h('span',null,t));teams.append(lab);
       });
-      row('服务团队',teams);
+      row('默认调用团队',teams);
       var forbidden=h('input');forbidden.type='text';forbidden.placeholder='价格、承诺提分';forbidden.value=form.forbidden;
       forbidden.oninput=function(){form.forbidden=forbidden.value;};
       row('哪些话不能说',forbidden);
@@ -42929,7 +42951,10 @@ draw();
     /* ---------- 节点配置 ---------- */
     function outputsOf(n){
       if(!n)return [];
-      if(n.type==='start')return [{key:'message',label:'客户消息',type:'string'},{key:'customer_id',label:'客户 ID',type:'string'},{key:'recent_messages',label:'最近对话',type:'array'}];
+      if(n.type==='start'){
+        var ins=(n.inputs&&n.inputs.length)?n.inputs:defaultStartInputs();
+        return ins.map(function(o){return {key:o.name,label:o.desc||o.name,type:o.type||'string'};});
+      }
       if(n.type==='intent')return [{key:'class',label:'命中分类 ID',type:'string'},{key:'class_name',label:'命中分类名',type:'string'}];
       if(n.type==='retrieve')return [{key:'result',label:'检索结果',type:'array'},{key:'files',label:'文件',type:'array'},{key:'hit',label:'是否命中',type:'string'},{key:'top_score',label:'最高相关度',type:'number'}];
       if(n.type==='llm'){
@@ -42945,7 +42970,8 @@ draw();
       if(n.type==='variable')return (n.assignments||[]).map(function(a){return {key:a.name,label:a.name,type:'string'};});
       if(n.type==='aggregate')return [{key:'output',label:'聚合结果',type:'any'}];
       if(n.type==='template')return [{key:'output',label:'文本',type:'string'}];
-      if(n.type==='human')return [{key:'action',label:'处理结果',type:'string'}];
+      if(n.type==='human')return [{key:'action',label:'返回动作',type:'string'},{key:'reason',label:'转接原因',type:'string'},{key:'hint',label:'转接提示',type:'string'}];
+      if(n.type==='send')return [{key:'reply_text',label:'回复文本',type:'string'},{key:'action',label:'返回动作',type:'string'},{key:'tags',label:'标签',type:'array'},{key:'delay',label:'延迟秒',type:'number'},{key:'profile_updates',label:'画像更新',type:'object'}];
       if(n.type==='tool')return [{key:'result',label:'结果',type:'string'}];
       return [];
     }
@@ -43019,8 +43045,28 @@ draw();
       name.oninput=function(){n.title=name.value;markDirty();renderCanvas();};
       title.append(name);wrap.append(title);
       if(n.type==='start'){
+        n.inputs=n.inputs||defaultStartInputs();
+        var ib=h('div','ag-field');ib.append(h('label',null,'输入'));
+        n.inputs.forEach(function(inp,i){
+          var row=h('div','ag-cond');
+          var ni=h('input');ni.type='text';ni.value=inp.name||'';ni.placeholder='字段名';
+          ni.oninput=function(){inp.name=ni.value;markDirty();};
+          var ts=h('select');['string','number','array','object'].forEach(function(t){var op=h('option',null,t);op.value=t;ts.append(op);});
+          ts.value=inp.type||'string';ts.onchange=function(){inp.type=ts.value;markDirty();renderDock();};
+          var di=h('input');di.type='text';di.value=inp.desc||'';di.placeholder='说明';
+          di.oninput=function(){inp.desc=di.value;markDirty();};
+          var rm=h('button','ag-danger','×');rm.type='button';rm.setAttribute('aria-label','删除输入');
+          rm.onclick=function(){n.inputs.splice(i,1);markDirty();renderDock();};
+          row.append(ni,ts,di,rm);ib.append(row);
+        });
+        var addIn=h('button','ag-add','+ 输入');addIn.type='button';
+        addIn.onclick=function(){n.inputs.push({name:'field',type:'string',desc:''});markDirty();renderDock();};
+        ib.append(addIn,h('div','ag-hint','调用方按这张表传入；聊天辅助送消息与上下文，托管脚本按任务传参'));
+        wrap.append(ib);
+        var trigger=h('div','ag-field');trigger.append(h('label',null,'默认调用配置'),h('div','ag-hint','调用方自己的设置可覆盖，不属于能力入参'));
+        wrap.append(trigger);
         var teams=h('div','ag-field');
-        teams.append(h('label',null,'适用团队'));
+        teams.append(h('label',null,'默认适用团队'));
         TEAMS.forEach(function(t){
           var lab=h('label','ag-checkline');
           var cb=h('input');cb.type='checkbox';cb.checked=(n.teams||[]).indexOf(t)>=0;
@@ -43049,16 +43095,22 @@ draw();
         hours.append(hi);wrap.append(hours);
       }
       if(n.type==='send'){
-        var mode=h('div','ag-field');mode.append(h('label',null,'发送方式'));
-        var ms=h('select');['直接发送','人工确认后发送'].forEach(function(x){var o=h('option',null,x);o.value=x;ms.append(o);});
-        ms.value=n.mode||'直接发送';
-        ms.onchange=function(){n.mode=ms.value;markDirty();renderCanvas();};
-        mode.append(ms);wrap.append(mode);
-        var fail=h('div','ag-field');fail.append(h('label',null,'发送失败'));
-        var fs=h('select');['转人工','重试'].forEach(function(x){var o=h('option',null,x);o.value=x;fs.append(o);});
-        fs.value=n.onFail||'转人工';
-        fs.onchange=function(){n.onFail=fs.value;markDirty();renderCanvas();};
-        fail.append(fs);wrap.append(fail);
+        n.action='send';
+        var act=h('div','ag-field');act.append(h('label',null,'返回动作'),h('div','ag-hint','send · 由调用方发送'));
+        wrap.append(act);
+        var rt=h('div','ag-field');rt.append(h('label',null,'回复文本'));
+        rt.append(varBtn(n.replySelector,n,function(sel){n.replySelector=sel;markDirty();renderDock();}));
+        wrap.append(rt);
+        var tg=h('div','ag-field');tg.append(h('label',null,'标签（逗号分隔）'));
+        var tgi=h('input');tgi.type='text';tgi.value=n.tags||'';tgi.placeholder='例如：高意向,待回访';
+        tgi.oninput=function(){n.tags=tgi.value;markDirty();};tg.append(tgi);wrap.append(tg);
+        var dl=h('div','ag-field');dl.append(h('label',null,'延迟（秒）'));
+        var dli=h('input');dli.type='number';dli.min='0';dli.value=n.delay||0;
+        dli.oninput=function(){n.delay=Number(dli.value)||0;markDirty();};dl.append(dli);wrap.append(dl);
+        var pu=h('div','ag-field');pu.append(h('label',null,'画像更新'));
+        pu.append(varBtn(n.profileSelector,n,function(sel){n.profileSelector=sel;markDirty();renderDock();}));
+        wrap.append(pu);
+        wrap.append(h('div','ag-hint','这些字段返回给调用方；发送、打标签、延迟由手机或聊天辅助执行'));
       }
       if(n.type==='intent'){
         n.classes=n.classes||[];
@@ -43311,14 +43363,17 @@ draw();
         tp.append(tpt,addT);wrap.append(tp);
       }
       if(n.type==='human'){
-        var hc=h('div','ag-field');hc.append(h('label',null,'分配方式'));
-        var hci=h('input');hci.type='text';hci.value=n.channel||'';
-        hci.oninput=function(){n.channel=hci.value;markDirty();renderCanvas();};
-        hc.append(hci);wrap.append(hc);
+        n.action='transfer';
+        var act2=h('div','ag-field');act2.append(h('label',null,'返回动作'),h('div','ag-hint','transfer · 由调用方转接'));
+        wrap.append(act2);
+        var rs=h('div','ag-field');rs.append(h('label',null,'转接原因'));
+        var rsi=h('input');rsi.type='text';rsi.value=n.reason||'';rsi.placeholder='例如：负面情绪、知识库无答案';
+        rsi.oninput=function(){n.reason=rsi.value;markDirty();};rs.append(rsi);wrap.append(rs);
         var hh=h('div','ag-field');hh.append(h('label',null,'转接提示'));
         var hhi=h('input');hhi.type='text';hhi.value=n.hint||'';
         hhi.oninput=function(){n.hint=hhi.value;markDirty();};
         hh.append(hhi);wrap.append(hh);
+        wrap.append(h('div','ag-hint','这些字段返回给调用方；具体分配给谁由手机或聊天辅助执行'));
       }
       if(n.type==='tool'){
         wrap.append(h('div','ag-hint',n.note||'平台工具，参数由平台维护'));
@@ -43395,8 +43450,8 @@ draw();
           if(n.type==='retrieve') out=info||('命中 '+(n.kb||'知识库'));
           if(n.type==='agent') out=info||('工具 '+(n.tools||[]).length+' 项');
           if(n.type==='llm') out=info||'生成回复';
-          if(n.type==='human') out=info||'转人工';
-          if(n.type==='send') out=info||(lastTrial.kind==='internal'?'转人工':'发送');
+          if(n.type==='human') out=info||'返回 transfer';
+          if(n.type==='send') out=info||(lastTrial.kind==='internal'?'返回 transfer':'返回 send');
           var row=h('div','tr');row.append(h('span',null,n.title),h('span',null,out));tr.append(row);
         });
         lastTrial.steps.forEach(function(s){
@@ -43438,7 +43493,7 @@ draw();
       var a=csAnalyze(text),kb=csKb(text),keys=Object.keys(a.updates);
       function fieldLabel(k){return {budget:'预算',decision_role:'决策角色',needs:'需求',stores:'门店数'}[k]||k;}
       var route=['start','query','analyze'],info={},steps=[];
-      info.start='接收消息 · 客户 cus_1024';
+      info.start='输入 · 客户 cus_1024';
       info.query='返回画像 · 6 个字段有值';
       info.analyze='情绪='+a.sentiment+(keys.length?' · 可补 '+keys.map(fieldLabel).join('、'):' · 无可补字段');
       steps.push({tool:'查询用户信息',query:'cus_1024',result:'姓名 张伟 · 公司 杭州麦禾烘焙 · 职位 店长 · 行业 烘焙 · 城市 杭州 · 门店数 3；预算、决策角色为空',source:'GET /api/customers/{{#start.customer_id#}}'});
@@ -43455,7 +43510,7 @@ draw();
       if(a.sentiment==='负面'){
         info['cond-emotion']='负面情绪';
         route.push('human');
-        info.human='转人工 · 负面情绪';
+        info.human='返回 action=transfer · 负面情绪';
         lastTrial={kind:'internal',steps:steps,routeInfo:info};lastRoute=route;
         trialMessages.push({role:'agent',text:'已为您转接人工顾问，请稍候。'});
         renderDock();return;
@@ -43468,7 +43523,7 @@ draw();
       if(!kb.hit){
         info['cond-kb']='其他';
         route.push('human');
-        info.human='转人工 · 知识库未命中';
+        info.human='返回 action=transfer · 知识库未命中';
         lastTrial={kind:'internal',steps:steps,routeInfo:info};lastRoute=route;
         trialMessages.push({role:'agent',text:'资料里没有找到答案，已为您转接人工顾问。'});
         renderDock();return;
@@ -43482,14 +43537,14 @@ draw();
       if(!answerable){
         info['cond-answer']='其他';
         route.push('human');
-        info.human='转人工 · 资料回答不了';
+        info.human='返回 action=transfer · 资料回答不了';
         lastTrial={kind:'internal',steps:steps,routeInfo:info};lastRoute=route;
         trialMessages.push({role:'agent',text:'现有资料回答不了这个问题，已为您转接人工顾问。'});
         renderDock();return;
       }
       info['cond-answer']='有答案';
       route.push('send');
-      info.send='已发送';
+      info.send='返回 action=send · reply_text';
       lastTrial={kind:'reply',steps:steps,routeInfo:info};lastRoute=route;
       trialMessages.push({role:'agent',text:kb.reply});
       renderDock();
@@ -43508,7 +43563,7 @@ draw();
       var route=[],cur='start',guard=0;
       while(cur&&guard++<14){
         route.push(cur);
-        if(cur==='send') break;
+        if(cur==='send'||cur==='human') break;
         var outs=cfg.flow.edges.filter(function(e){return e.from===cur;});
         if(!outs.length) break;
         var next=outs[0];
@@ -43576,6 +43631,10 @@ draw();
       }
       if(n.type==='variable')(n.assignments||[]).forEach(function(a){if(a.selector)refs.push({sel:a.selector,label:'赋值 '+a.name});});
       if(n.type==='aggregate')(n.sources||[]).forEach(function(s,i){if(s)refs.push({sel:s,label:'来源 '+(i+1)});});
+      if(n.type==='send'){
+        if(n.replySelector)refs.push({sel:n.replySelector,label:'回复文本'});
+        if(n.profileSelector)refs.push({sel:n.profileSelector,label:'画像更新'});
+      }
       return refs;
     }
     function validateGraph(){
@@ -43584,7 +43643,7 @@ draw();
       if(!cfg.name||!cfg.name.trim()) errors.push('名称为空');
       if(!nodes.some(function(n){return n.type==='start';})) errors.push('缺少「消息进入」节点');
       if(!nodes.some(function(n){return n.type==='llm';})) errors.push('缺少「回复生成」节点');
-      if(!nodes.some(function(n){return n.type==='send';})) errors.push('缺少「发送」节点');
+      if(!nodes.some(function(n){return n.type==='send'||n.type==='human';})) errors.push('缺少输出节点');
       nodes.forEach(function(n){
         var ups=upstreamNodes(n).map(function(x){return x.id;});
         selectorRefs(n).forEach(function(r){
