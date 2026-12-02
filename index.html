@@ -41614,6 +41614,17 @@ draw();
 .ag-drow{display:flex;gap:8px;padding:4px 8px;border-bottom:1px solid #F0F2F5;font-size:12px}
 .ag-drow:last-child{border-bottom:0}
 .ag-drow .k{color:#646A73;width:14px;flex:none}
+.ag-align,.ag-plan{border:1px solid #E5E8EF;border-radius:8px;margin-top:4px;overflow:hidden}
+.ag-align-row{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:6px 10px;border-bottom:1px solid #F0F2F5;font-size:12px}
+.ag-align-row:last-child{border-bottom:0}
+.ag-align-row b{font-weight:500;color:#646A73}
+.ag-align-note{grid-column:2;color:#8F959E;font-size:11px;margin-top:2px}
+.ag-plan-head{padding:7px 10px;border-bottom:1px solid #F0F2F5;font-size:12px;font-weight:500;color:#1F2329}
+.ag-plan-row{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:6px 10px;border-bottom:1px dashed #F0F2F5;font-size:12px;color:#646A73}
+.ag-plan-row:last-child{border-bottom:0}
+.ag-plan-row b{font-weight:500;color:#1F2329}
+.ag-replay{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #E5E8EF}
+.ag-replay .ag-hint{flex:1;margin:0}
 .ag-config{flex:1;overflow:auto;padding:14px}
 .ag-field{margin-bottom:12px}
 .ag-field>label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
@@ -41717,12 +41728,12 @@ draw();
     var NODE_W=120;
 
     var studio=null, bodyEl=null, paletteEl=null, canvasEl=null, dockEl=null;
-    var nameEl=null, stateEl=null, aiBtn=null, pubBtn=null;
+    var nameEl=null, stateEl=null, aiBtn=null, pubBtn=null, saveBtn=null;
     var activeId=null, record=null, cfg=null, savedJson='', returnFocus=null;
     var selectedId=null, selectedEdgeId=null, dockTab='ai', aiOpen=true, generating=false;
     var scrollEl=null, zoom=1, zoomStart=null, didCenter=false;
     var history=[], histIndex=-1, histTimer=null, applyingHist=false, keyHandler=null;
-    var pendingEdit=null;
+    var pendingEdit=null, replay=null;
     var messages=[], trialMessages=[], form=null, lastTrial=null, lastRoute=[];
     var toastEl=null, toastTimer=null;
 
@@ -41849,6 +41860,38 @@ draw();
         scenario:'customer-service',scenarioVersion:1,
         flow:customerServiceFlow()
       };
+    }
+    function csScenariosText(){
+      return '场景一：查询用户信息接口，把用户信息作为大模型的入参。大模型分析聊天，判断能不能补充用户信息字段；能就调用编辑用户信息接口。\n'
+        +'场景二：判断当前聊天用户的情绪；有负面情绪就转人工。\n'
+        +'场景三：查询知识库解答用户问题；知识库里没有答案就转人工，有答案就回复。';
+    }
+    function csAlignRows(){
+      return [
+        ['流程顺序','先补画像、再判情绪','负面消息也先写回再转人工'],
+        ['画像写回','允许模型推断，标来源','只补空字段，客户明确纠正才覆盖'],
+        ['知识库无答案','检索阈值 + 回复模型判断','两层都判，命中但答不了也转人工'],
+        ['原型落点','新增「客户接待助手」示例员工','现有演示保留']
+      ];
+    }
+    function csPlanGroups(){
+      return [
+        ['画像链路','查询用户信息 → 对话分析 → 有可补字段？→ 编辑用户信息'],
+        ['情绪链路','情绪为负面？→ 转人工'],
+        ['知识库链路','知识检索 → 命中知识库？→ 回复生成 → 资料能回答？→ 发送'],
+        ['汇合','三条失败路径统一进「转人工」'],
+        ['补的能力','消息进入多输出客户 ID/最近对话 · 大模型结构化输出 · HTTP PATCH/JSON 请求体 · 知识检索阈值']
+      ];
+    }
+    function csGenerationMessages(){
+      return [
+        {role:'user',kind:'text',text:csScenariosText()},
+        {role:'ai',kind:'text',text:'这三段能串成一条流水线，但有四件事要先定：顺序、画像写回、无答案判定、落点。'},
+        {role:'ai',kind:'align',rows:csAlignRows()},
+        {role:'ai',kind:'text',text:'按这四条生成草稿：12 个节点、14 条连线。'},
+        {role:'ai',kind:'plan',summary:'12 个节点 · 14 条连线',groups:csPlanGroups()},
+        {role:'ai',kind:'record',text:'已按这次对话生成并应用到画布。可以试跑，也可以重演。'}
+      ];
     }
     function seedCustomerService(){
       var id='demo-customer-service';
@@ -41991,12 +42034,13 @@ draw();
       cfg=normalize(c&&clone(c));
       savedJson=JSON.stringify(cfg);
       history=[clone(cfg)];histIndex=0;applyingHist=false;clearTimeout(histTimer);
-      pendingEdit=null;
+      pendingEdit=null;replay=null;
       selectedId=null;dockTab='ai';aiOpen=true;generating=false;
       zoom=1;zoomStart=null;didCenter=false;scrollEl=null;
       lastTrial=null;lastRoute=[];
       if(cfg.generated){
-        messages=[{role:'ai',kind:'text',text:'我是这个员工的副驾。描述要改的地方，或先在画布上选中节点再说。'}];
+        messages=cfg.scenario==='customer-service'?csGenerationMessages()
+          :[{role:'ai',kind:'text',text:'我是这个员工的副驾。描述要改的地方，或先在画布上选中节点再说。'}];
         form=null;
       } else {
         form={what:'',teams:[],forbidden:'',handoff:'',kbs:[],submitted:false};
@@ -42024,11 +42068,16 @@ draw();
       stateEl=h('span','ag-chip');
       var actions=h('div','ag-actions');
       aiBtn=h('button','ag-btn on','AI');aiBtn.type='button';aiBtn.setAttribute('aria-pressed','true');
+      var genBtn=null;
+      if(cfg.scenario==='customer-service'){
+        genBtn=h('button','ag-btn ag-quiet','生成过程');genBtn.type='button';genBtn.onclick=showGenerationRecord;
+      }
       var vars=h('button','ag-btn ag-quiet','变量');vars.type='button';
       var vers=h('button','ag-btn ag-quiet','版本');vers.type='button';
-      var save=h('button','ag-btn','保存草稿');save.type='button';
+      var save=h('button','ag-btn','保存草稿');save.type='button';saveBtn=save;
       var pub=h('button','ag-btn'+(cfg.generated?' ag-primary':''),'发布');pub.type='button';pubBtn=pub;
-      actions.append(aiBtn,vars,vers,save,pub);
+      if(genBtn) actions.append(aiBtn,genBtn,vars,vers,save,pub);
+      else actions.append(aiBtn,vars,vers,save,pub);
       head.append(back,nameEl,stateEl,actions);
       bodyEl=h('div','ag-body');
       paletteEl=h('div','ag-palette');
@@ -42047,6 +42096,9 @@ draw();
       pub.onclick=showPublish;
       setState(record?statusText(record):'未保存',record&&record.published?'on':'warn');
       renderPalette();renderCanvas();renderDock();
+      if(cfg.scenario==='customer-service'&&!replay){
+        requestAnimationFrame(function(){var c=dockEl&&dockEl.querySelector('.ag-chat');if(c)c.scrollTop=0;});
+      }
       keyHandler=function(e){onKey(e);};
       document.addEventListener('keydown',keyHandler);
       if(!cfg.name) nameEl.focus();
@@ -42058,7 +42110,12 @@ draw();
       aiBtn.setAttribute('aria-pressed',aiOpen?'true':'false');
       if(aiOpen){dockTab='ai';renderDock();}
     }
+    function hideAI(){
+      aiOpen=false;bodyEl.classList.add('ai-closed');
+      aiBtn.classList.remove('on');aiBtn.setAttribute('aria-pressed','false');
+    }
     function tryClose(){
+      if(replay)exitReplay();
       if(JSON.stringify(cfg)===savedJson){closeStudio();return;}
       modal('有未保存的修改',function(body){
         body.append(h('p',null,'离开后这些修改会丢失。'));
@@ -42369,6 +42426,7 @@ draw();
       });
     }
     function addNode(spec,pos){
+      if(replay){toast('生成演示中，先退出演示再改画布');return;}
       var type=spec.indexOf('tool:')===0?'tool':spec;
       var tool=spec.indexOf('tool:')===0?spec.slice(5):'';
       var selected=selectedId?getNode(selectedId):null;
@@ -42502,6 +42560,7 @@ draw();
       inner.append(btn);
     }
     function removeNode(id){
+      if(replay){toast('生成演示中，先退出演示再改画布');return;}
       var n=getNode(id);if(!n||n.locked) return;
       cfg.flow.nodes=cfg.flow.nodes.filter(function(x){return x.id!==id;});
       cfg.flow.edges=cfg.flow.edges.filter(function(e){return e.from!==id&&e.to!==id;});
@@ -42607,6 +42666,17 @@ draw();
         chat.append(quick);
       }
       body.append(chat);
+      if(replay){
+        var rw=h('div','ag-replay');
+        var stepNames=['需求','对齐','生成差异'];
+        rw.append(h('div','ag-hint','第 '+(replay.step+1)+' 步 / 共 3 步 · '+(stepNames[replay.step]||'')));
+        var next=h('button','ag-btn ag-primary',replay.step>=2?'应用到画布':'下一步');next.type='button';
+        next.onclick=function(){if(replay&&replay.step>=2)applyReplay();else replayNext();};
+        var skip=h('button','ag-btn ag-quiet','退出演示');skip.type='button';skip.onclick=exitReplay;
+        rw.append(next,skip);body.append(rw);
+        chat.scrollTop=chat.scrollHeight;
+        return;
+      }
       var canChat=(cfg.generated||!form||form.submitted)&&!generating;
       var inputWrap=h('div','ag-input');
       var ta=h('textarea');ta.rows=2;ta.disabled=!canChat;
@@ -42645,9 +42715,33 @@ draw();
           el.append(h('div','ag-hint','已处理'));
         }
       }
+      if(m.kind==='align'){
+        var ac=h('div','ag-align');
+        (m.rows||[]).forEach(function(r){
+          var ar=h('div','ag-align-row');
+          ar.append(h('b',null,r[0]),h('span',null,r[1]));
+          if(r[2])ar.append(h('div','ag-align-note',r[2]));
+          ac.append(ar);
+        });
+        el.append(ac);
+      }
+      if(m.kind==='plan'){
+        var pc=h('div','ag-plan');
+        if(m.summary)pc.append(h('div','ag-plan-head',m.summary));
+        (m.groups||[]).forEach(function(g){
+          var pr=h('div','ag-plan-row');pr.append(h('b',null,g[0]),h('span',null,g[1]));pc.append(pr);
+        });
+        el.append(pc);
+      }
+      if(m.kind==='record'){
+        var rr=h('div','ag-actions-row');
+        var rv=h('button',null,'查看画布');rv.type='button';rv.onclick=hideAI;
+        var rp=h('button',null,'重演生成');rp.type='button';rp.onclick=startReplay;
+        rr.append(rv,rp);el.append(rr);
+      }
       if(m.kind==='result'){
         var row=h('div','ag-actions-row');
-        var view=h('button',null,'查看画布');view.type='button';view.onclick=function(){aiOpen=false;bodyEl.classList.add('ai-closed');aiBtn.classList.remove('on');aiBtn.setAttribute('aria-pressed','false');};
+        var view=h('button',null,'查看画布');view.type='button';view.onclick=hideAI;
         var undo=h('button',null,'撤销');undo.type='button';undo.onclick=undoGeneration;
         row.append(view,undo);el.append(row);
       }
@@ -42778,6 +42872,58 @@ draw();
       pendingEdit=null;
       messages.push({role:'ai',kind:'text',text:'已放弃这次修改，画布没有改动。'});
       renderDock();
+    }
+
+    /* ---------- 生成记录与回放（客户接待助手示例） ---------- */
+    function showGenerationRecord(){
+      if(replay)exitReplay();
+      aiOpen=true;dockTab='ai';selectedId=null;
+      bodyEl.classList.remove('ai-closed');aiBtn.classList.add('on');aiBtn.setAttribute('aria-pressed','true');
+      messages=csGenerationMessages();
+      renderCanvas();renderDock();
+      var c=dockEl&&dockEl.querySelector('.ag-chat');if(c)c.scrollTop=0;
+    }
+    function startReplay(){
+      if(cfg.scenario!=='customer-service'||replay)return;
+      replay={step:0,flow:clone(cfg.flow),name:cfg.name};
+      cfg.flow=emptyFlow();cfg.generated=true;
+      selectedId=null;selectedEdgeId=null;dockTab='ai';aiOpen=true;
+      bodyEl.classList.remove('ai-closed');aiBtn.classList.add('on');aiBtn.setAttribute('aria-pressed','true');
+      messages=[{role:'user',kind:'text',text:csScenariosText()}];
+      trialMessages=[];lastTrial=null;lastRoute=[];
+      if(saveBtn)saveBtn.disabled=true;if(pubBtn)pubBtn.disabled=true;
+      setState('生成演示','warn');renderCanvas();renderDock();
+    }
+    function replayNext(){
+      if(!replay)return;
+      replay.step++;
+      if(replay.step===1){
+        messages.push({role:'ai',kind:'text',text:'这三段能串成一条流水线，但有四件事要先定：顺序、画像写回、无答案判定、落点。'});
+        messages.push({role:'ai',kind:'align',rows:csAlignRows()});
+      } else if(replay.step===2){
+        messages.push({role:'ai',kind:'text',text:'按这四条生成草稿：12 个节点、14 条连线。'});
+        messages.push({role:'ai',kind:'plan',summary:'12 个节点 · 14 条连线',groups:csPlanGroups()});
+      }
+      renderDock();
+      var c=dockEl&&dockEl.querySelector('.ag-chat');if(c)c.scrollTop=c.scrollHeight;
+    }
+    function applyReplay(){
+      if(!replay)return;
+      var r=replay;replay=null;
+      cfg.flow=r.flow;cfg.name=r.name;cfg.generated=true;
+      if(saveBtn)saveBtn.disabled=false;if(pubBtn)pubBtn.disabled=false;
+      messages.push({role:'ai',kind:'record',text:'已按这次对话生成并应用到画布。可以试跑，也可以重演。'});
+      setState(record?statusText(record):'未保存',record&&record.published?'on':'warn');
+      renderCanvas();renderDock();toast('已按对话生成草稿');
+    }
+    function exitReplay(){
+      if(!replay)return;
+      var r=replay;replay=null;
+      cfg.flow=r.flow;cfg.name=r.name;cfg.generated=true;
+      if(saveBtn)saveBtn.disabled=false;if(pubBtn)pubBtn.disabled=false;
+      messages=csGenerationMessages();
+      setState(record?statusText(record):'未保存',record&&record.published?'on':'warn');
+      renderCanvas();renderDock();
     }
 
     /* ---------- 节点配置 ---------- */
