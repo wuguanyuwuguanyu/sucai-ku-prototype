@@ -38231,7 +38231,9 @@ checkCross();
      （现网两个页签底下都看得见，只此一份状态）。正文其余部分仍是快照，不动 _online-admin.js。 */
   var REA_HC_CSS = `
 .rea-hc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.rea-hc-card{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:60px;padding:0 16px;border:1px solid #E8E8E8;border-radius:4px;background:#fff;color:rgba(0,0,0,.88);font-size:14px;line-height:22px;text-align:center;cursor:pointer;user-select:none;transition:border-color .15s}
+.rea-hc-card{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:60px;padding:0 16px;border:1px solid #E8E8E8;border-radius:4px;background:#fff;color:rgba(0,0,0,.88);font-size:14px;line-height:22px;text-align:center;cursor:pointer;user-select:none;transition:border-color .15s}
+.rea-hc-name{position:relative;z-index:1}
+.rea-hc-src{position:absolute;top:6px;right:8px;color:#8F959E;font-size:11px;line-height:16px;font-weight:400;letter-spacing:0;white-space:nowrap;pointer-events:none}
 .rea-hc-card:hover{border-color:#91CAFF}
 .rea-hc-card.is-on{border-color:#1677FF}
 .rea-hc-card:focus-visible{outline:2px solid rgba(22,119,255,.35);outline-offset:1px}
@@ -38310,20 +38312,23 @@ var NAMES=[
   '小红书拓客任务','小红书发布任务','AI朋友圈互动','AI客户画像分析','发视频号任务',
   '短视频数据更新','客户唤醒任务','WhatsApp加好友任务','企业微信添加好友任务','微信发客户群消息任务',
   '微信新建群聊任务','微信群设置任务','微信群成员管理任务','微信群信息变更任务','自动打招呼',
-  '视频号互动','抖音评论互动','小红书评论互动','企业微信群发客户任务','企业微信群发客户群任务'
+  '视频号互动','抖音评论互动','小红书评论互动','企业微信群发客户任务','企业微信群发客户群任务',
+  '群发消息任务','朋友圈转发任务'
 ];
+/* 来源只分两类：企微菜单下建的两条是「企微」，其余都在微小助菜单下建。
+   标签放在卡片右上角，不改变卡片的全局顺序。 */
+var SRC={'群发消息任务':'企微','朋友圈转发任务':'企微'};
+function srcOf(n){return SRC[n]||'微小助'}
 var LS='rea-hostcfg-v1',saved=null;
 try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
-var order=NAMES.slice();
-if(saved&&saved.order&&saved.order.length===NAMES.length){
-  var ok=true,seen={};
+var order=[];
+if(saved&&saved.order&&saved.order.length){
   for(i=0;i<saved.order.length;i++){
     var n=saved.order[i];
-    if(NAMES.indexOf(n)<0||seen[n]){ok=false;break}
-    seen[n]=1;
+    if(NAMES.indexOf(n)>=0&&order.indexOf(n)<0)order.push(n);
   }
-  if(ok)order=saved.order.slice();
 }
+for(i=0;i<NAMES.length;i++)if(order.indexOf(NAMES[i])<0)order.push(NAMES[i]);
 var picked={};
 if(saved&&saved.tasks&&saved.tasks.length!==undefined){
   for(i=0;i<saved.tasks.length;i++)if(NAMES.indexOf(saved.tasks[i])>=0)picked[saved.tasks[i]]=1;
@@ -38340,7 +38345,14 @@ function makeCard(name){
   card.setAttribute('tabindex','0');
   card.setAttribute('draggable','true');
   card.setAttribute('data-task',name);
-  card.textContent=name;
+  var nm=document.createElement('span');
+  nm.className='rea-hc-name';
+  nm.textContent=name;
+  var sg=document.createElement('span');
+  sg.className='rea-hc-src';
+  sg.textContent=srcOf(name);
+  card.appendChild(nm);card.appendChild(sg);
+  card.setAttribute('aria-label',name+'（'+srcOf(name)+'）');
   card.addEventListener('click',function(){
     if(Date.now()-draggedAt<150)return;
     var v=!card.classList.contains('is-on');
