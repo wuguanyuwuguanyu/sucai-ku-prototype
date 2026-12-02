@@ -42453,17 +42453,12 @@ draw();
       stateEl=h('span','ag-chip');
       var actions=h('div','ag-actions');
       aiBtn=h('button','ag-btn on','AI 助手');aiBtn.type='button';aiBtn.setAttribute('aria-pressed','true');
-      var genBtn=null;
-      if(cfg.scenario==='customer-service'){
-        genBtn=h('button','ag-btn ag-quiet','生成过程');genBtn.type='button';genBtn.onclick=showGenerationRecord;
-      }
       var vars=h('button','ag-btn ag-quiet','变量');vars.type='button';
       var vers=h('button','ag-btn ag-quiet','版本');vers.type='button';
       var save=h('button','ag-btn','保存草稿');save.type='button';saveBtn=save;
       var pub=h('button','ag-btn ag-primary','发布');pub.type='button';pubBtn=pub;
       pub.disabled=isEmptyFlow();
-      if(genBtn) actions.append(aiBtn,genBtn,vars,vers,save,pub);
-      else actions.append(aiBtn,vars,vers,save,pub);
+      actions.append(aiBtn,vars,vers,save,pub);
       head.append(back,nameEl,stateEl,actions);
       bodyEl=h('div','ag-body');
       paletteEl=h('div','ag-palette');
@@ -43429,15 +43424,7 @@ draw();
       renderDock();
     }
 
-    /* ---------- 生成记录与回放（客户接待助手示例） ---------- */
-    function showGenerationRecord(){
-      if(replay)exitReplay();
-      aiOpen=true;dockTab='ai';selectedId=null;
-      bodyEl.classList.remove('ai-closed');aiBtn.classList.add('on');aiBtn.setAttribute('aria-pressed','true');
-      messages=csGenerationMessages();
-      renderCanvas();renderDock();
-      var c=dockEl&&dockEl.querySelector('.ag-chat');if(c)c.scrollTop=0;
-    }
+    /* ---------- 生成回放（客户接待助手示例） ---------- */
     function startReplay(){
       if(cfg.scenario!=='customer-service'||replay)return;
       replay={step:0,flow:clone(cfg.flow),name:cfg.name};
