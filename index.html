@@ -41417,71 +41417,55 @@ draw();
     ];}
     function emptyFlow(){
       return {nodes:[
-        {id:'start',type:'start',title:'消息进入',x:8,y:250,locked:true,teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'},
-        {id:'compliance',type:'compliance',title:'前置合规',x:132,y:250,locked:true,note:'拦截违规与敏感内容'},
-        {id:'check',type:'check',title:'硬校验',x:380,y:250,locked:true,rules:defaultRules()},
-        {id:'send',type:'send',title:'发送',x:380,y:360,locked:true,channel:'按值班表分配',note:'发送或转人工'}
-      ],edges:[
-        {from:'start',to:'compliance'},
-        {from:'compliance',to:'check'},
-        {from:'check',to:'send'}
-      ]};
+        {id:'start',type:'start',title:'消息进入',x:8,y:250,locked:true,teams:['华东销售'],privateChat:true,groupChat:false,hours:'09:00-21:00'}
+      ],edges:[]};
     }
     function buildFlowFromLegacy(c){
       var f=emptyFlow();
-      var start=f.nodes[0],check=f.nodes.find(function(n){return n.type==='check';});
-      var send=f.nodes.find(function(n){return n.type==='send';});
-      check.x=504;check.y=395;send.x=504;send.y=505;
+      var start=f.nodes[0];
       start.teams=c.teams&&c.teams.length?c.teams.slice():['华东销售'];
-      check.rules=defaultRules();
-      check.rules.forEach(function(r){
+      var rules=defaultRules();
+      rules.forEach(function(r){
         if(r.id==='quote') r.on=c.quote!==false;
         if(r.id==='promise') r.on=/不承诺|禁止承诺/.test(c.requirements||'');
       });
-      f.nodes.splice(2,0,
+      f.nodes.push(
         {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
-        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'}
+        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。',rules:rules}
       );
       f.edges=[
-        {from:'start',to:'compliance'},
-        {from:'compliance',to:'intent'},
+        {from:'start',to:'intent'},
         {from:'intent',to:'retrieve',label:'产品咨询'},
         {from:'intent',to:'agent',label:'复杂 / 预约'},
         {from:'retrieve',to:'llm'},
-        {from:'agent',to:'llm'},
-        {from:'llm',to:'check'},
-        {from:'check',to:'send'}
+        {from:'agent',to:'llm'}
       ];
       return f;
     }
     function generatedFlow(fm){
       var f=emptyFlow();
-      var start=f.nodes[0],check=f.nodes.find(function(n){return n.type==='check';});
-      var send=f.nodes.find(function(n){return n.type==='send';});
-      check.x=504;check.y=395;send.x=504;send.y=505;
+      var start=f.nodes[0];
       start.teams=fm.teams&&fm.teams.length?fm.teams.slice():['华东销售'];
-      check.rules=defaultRules();
-      check.rules.forEach(function(r){
+      var rules=defaultRules();
+      rules.forEach(function(r){
         if(r.id==='quote'&&/价格|折扣|优惠|报价/.test(fm.forbidden||'')) r.on=true;
         if(r.id==='promise'&&/承诺|保证|提分/.test(fm.forbidden||'')) r.on=true;
+        if(r.id==='handoff'&&fm.handoff) r.text='以下情况转人工：'+fm.handoff;
       });
-      f.nodes.splice(2,0,
+      f.nodes.push(
         {id:'intent',type:'intent',title:'意图分类',x:256,y:245,intents:['产品咨询','预约到店','售后问题','其他']},
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:(fm.kbs&&fm.kbs[0])||KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:fm.handoff?'复杂问题与转人工判断':'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
-        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:fm.what||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'}
+        {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:fm.what||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。',rules:rules}
       );
       f.edges=[
-        {from:'start',to:'compliance'},
-        {from:'compliance',to:'intent'},
+        {from:'start',to:'intent'},
         {from:'intent',to:'retrieve',label:'产品咨询'},
         {from:'intent',to:'agent',label:'复杂 / 预约'},
         {from:'retrieve',to:'llm'},
-        {from:'agent',to:'llm'},
-        {from:'llm',to:'check'},
-        {from:'check',to:'send'}
+        {from:'agent',to:'llm'}
       ];
       return f;
     }
@@ -41489,6 +41473,19 @@ draw();
       var out=Object.assign(demo.blank(),c||{});
       if(!out.flow) out.flow=buildFlowFromLegacy(out);
       out.flow.edges=out.flow.edges||[];
+      var extras=['compliance','check','send'];
+      var extraIds=out.flow.nodes.filter(function(n){return extras.indexOf(n.type)>=0;}).map(function(n){return n.id;});
+      if(extraIds.length){
+        extraIds.forEach(function(id){
+          var inEdge=out.flow.edges.find(function(e){return e.to===id&&extraIds.indexOf(e.from)<0;});
+          var outEdge=out.flow.edges.find(function(e){return e.from===id&&extraIds.indexOf(e.to)<0;});
+          if(inEdge&&outEdge&&!out.flow.edges.some(function(e){return e.from===inEdge.from&&e.to===outEdge.to;})){
+            out.flow.edges.push({id:uid(),from:inEdge.from,to:outEdge.to});
+          }
+        });
+        out.flow.nodes=out.flow.nodes.filter(function(n){return extras.indexOf(n.type)<0;});
+        out.flow.edges=out.flow.edges.filter(function(e){return extraIds.indexOf(e.from)<0&&extraIds.indexOf(e.to)<0;});
+      }
       out.flow.edges.forEach(function(e){e.id=e.id||uid();});
       out.versions=Array.isArray(out.versions)?out.versions:[];
       var hasMiddle=out.flow.nodes.some(function(n){
@@ -42292,8 +42289,8 @@ draw();
     }
     function applyPendingEdit(){
       if(!pendingEdit)return;
-      var llm=getNode('llm'),check=getNode('check'),send=getNode('send');
-      if(pendingEdit.shift&&llm&&check&&send&&llm.x<580){llm.x+=140;check.x+=140;send.x+=140;}
+      var llm=getNode('llm');
+      if(pendingEdit.shift&&llm&&llm.x<580){llm.x+=140;}
       var nx=llm?llm.x-140:380;
       var n=Object.assign({id:uid()},pendingEdit.node,{x:nx,y:470});
       cfg.flow.nodes.push(n);
@@ -42411,6 +42408,21 @@ draw();
         var ga=h('textarea');ga.value=n.guidance||'';
         ga.oninput=function(){n.guidance=ga.value;markDirty();};
         guide.append(ga);wrap.append(guide);
+        n.rules=n.rules||defaultRules();
+        var rulesBox=h('div','ag-field');rulesBox.append(h('label',null,'系统规则'));
+        n.rules.forEach(function(r){
+          var row=h('div','ag-rule');
+          var sw=h('label','ag-switch');
+          var cb=h('input');cb.type='checkbox';cb.checked=!!r.on;
+          cb.onchange=function(){r.on=cb.checked;markDirty();};
+          sw.append(cb,h('i'));
+          var tw=h('div','txt');
+          var txt=h('input');txt.type='text';txt.value=r.text;
+          txt.oninput=function(){r.text=txt.value;markDirty();};
+          tw.append(txt);row.append(sw,tw);rulesBox.append(row);
+        });
+        rulesBox.append(h('div','ag-hint','系统执行，不能绕过'));
+        wrap.append(rulesBox);
       }
       if(n.type==='agent'){
         var goal=h('div','ag-field');goal.append(h('label',null,'目标'));
@@ -42574,13 +42586,14 @@ draw();
       chat.scrollTop=chat.scrollHeight;
     }
     function trialConfig(){
-      var start=getNode('start')||{},check=getNode('check')||{},llm=getNode('llm')||{};
+      var start=getNode('start')||{},llm=getNode('llm')||{};
       var c=clone(cfg);
       c.teams=(start.teams||[]).slice();
       c.knowledge=!!getNode('retrieve');
       c.cases=true;
-      c.quote=!!(check.rules||[]).find(function(r){return r.id==='quote'&&r.on;});
-      c.requirements=[llm.persona,llm.guidance].filter(Boolean).concat((check.rules||[]).filter(function(r){return r.on;}).map(function(r){return r.text;})).join('\n');
+      var rules=llm.rules||[];
+      c.quote=!!rules.find(function(r){return r.id==='quote'&&r.on;});
+      c.requirements=[llm.persona,llm.guidance].filter(Boolean).concat(rules.filter(function(r){return r.on;}).map(function(r){return r.text;})).join('\n');
       return c;
     }
     function runTrial(text){
@@ -42651,9 +42664,7 @@ draw();
       var errors=[],warnings=[];
       var nodes=cfg.flow.nodes||[],edges=cfg.flow.edges||[];
       if(!cfg.name||!cfg.name.trim()) errors.push('名称为空');
-      ['start','compliance','check','send'].forEach(function(t){
-        if(!nodes.some(function(n){return n.type===t;})) errors.push('缺少锁定外壳节点');
-      });
+      if(!nodes.some(function(n){return n.type==='start';})) errors.push('缺少「消息进入」节点');
       if(!nodes.some(function(n){return n.type==='llm';})) errors.push('缺少「回复生成」节点');
       var out={},inc={};
       nodes.forEach(function(n){out[n.id]=[];inc[n.id]=[];});
