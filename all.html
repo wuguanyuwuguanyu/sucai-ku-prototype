@@ -41733,10 +41733,10 @@ draw();
       template:{title:'模板转换',glyph:'模'},
       human:{title:'转人工',glyph:'人'},
       tool:{title:'工具',glyph:'具'},
-      send:{title:'输出',glyph:'出'}
+      send:{title:'发消息',glyph:'出'}
     };
     var GROUPS=[
-      {name:'基础',items:[['intent','意图分类'],['retrieve','知识检索'],['llm','大模型'],['send','输出']]},
+      {name:'基础',items:[['intent','意图分类'],['retrieve','知识检索'],['llm','大模型'],['send','发消息']]},
       {name:'逻辑',items:[['condition','条件分支'],['collect','字段收集'],['variable','变量赋值'],['aggregate','变量聚合'],['template','模板转换'],['human','转人工']]},
       {name:'工具',items:[['tool:查标准报价','查标准报价'],['tool:查订单','查订单'],['tool:查门店','查门店'],['http','HTTP 请求']]},
       {name:'扩展',items:[['code','代码'],['agent','Agent']]}
@@ -41793,7 +41793,7 @@ draw();
         {id:'retrieve',type:'retrieve',title:'知识检索',x:380,y:120,kb:KBS[0],topK:5},
         {id:'agent',type:'agent',title:'Agent',x:380,y:350,goal:'处理需要多轮或查资料的咨询',tools:['知识检索','查标准报价'],maxSteps:5},
         {id:'llm',type:'llm',title:'回复生成',x:504,y:235,model:MODELS[0],persona:c.requirements||'',guidance:'语气亲切、简短；先回答问题，再追问必要信息。'},
-        {id:'send',type:'send',title:'输出',x:504,y:390,action:'send',replySelector:['llm','text'],delay:0}
+        {id:'send',type:'send',title:'发消息',x:504,y:390,action:'send',replySelector:['llm','text'],delay:0}
       );
       f.edges=[
         {from:'start',to:'intent'},
@@ -41855,8 +41855,8 @@ draw();
           outputs:[{name:'has_answer',type:'string',desc:'能否回答：有/无'}]},
         {id:'cond-answer',type:'condition',title:'资料能回答？',x:1240,y:340,
           cases:[{id:'answerable',name:'有答案',conditions:[{id:uid(),variable:['reply','has_answer'],operator:'is',value:'有'}]}]},
-        {id:'send',type:'send',title:'输出 · 发送',x:1390,y:240,action:'send',replySelector:['reply','text'],delay:0},
-        {id:'human',type:'human',title:'输出 · 转人工',x:940,y:640,action:'transfer',reason:'负面情绪或资料不足',hint:'已为您转接人工顾问'}
+        {id:'send',type:'send',title:'发消息',x:1390,y:240,action:'send',replySelector:['reply','text'],delay:0},
+        {id:'human',type:'human',title:'转人工',x:940,y:640,action:'transfer',reason:'负面情绪或资料不足',hint:'已为您转接人工顾问'}
       );
       f.edges=[
         {id:uid(),from:'start',to:'query'},
@@ -41901,10 +41901,10 @@ draw();
     function csPlanGroups(){
       return [
         ['用户信息链路','查询用户信息 → 对话分析 → 有可补字段？→ 编辑用户信息'],
-        ['情绪链路','情绪为负面？→ 输出 · 转人工'],
-        ['知识库链路','知识检索 → 命中知识库？→ 回复生成 → 资料能回答？→ 输出 · 发送'],
-        ['汇合','三条失败路径统一进「输出 · 转人工」'],
-        ['输入输出','输入声明 message/customer_id/最近对话/上下文；输出返回 reply_text 与 action'],
+        ['情绪链路','情绪为负面？→ 转人工'],
+        ['知识库链路','知识检索 → 命中知识库？→ 回复生成 → 资料能回答？→ 发消息'],
+        ['汇合','三条失败路径统一进「转人工」'],
+        ['输入输出','输入声明 message/customer_id/最近对话/上下文；输出返回 reply_text、action、delay'],
         ['补的能力','大模型结构化输出 · HTTP PATCH/JSON 请求体 · 知识检索阈值']
       ];
     }
@@ -43765,7 +43765,7 @@ draw();
       if(!cfg.name||!cfg.name.trim()) errors.push('名称为空');
       if(!nodes.some(function(n){return n.type==='start';})) errors.push('缺少「输入」节点');
       if(!nodes.some(function(n){return n.type==='llm';})) errors.push('缺少「回复生成」节点');
-      if(!nodes.some(function(n){return n.type==='send'||n.type==='human';})) errors.push('缺少输出节点');
+      if(!nodes.some(function(n){return n.type==='send'||n.type==='human';})) errors.push('缺少发消息或转人工节点');
       var seenVar={};
       (cfg.variables||[]).forEach(function(v){
         if(!v.name||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v.name)) errors.push('会话变量名不合法：'+(v.name||'空'));
