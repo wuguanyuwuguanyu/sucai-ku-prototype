@@ -45304,21 +45304,24 @@ draw();
 .rea-ac-bad .ant-input-affix-wrapper,.rea-ac-bad .ant-input{border-color:#FF4D4F!important}
 .rea-ac-section{margin-bottom:16px;padding:16px 24px;background:#fff;border-top:1px solid #E5E8EF;color:#1F2329}
 .rea-ac-section [hidden]{display:none!important}
+.rea-ac-card [hidden]{display:none!important}
 .rea-ac-head,.rea-ac-actions,.rea-ac-book{display:flex;align-items:center;gap:8px}
 .rea-ac-head,.rea-ac-book{justify-content:space-between}
 .rea-ac-head h2,.rea-ac-editor h3{margin:0;font-size:16px;line-height:24px;font-weight:600}
 .rea-ac-action.ant-btn{color:#1677FF}
-.rea-ac-add.ant-btn{background:#E6F4FF;border-color:transparent}
-.rea-ac-empty{margin:12px 0 0;color:#646A73;font-size:14px}
-.rea-ac-list{margin-top:12px}
-.rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 12px;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
+.rea-ac-actions .rea-ac-add.ant-btn{background:#E6F4FF;border-color:transparent}
+.ant-card-extra .rea-ac-add{height:24px;padding:0 7px;font-size:13px;background:transparent;border-color:transparent;color:#1677FF}
+.rea-ac-empty{margin:0;padding:32px 16px;border:1px dashed #D9D9DE;border-radius:8px;background:#FAFBFC;color:#8F959E;font-size:13px;text-align:center}
+.rea-ac-list{margin-top:0}
+.rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
 .rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) minmax(0,2fr) max-content}
 .rea-ac-num{min-width:24px;color:#646A73;font-size:12px;font-variant-numeric:tabular-nums}
 .rea-ac-row.rea-ac-columns{min-height:32px;background:#F7F8FA;color:#646A73;font-size:12px}
 .rea-ac-row small{display:block;margin-top:2px;color:#646A73;font-size:12px}
-.rea-ac-editor{margin-top:12px;padding:16px;background:#F7F8FA;border-inline-start:2px solid #1677FF}
-.rea-ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:12px}
-.rea-ac-field{display:grid;min-width:0;gap:4px;margin:0}
+.rea-ac-editor{margin-top:16px;padding:16px 0 0;background:transparent;border-top:1px solid #E5E8EF}
+.rea-ac-editor h3{font-size:14px;line-height:22px}
+.rea-ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:12px}
+.rea-ac-field{display:grid;min-width:0;gap:8px;margin:0}
 .rea-ac-wide{grid-column:1/-1}
 .rea-ac-editor .ant-input{width:100%;min-height:32px}
 .rea-ac-editor fieldset{padding:0;border:0}
@@ -45729,14 +45732,21 @@ draw();
 
     function makeSection(title,kind,items){
       const rule=kind==='rule';
-      const section=el('section','rea-ac-section');
-      const heading=el('h2','',title), head=el('div','rea-ac-head');
-      heading.id='rea-ac-'+kind+'-title';
-      section.setAttribute('aria-labelledby',heading.id);
+      const source=[...form.querySelectorAll('.ant-card')].find(c=>c.querySelector('.ant-card-head-title')?.textContent.trim()==='关联知识库')||roleCard;
+      const section=source.cloneNode(true);
+      section.classList.add('rea-ac-card');
+      const head=section.querySelector('.ant-card-head');
+      const titleEl=head?.querySelector('[class*="_sectionTitle_"]')||head?.querySelector('.ant-card-head-title');
+      if(titleEl) titleEl.textContent=title;
+      const extra=head?.querySelector('.ant-card-extra');
+      if(extra) extra.replaceChildren();
+      const body=section.querySelector('.ant-card-body');
+      if(body){body.replaceChildren();body.style.height='';body.style.overflow='';}
       const list=el('div','rea-ac-list');
       const add=button(rule?'＋ 添加规则':'＋ 添加技能',()=>(rule?chooseRuleTemplate(add):edit(-1,add)),'rea-ac-add');
-      head.append(heading,add);
-      section.append(head,list);
+      if(extra) extra.append(add);
+      else if(head?.querySelector('.ant-card-head-wrapper')) head.querySelector('.ant-card-head-wrapper').append(add);
+      (body||section).append(list);
       function chooseRuleTemplate(opener){
         if(active){active.problem('请先保存或取消正在编辑的配置');return;}
         const dialog=el('dialog','rea-ac-knowledge-dialog');
@@ -45808,7 +45818,7 @@ draw();
         },'rea-ac-add'));
         const caption=rule?(index>=0?'编辑转人工规则':'添加转人工规则'):(index>=0?skillNames[item.kind]:'添加技能');
         editor.append(el('h3','',caption),grid,error,actions);
-        section.append(editor);
+        (body||section).append(editor);
         active={problem};
         editor.querySelector('.rea-ac-field:not([hidden]) input,.rea-ac-field:not([hidden]) textarea,.rea-ac-field:not([hidden]) select')?.focus();
       }
