@@ -45330,6 +45330,10 @@ draw();
 .rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
 .rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
 .rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
+.rea-ac-templates{display:grid;gap:8px;margin:0 0 16px}
+.rea-ac-template{display:grid;gap:2px;padding:10px 12px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.rea-ac-template:hover,.rea-ac-template:focus-visible{border-color:#1677FF;background:#F7FBFF}
+.rea-ac-template small{color:#646A73;font-size:12px}
 @media(max-width:680px){
   .rea-ac-section{padding:16px}
   .rea-ac-grid{grid-template-columns:minmax(0,1fr)}
@@ -45360,6 +45364,21 @@ draw();
     const skillNames={read:'查看客户详情',write:'更新客户详情'};
     const humanCriteria='客户明确要求真人客服、销售或顾问接手时转人工。客户明确拒绝转人工，或只是询问人工服务时间时继续回复。';
     const knowledgeCriteria='已关联知识库且完成检索，结果中没有有效答案。';
+    const ruleTemplates=[
+      {key:'human',label:'客户明确要求人工',hint:'客户点名要真人客服、销售或顾问接手',kind:'human',
+        criteria:humanCriteria,positive:'帮我找个销售聊聊。',negative:'别转人工，我只想问标准价。'},
+      {key:'negative',label:'客户消息包含明显负面情绪',hint:'客户表达明显不满、愤怒、辱骂或投诉',kind:'scene',
+        name:'客户消息包含明显负面情绪',
+        criteria:'客户表达明显不满、愤怒、辱骂或投诉时转人工。只是催促、轻微抱怨或对流程不熟悉时继续回复。',
+        positive:'你们这算什么服务？太差了！',negative:'这个功能在哪看，我找了半天。',
+        message:'抱歉给您带来不好的体验，我请同事马上跟进。'},
+      {key:'discount',label:'客户申请额外折扣',hint:'客户议价或要求低于公开报价的价格',kind:'scene',
+        name:'客户申请额外折扣',
+        criteria:'客户要求低于公开报价的折扣、特批价或议价时转人工。只问标准价或公开活动价时继续回复。',
+        positive:'今天签能给七折吗？',negative:'标准版多少钱？'},
+      {key:'knowledge',label:'知识库没有有效答案',hint:'已关联知识库，检索结果中没有有效答案',kind:'knowledge'},
+      {key:'custom',label:'自定义规则',hint:'自己填写规则名称和判断说明',kind:'scene'}
+    ];
     let knowledgeBase=saved.knowledgeBase||'';
     let active=null;
 
@@ -45456,9 +45475,29 @@ draw();
       heading.id='rea-ac-'+kind+'-title';
       section.setAttribute('aria-labelledby',heading.id);
       const list=el('div','rea-ac-list');
-      const add=button(rule?'＋ 添加规则':'＋ 添加技能',()=>edit(-1,add),'rea-ac-add');
+      const add=button(rule?'＋ 添加规则':'＋ 添加技能',()=>(rule?chooseRuleTemplate(add):edit(-1,add)),'rea-ac-add');
       head.append(heading,add);
       section.append(head,list);
+      function chooseRuleTemplate(opener){
+        if(active){active.problem('请先保存或取消正在编辑的配置');return;}
+        const dialog=el('dialog','rea-ac-knowledge-dialog');
+        const title=el('h2','','选择规则模板');title.id='rea-ac-template-title';
+        dialog.setAttribute('aria-labelledby',title.id);
+        const templates=el('div','rea-ac-templates');
+        ruleTemplates.forEach(template=>{
+          const item=el('button','rea-ac-template');
+          item.type='button';
+          item.append(el('strong','',template.label),el('small','',template.hint));
+          item.onclick=()=>{dialog.close();edit(-1,opener,template);};
+          templates.append(item);
+        });
+        const actions=el('div','rea-ac-actions');
+        actions.append(button('取消',()=>dialog.close()));
+        dialog.append(title,templates,actions);
+        dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+        document.body.append(dialog);
+        dialog.showModal();
+      }
       function render(){
         list.replaceChildren();
         if(rule&&!items.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
@@ -45481,7 +45520,7 @@ draw();
           list.append(row);
         });
       }
-      function edit(index,opener){
+      function edit(index,opener,template){
         if(active){active.problem('请先保存或取消正在编辑的配置');return;}
         const item=items[index];
         const editor=el('div','rea-ac-editor'), grid=el('div','rea-ac-grid'), error=el('div','rea-ac-err'), actions=el('div','rea-ac-actions');
@@ -45497,15 +45536,16 @@ draw();
           if(changed) render();
           (opener.isConnected&&!opener.hidden?opener:(!add.hidden?add:list.querySelector('button')))?.focus();
         }
-        const read=rule?ruleFields(grid,item,problem):skillFields(grid,item,items,problem);
-        if(item) actions.append(button(rule?'删除规则':'移除技能',()=>{items.splice(index,1);close(true);},'rea-ac-remove'));
+        const seed=item||template||null;
+        const read=rule?ruleFields(grid,seed,problem):skillFields(grid,item,items,problem);
+        if(index>=0) actions.append(button(rule?'删除规则':'移除技能',()=>{items.splice(index,1);close(true);},'rea-ac-remove'));
         actions.append(button('取消',()=>close(false)),button(rule?'保存规则':'保存技能',()=>{
           const next=read();
           if(!next) return;
           if(index===-1) items.push(next);else items[index]=next;
           close(true);
         },'rea-ac-add'));
-        const caption=rule?(item?'编辑转人工规则':'添加转人工规则'):(item?skillNames[item.kind]:'添加技能');
+        const caption=rule?(index>=0?'编辑转人工规则':'添加转人工规则'):(index>=0?skillNames[item.kind]:'添加技能');
         editor.append(el('h3','',caption),grid,error,actions);
         section.append(editor);
         active={problem};
