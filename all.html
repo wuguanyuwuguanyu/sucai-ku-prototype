@@ -45328,6 +45328,26 @@ draw();
 .rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
 .rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
 .rea-ac-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:8px 12px;min-height:48px;font-size:14px}
+.rea-model-picker{position:relative;width:100%;max-width:420px}
+.rea-model-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:32px;padding:0 11px;border:1px solid #D9D9D9;border-radius:6px;background:#fff;font-family:inherit;font-size:14px;line-height:1;color:#1F2329;text-align:start;cursor:pointer}
+.rea-model-trigger:hover{border-color:#1677FF}
+.rea-model-picker.open .rea-model-trigger{border-color:#1677FF;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.rea-model-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rea-model-caret{width:8px;height:8px;flex:none;margin-top:-4px;border-right:1.5px solid #8F959E;border-bottom:1.5px solid #8F959E;transform:rotate(45deg);transition:transform .15s}
+.rea-model-picker.open .rea-model-caret{margin-top:4px;transform:rotate(-135deg)}
+.rea-model-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:100%;min-width:280px;padding:8px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12)}
+.rea-model-search{margin-bottom:6px}
+.rea-model-search input{width:100%;height:32px;padding:0 11px;border:1px solid #D9D9D9;border-radius:6px;font-family:inherit;font-size:14px;color:#1F2329;outline:none}
+.rea-model-search input:focus{border-color:#1677FF;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.rea-model-options{max-height:280px;overflow:auto;margin:0;padding:0}
+.rea-model-option{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:14px;color:inherit;text-align:start;cursor:pointer}
+.rea-model-option:hover,.rea-model-option.active{background:#F2F7FF}
+.rea-model-option.on{background:#E6F4FF}
+.rea-model-icon{width:24px;height:24px;flex:none;border-radius:4px;object-fit:contain}
+.rea-model-info{display:grid;min-width:0;gap:2px}
+.rea-model-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rea-model-price{font-size:12px;line-height:16px;color:#8F959E;font-variant-numeric:tabular-nums}
+.rea-model-empty{margin:8px 10px;color:#8F959E;font-size:13px}
 .rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
 .rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
 .rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
@@ -45383,6 +45403,7 @@ draw();
     let knowledgeBase=saved.knowledgeBase||'';
     let segmented=!!saved.segmented;
     let segmentedSwitch=null;
+    let model=saved.model||'';
     let active=null;
 
     function el(tag,className='',text=''){
@@ -45470,6 +45491,121 @@ draw();
       dialog.showModal();
     });
     renderKnowledge();
+
+    /* 模型选择：卡片网格换成单行可搜索下拉，并去掉已下架模型与消耗预估。 */
+    function setupModelPicker(){
+      const label=form.querySelector('label[for="modelType"]');
+      const control=label?.closest('.ant-form-item')?.querySelector('.ant-form-item-control-input-content');
+      const listBox=form.querySelector('[class*="_modelListContainer_"]');
+      if(!control||!listBox) return;
+      const cards=[...listBox.querySelectorAll('[class*="_modelCardWrap_"]')];
+      const price=(card,rowClass)=>{
+        const value=card.querySelector('[class*="'+rowClass+'"] [class*="_modelPriceValue_"]');
+        return value?value.textContent.trim():'';
+      };
+      const models=cards.map(card=>{
+        const name=card.querySelector('[class*="_modelCardName_"]');
+        const icon=card.querySelector('[class*="_modelCardIconWrap_"] img');
+        return {name:name?name.textContent.trim():'',icon:icon?icon.getAttribute('src')||'':'',
+          input:price(card,'_modelPriceRowInput_'),output:price(card,'_modelPriceRowOutput_'),
+          selected:card.className.includes('_modelCardWrapSelected_')};
+      }).filter(item=>item.name);
+      if(!models.length) return;
+      const fallback=(models.find(item=>item.selected)||models[0]).name;
+      let value=model||fallback;
+      model=value;
+
+      control.replaceChildren();
+      const picker=el('div','rea-model-picker');
+      const trigger=el('button','rea-model-trigger');
+      trigger.type='button';trigger.id='modelType';
+      trigger.setAttribute('aria-haspopup','listbox');
+      trigger.setAttribute('aria-expanded','false');
+      const valueText=el('span','rea-model-value');
+      trigger.append(valueText,el('span','rea-model-caret'));
+      const pop=el('div','rea-model-pop');pop.hidden=true;
+      const searchWrap=el('div','rea-model-search');
+      const search=el('input');
+      search.type='search';search.placeholder='搜索模型名称';search.setAttribute('aria-label','搜索模型名称');
+      searchWrap.append(search);
+      const optionBox=el('div','rea-model-options');optionBox.setAttribute('role','listbox');
+      const empty=el('p','rea-model-empty','没有匹配的模型');empty.hidden=true;
+      pop.append(searchWrap,optionBox,empty);
+      picker.append(trigger,pop);
+      control.append(picker);
+
+      let rows=[],active=0;
+      function paint(){
+        rows.forEach((row,index)=>row.classList.toggle('active',index===active));
+        if(rows[active]) rows[active].scrollIntoView({block:'nearest'});
+      }
+      function render(){
+        optionBox.replaceChildren();
+        rows=[];
+        const q=search.value.trim().toLowerCase();
+        models.filter(item=>!q||item.name.toLowerCase().includes(q)).forEach(item=>{
+          const row=el('button','rea-model-option');
+          row.type='button';
+          row.setAttribute('role','option');
+          row.setAttribute('aria-selected',String(item.name===value));
+          if(item.name===value) row.classList.add('on');
+          if(item.icon){
+            const img=el('img','rea-model-icon');img.src=item.icon;img.alt='';
+            row.append(img);
+          }
+          const info=el('span','rea-model-info');
+          info.append(el('span','rea-model-name',item.name),
+            el('span','rea-model-price','入 '+item.input+' · 出 '+item.output+' /1k tokens'));
+          row.append(info);
+          row.addEventListener('click',()=>select(item.name));
+          optionBox.append(row);
+          rows.push(row);
+        });
+        empty.hidden=rows.length>0;
+        if(active>=rows.length) active=Math.max(0,rows.length-1);
+        paint();
+      }
+      function select(name){
+        value=name;model=name;
+        valueText.textContent=name;
+        close();render();trigger.focus();
+      }
+      function open(){
+        pop.hidden=false;
+        picker.classList.add('open');
+        trigger.setAttribute('aria-expanded','true');
+        search.value='';active=0;render();search.focus();
+      }
+      function close(){
+        pop.hidden=true;
+        picker.classList.remove('open');
+        trigger.setAttribute('aria-expanded','false');
+      }
+      trigger.addEventListener('click',()=>{pop.hidden?open():close();});
+      trigger.addEventListener('keydown',event=>{
+        if(event.key==='ArrowDown'||event.key==='Enter'||event.key===' '){event.preventDefault();open();}
+        else if(event.key==='Escape') close();
+      });
+      search.addEventListener('input',()=>{active=0;render();});
+      search.addEventListener('keydown',event=>{
+        if(event.key==='ArrowDown'){event.preventDefault();active=Math.min(rows.length-1,active+1);paint();}
+        else if(event.key==='ArrowUp'){event.preventDefault();active=Math.max(0,active-1);paint();}
+        else if(event.key==='Enter'){event.preventDefault();if(rows[active])rows[active].click();}
+        else if(event.key==='Escape'){event.preventDefault();close();trigger.focus();}
+      });
+      document.addEventListener('click',event=>{if(!picker.contains(event.target))close();});
+      valueText.textContent=value;
+      render();
+
+      form.querySelector('[class*="_deprecatedModelSection_"]')?.remove();
+      const costLabel=form.querySelector('[class*="_costPanel_"] [class*="_costLabel_"]');
+      if(costLabel){
+        const costCol=costLabel.parentElement,row=costCol.parentElement;
+        costCol.remove();
+        if(row) row.style.display='block';
+      }
+    }
+    setupModelPicker();
 
     function replySettings(){
       const section=el('section','rea-ac-section');
@@ -45687,7 +45823,7 @@ draw();
       const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn}});
+          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn,model:model||undefined}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
         complete.focus();
