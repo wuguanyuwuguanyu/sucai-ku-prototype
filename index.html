@@ -45327,6 +45327,7 @@ draw();
 .rea-ac-actions{justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
 .rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
+.rea-ac-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:8px 12px;min-height:48px;font-size:14px}
 .rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
 .rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
 .rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
@@ -45380,6 +45381,8 @@ draw();
       {key:'custom',label:'自定义规则',hint:'自己填写规则名称和判断说明',kind:'scene'}
     ];
     let knowledgeBase=saved.knowledgeBase||'';
+    let segmented=!!saved.segmented;
+    let segmentedSwitch=null;
     let active=null;
 
     function el(tag,className='',text=''){
@@ -45467,6 +45470,33 @@ draw();
       dialog.showModal();
     });
     renderKnowledge();
+
+    function replySettings(){
+      const section=el('section','rea-ac-section');
+      const heading=el('h2','','回复设置');heading.id='rea-ac-reply-title';
+      section.setAttribute('aria-labelledby',heading.id);
+      const head=el('div','rea-ac-head');head.append(heading);
+      const switchButton=el('button','ant-switch ant-switch-small css-vgijab');
+      switchButton.type='button';
+      switchButton.setAttribute('role','switch');
+      const handle=el('div','ant-switch-handle');
+      const inner=el('span','ant-switch-inner');
+      inner.append(el('span','ant-switch-inner-checked'),el('span','ant-switch-inner-unchecked'));
+      switchButton.append(handle,inner);
+      function setSegmented(value){
+        segmented=!!value;
+        switchButton.setAttribute('aria-checked',segmented?'true':'false');
+        switchButton.classList.toggle('ant-switch-checked',segmented);
+      }
+      setSegmented(segmented);
+      segmentedSwitch=switchButton;
+      const label=el('span','','智能分段回复');label.id='rea-ac-segmented-label';
+      switchButton.setAttribute('aria-labelledby',label.id);
+      const row=el('div','rea-ac-switch-row');
+      row.append(label,switchButton);
+      section.append(head,row);
+      return section;
+    }
 
     function makeSection(title,kind,items){
       const rule=kind==='rule';
@@ -45636,7 +45666,7 @@ draw();
           :{...settings,overwrite:overwrite.value};
       };
     }
-    roleCard.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
+    roleCard.after(replySettings(),makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
 
     const nameItem=name.closest('.ant-form-item');
     const nameError=el('div','rea-ac-err');
@@ -45654,9 +45684,10 @@ draw();
         kbPicker.focus();
         return;
       }
+      const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase}});
+          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
         complete.focus();
