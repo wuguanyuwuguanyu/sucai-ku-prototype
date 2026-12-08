@@ -45330,14 +45330,14 @@ draw();
 .rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
 .rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
 .rea-ac-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:8px 12px;min-height:48px;font-size:14px}
-.rea-model-picker{position:relative;width:100%;max-width:420px}
+.rea-model-picker{position:relative;width:100%}
 .rea-model-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:32px;padding:0 11px;border:1px solid #D9D9D9;border-radius:6px;background:#fff;font-family:inherit;font-size:14px;line-height:1;color:#1F2329;text-align:start;cursor:pointer}
 .rea-model-trigger:hover{border-color:#1677FF}
 .rea-model-picker.open .rea-model-trigger{border-color:#1677FF;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
 .rea-model-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rea-model-caret{width:8px;height:8px;flex:none;margin-top:-4px;border-right:1.5px solid #8F959E;border-bottom:1.5px solid #8F959E;transform:rotate(45deg);transition:transform .15s}
 .rea-model-picker.open .rea-model-caret{margin-top:4px;transform:rotate(-135deg)}
-.rea-model-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:100%;min-width:280px;padding:8px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12)}
+.rea-model-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:420px;max-width:100%;min-width:280px;padding:8px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12)}
 .rea-model-search{margin-bottom:6px}
 .rea-model-search input{width:100%;height:32px;padding:0 11px;border:1px solid #D9D9D9;border-radius:6px;font-family:inherit;font-size:14px;color:#1F2329;outline:none}
 .rea-model-search input:focus{border-color:#1677FF;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
@@ -45350,6 +45350,24 @@ draw();
 .rea-model-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rea-model-price{font-size:12px;line-height:16px;color:#8F959E;font-variant-numeric:tabular-nums}
 .rea-model-empty{margin:8px 10px;color:#8F959E;font-size:13px}
+.rea-basic-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+.rea-basic-desc{grid-column:1/-1}
+.rea-basic-select{width:100%;height:40px;padding:0 12px;border:1px solid #D9D9D9;border-radius:8px;background:#fff;font-family:inherit;font-size:14px;color:#1F2329;outline:none}
+.rea-basic-select:focus{border-color:#1677FF;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.rea-model-reply{background:none!important;border:0!important;padding:0!important;margin-top:16px!important}
+.rea-model-params{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;width:100%;border-top:1px solid #E5E8EF;padding-top:16px}
+.rea-model-params>.ant-form-item{margin-bottom:0}
+.rea-model-params>.ant-form-item:nth-child(3),.rea-model-params>.rea-switch-row{grid-column:1/-1}
+.rea-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #E5E8EF;font-size:14px;color:#1F2329}
+.ant-form-item.rea-switch-row{display:block;padding:14px 0;border-top:1px solid #E5E8EF}
+.ant-form-item.rea-switch-row>.ant-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap}
+.ant-form-item.rea-switch-row .ant-form-item-label{flex:1 1 auto;max-width:none;padding:0}
+.ant-form-item.rea-switch-row .ant-form-item-control{flex:0 0 auto;width:auto;min-width:0}
+.ant-form-item.rea-switch-row .ant-form-item-control-input{min-height:0}
+.rea-switch-label{font-size:14px;line-height:22px;color:#1F2329}
+.rea-segmented{display:flex;gap:2px;padding:2px;border-radius:8px;background:#F2F3F5}
+.rea-segmented-item{flex:1;height:30px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:14px;color:#1F2329;cursor:pointer}
+.rea-segmented-item.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
 .rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
 .rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
@@ -45405,6 +45423,7 @@ draw();
     let segmented=!!saved.segmented;
     let segmentedSwitch=null;
     let model=saved.model||'';
+    let business=saved.business||'通用';
     let active=null;
 
     function el(tag,className='',text=''){
@@ -45608,12 +45627,86 @@ draw();
     }
     setupModelPicker();
 
+    /* 基本信息：名称与归属业务并排，描述整行；独立的归属业务卡收掉，知识库卡占满一行。 */
+    function setupBasicCard(){
+      const title=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='基本信息');
+      const card=title?.closest('.ant-card');
+      const row=card?.querySelector('.ant-card-body > .ant-row');
+      const main=row?.querySelector('.ant-col-16');
+      if(!row||!main) return;
+      const empty=[...row.children].find(c=>c!==main&&!c.textContent.trim()&&!c.querySelector('img,svg'));
+      if(empty) empty.remove();
+      main.className=main.className.replace('ant-col-16','ant-col-24');
+      main.classList.add('rea-basic-grid');
+      const desc=[...main.querySelectorAll('.ant-form-item')].find(fi=>fi.textContent.includes('描述'));
+      if(desc) desc.classList.add('rea-basic-desc');
+
+      const item=el('div','ant-form-item css-vgijab ant-form-item-vertical rea-biz-form');
+      const formRow=el('div','ant-row ant-form-item-row css-vgijab');
+      const labelCol=el('div','ant-col ant-form-item-label css-vgijab');
+      const label=el('label','','归属业务');label.setAttribute('for','business');
+      labelCol.append(label);
+      const controlCol=el('div','ant-col ant-form-item-control css-vgijab');
+      const controlInput=el('div','ant-form-item-control-input');
+      const controlContent=el('div','ant-form-item-control-input-content');
+      const select=el('select','ant-input css-vgijab ant-input-outlined rea-basic-select');
+      select.id='business';
+      ['AI 分析','AI 沟通实时辅助','AI 中枢','AI 输入法','AI 销售对练','语音转文字服务','微小助','微联络','直播','通用'].forEach(name=>{
+        const option=el('option','',name);option.value=name;select.append(option);
+      });
+      select.value=business;
+      select.addEventListener('change',()=>{business=select.value;});
+      controlContent.append(select);controlInput.append(controlContent);controlCol.append(controlInput);
+      formRow.append(labelCol,controlCol);item.append(formRow);
+      main.insertBefore(item,desc||null);
+
+      const bizTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='归属业务');
+      const bizCol=bizTitle?.closest('.ant-card')?.parentElement;
+      if(bizCol) bizCol.remove();
+      const kbTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='关联知识库');
+      const kbCol=kbTitle?.closest('.ant-card')?.parentElement;
+      if(kbCol&&kbCol.className.includes('ant-col-12')) kbCol.className=kbCol.className.replace('ant-col-12','ant-col-24');
+    }
+
+    /* 模型与回复：改名，参数区去掉灰底并按截图排成两列，Temperature 与上下文长度并排。 */
+    function setupModelReply(){
+      const title=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='模型配置');
+      const card=title?.closest('.ant-card');
+      if(!card) return;
+      if(title) title.textContent='模型与回复';
+      const panel=card.querySelector('[class*="_costPanel_"]');
+      if(!panel) return;
+      panel.classList.add('rea-model-reply');
+      const col=panel.querySelector('.ant-col-12');
+      if(col){
+        col.className=col.className.replace('ant-col-12','ant-col-24');
+        col.classList.add('rea-model-params');
+      }
+      const items=[...panel.querySelectorAll('.ant-form-item')];
+      const ctx=items.find(fi=>fi.textContent.includes('上下文长度'));
+      if(ctx){
+        const content=ctx.querySelector('.ant-form-item-control-input-content');
+        const slider=content?.querySelector('.ant-slider');
+        const current=slider?.querySelector('[role=slider]')?.getAttribute('aria-valuenow')||'10';
+        if(slider) slider.style.display='none';
+        const seg=el('div','rea-segmented');
+        ['1','10','20'].forEach(value=>{
+          const button=el('button','rea-segmented-item'+(value===current?' on':''),value);
+          button.type='button';
+          button.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));button.classList.add('on');};
+          seg.append(button);
+        });
+        content?.append(seg);
+      }
+      const textOnly=items.find(fi=>fi.textContent.includes('纯文本输出'));
+      if(textOnly) textOnly.classList.add('rea-switch-row');
+      if(col) col.append(replySettings());else panel.append(replySettings());
+    }
+    setupBasicCard();
+    setupModelReply();
+
     function replySettings(){
-      const section=el('section','rea-ac-section');
-      const heading=el('h2','','回复设置');heading.id='rea-ac-reply-title';
-      section.setAttribute('aria-labelledby',heading.id);
-      const head=el('div','rea-ac-head');head.append(heading);
-      const switchButton=el('button','ant-switch ant-switch-small css-vgijab');
+      const switchButton=el('button','ant-switch css-vgijab');
       switchButton.type='button';
       switchButton.setAttribute('role','switch');
       const handle=el('div','ant-switch-handle');
@@ -45627,12 +45720,11 @@ draw();
       }
       setSegmented(segmented);
       segmentedSwitch=switchButton;
-      const label=el('span','','智能分段回复');label.id='rea-ac-segmented-label';
+      const label=el('span','rea-switch-label','智能分段回复');label.id='rea-ac-segmented-label';
       switchButton.setAttribute('aria-labelledby',label.id);
-      const row=el('div','rea-ac-switch-row');
+      const row=el('div','rea-switch-row');
       row.append(label,switchButton);
-      section.append(head,row);
-      return section;
+      return row;
     }
 
     function makeSection(title,kind,items){
@@ -45785,7 +45877,7 @@ draw();
           :{...settings,overwrite:overwrite.value};
       };
     }
-    roleCard.after(replySettings(),makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
+    roleCard.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
 
     const nameItem=name.closest('.ant-form-item');
     const nameError=el('div','rea-ac-err');
@@ -45806,7 +45898,7 @@ draw();
       const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn,model:model||undefined}});
+          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
         complete.focus();
