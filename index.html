@@ -45353,6 +45353,9 @@ draw();
 .rea-model-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rea-model-price{font-size:12px;line-height:16px;color:#8F959E;font-variant-numeric:tabular-nums}
 .rea-model-empty{margin:8px 10px;color:#8F959E;font-size:13px}
+.rea-two-col{display:flex;align-items:flex-start;gap:24px;margin-bottom:24px}
+.rea-two-col-cell{flex:1 1 0;min-width:0}
+.rea-two-col .ant-card{margin-bottom:0}
 .rea-basic-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
 .rea-basic-desc{grid-column:1/-1}
 .rea-basic-select{width:100%;height:40px;padding:0 12px;border:1px solid #D9D9D9;border-radius:8px;background:#fff;font-family:inherit;font-size:14px;color:#1F2329;outline:none}
@@ -45705,8 +45708,25 @@ draw();
       if(textOnly) textOnly.classList.add('rea-switch-row');
       if(col) col.append(replySettings());else panel.append(replySettings());
     }
+    /* 角色设定与关联知识库并排一行，转人工和技能顺延到这一行下面。 */
+    function setupRoleKnowledgeRow(){
+      const roleTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='角色设定');
+      const roleCard=roleTitle?.closest('.ant-card');
+      const kbTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='关联知识库');
+      const kbCard=kbTitle?.closest('.ant-card');
+      if(!roleCard||!kbCard) return;
+      const oldRow=kbCard.closest('.ant-row');
+      const row=el('div','rea-two-col');
+      const left=el('div','rea-two-col-cell'), right=el('div','rea-two-col-cell');
+      row.append(left,right);
+      roleCard.parentElement.insertBefore(row,roleCard);
+      left.append(roleCard); right.append(kbCard);
+      if(oldRow&&oldRow!==row&&oldRow.classList.contains('ant-row')) oldRow.remove();
+      row.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
+    }
     setupBasicCard();
     setupModelReply();
+    setupRoleKnowledgeRow();
 
     function replySettings(){
       const switchButton=el('button','ant-switch css-vgijab');
@@ -45887,7 +45907,6 @@ draw();
           :{...settings,overwrite:overwrite.value};
       };
     }
-    roleCard.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
 
     const nameItem=name.closest('.ant-form-item');
     const nameError=el('div','rea-ac-err');
