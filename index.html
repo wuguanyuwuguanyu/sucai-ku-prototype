@@ -45312,6 +45312,8 @@ draw();
 .rea-ac-empty{margin:12px 0 0;color:#646A73;font-size:14px}
 .rea-ac-list{margin-top:12px}
 .rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 12px;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
+.rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) minmax(0,2fr) max-content}
+.rea-ac-num{min-width:24px;color:#646A73;font-size:12px;font-variant-numeric:tabular-nums}
 .rea-ac-row.rea-ac-columns{min-height:32px;background:#F7F8FA;color:#646A73;font-size:12px}
 .rea-ac-row small{display:block;margin-top:2px;color:#646A73;font-size:12px}
 .rea-ac-editor{margin-top:12px;padding:16px;background:#F7F8FA;border-inline-start:2px solid #1677FF}
@@ -45359,7 +45361,8 @@ draw();
   .rea-ac-section{padding:16px}
   .rea-ac-grid{grid-template-columns:minmax(0,1fr)}
   .rea-ac-row{grid-template-columns:minmax(0,1fr) max-content}
-  .rea-ac-row>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) max-content}
+  .rea-ac-summary{grid-column:1/-1;grid-row:2}
   .rea-ac-row.rea-ac-columns{display:none}
 }
 `;
@@ -45667,16 +45670,18 @@ draw();
         if(rule&&!items.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
         add.hidden=!rule&&items.length===Object.keys(skillNames).length;
         if(!items.length){list.append(el('p','rea-ac-empty',rule?'暂无转人工规则':'暂无技能'));return;}
-        const columns=el('div','rea-ac-row rea-ac-columns');
+        const columns=el('div','rea-ac-row rea-ac-columns'+(rule?' rea-ac-numered':''));
+        if(rule) columns.append(el('span','rea-ac-num','序号'));
         columns.append(el('span','',rule?'触发条件':'技能'),el('span','',rule?'判断依据':'使用场景'));
         list.append(columns);
         items.forEach((item,index)=>{
-          const row=el('div','rea-ac-row');
+          const row=el('div','rea-ac-row'+(rule?' rea-ac-numered':''));
+          if(rule) row.append(el('span','rea-ac-num',String(index+1)));
           const title=rule?(item.kind==='scene'?item.name:ruleNames[item.kind]):skillNames[item.kind];
           const identity=el('div');
           identity.append(el('strong','',title));
           if(!rule) identity.append(el('small','',(item.kind==='read'?'读取字段':'写入字段')+' · '+item.fields.join('、')));
-          const summary=el('div','',rule?(item.kind==='knowledge'?knowledgeCriteria:item.criteria):item.scene);
+          const summary=el('div','rea-ac-summary',rule?(item.kind==='knowledge'?knowledgeCriteria:item.criteria):item.scene);
           if(!rule) summary.append(el('small','',item.kind==='read'?item.timing:item.overwrite));
           const trigger=button(rule?'编辑规则':item.kind==='read'?'编辑读取设置':'编辑写入设置',()=>edit(index,trigger));
           if(rule) trigger.setAttribute('aria-label','编辑规则 '+title);
