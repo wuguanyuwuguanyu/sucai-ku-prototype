@@ -45383,20 +45383,18 @@ draw();
     const rules=saved.rules||[], skills=saved.skills||[];
     const ruleNames={human:'客户明确要求人工',scene:'命中指定场景',knowledge:'知识库没有有效答案'};
     const skillNames={read:'查看客户详情',write:'更新客户详情'};
-    const humanCriteria='客户明确要求真人客服、销售或顾问接手时转人工。客户明确拒绝转人工，或只是询问人工服务时间时继续回复。';
     const knowledgeCriteria='已关联知识库且完成检索，结果中没有有效答案。';
     const ruleTemplates=[
       {key:'human',label:'客户明确要求人工',hint:'客户点名要真人客服、销售或顾问接手',kind:'human',
-        criteria:humanCriteria,positive:'帮我找个销售聊聊。',negative:'别转人工，我只想问标准价。'},
+        name:'客户明确要求人工',
+        criteria:'客户明确要求真人客服、销售或顾问接手时转人工，比如「帮我找个销售聊聊」；客户明确拒绝转人工，或只是询问人工服务时间时继续回复，比如「别转人工，我只想问标准价」。'},
       {key:'negative',label:'客户消息包含明显负面情绪',hint:'客户表达明显不满、愤怒、辱骂或投诉',kind:'scene',
         name:'客户消息包含明显负面情绪',
-        criteria:'客户表达明显不满、愤怒、辱骂或投诉时转人工。只是催促、轻微抱怨或对流程不熟悉时继续回复。',
-        positive:'你们这算什么服务？太差了！',negative:'这个功能在哪看，我找了半天。',
+        criteria:'客户表达明显不满、愤怒、辱骂或投诉时转人工，比如「你们这算什么服务？太差了！」；只是催促、轻微抱怨或对流程不熟悉时继续回复，比如「这个功能在哪看，我找了半天」。',
         message:'抱歉给您带来不好的体验，我请同事马上跟进。'},
       {key:'discount',label:'客户申请额外折扣',hint:'客户议价或要求低于公开报价的价格',kind:'scene',
         name:'客户申请额外折扣',
-        criteria:'客户要求低于公开报价的折扣、特批价或议价时转人工。只问标准价或公开活动价时继续回复。',
-        positive:'今天签能给七折吗？',negative:'标准版多少钱？'},
+        criteria:'客户要求低于公开报价的折扣、特批价或议价时转人工，比如「今天签能给七折吗？」；只问标准价或公开活动价时继续回复，比如「标准版多少钱？」。'},
       {key:'knowledge',label:'知识库没有有效答案',hint:'已关联知识库，检索结果中没有有效答案',kind:'knowledge'},
       {key:'custom',label:'自定义规则',hint:'自己填写规则名称和判断说明',kind:'scene'}
     ];
@@ -45715,53 +45713,33 @@ draw();
         editor.append(el('h3','',caption),grid,error,actions);
         section.append(editor);
         active={problem};
-        editor.querySelector('select,input,textarea')?.focus();
+        editor.querySelector('.rea-ac-field:not([hidden]) input,.rea-ac-field:not([hidden]) textarea,.rea-ac-field:not([hidden]) select')?.focus();
       }
       render();
       return section;
     }
 
     function ruleFields(grid,item,problem){
-      const kind=select(ruleNames,item?.kind);
+      const semantic=item?.kind!=='knowledge';
+      const kind=item?.kind==='human'?'human':'scene';
       const scene=input(item?.name||'','例如：客户申请额外折扣');
-      const criteria=input('','写明什么情况转人工，什么情况继续回复。','textarea');
-      const positive=input('','例如：今天签能给七折吗？');
-      const negative=input('','例如：标准版多少钱？');
+      const criteria=input(item?.criteria||'','写明什么情况转人工，什么情况继续回复；可带上客户原话举例。','textarea');
       const message=input(item?.message||'','例如：我先请同事来处理。','textarea');
-      field(grid,'触发方式',kind);
-      const sceneRow=field(grid,'规则名称',scene);
-      const semantic=[
-        field(grid,'判断说明',criteria,true),
-        field(grid,'命中例句（选填）',positive),
-        field(grid,'排除例句（选填）',negative)
-      ];
+      const nameRow=field(grid,'规则名称',scene);
+      const criteriaRow=field(grid,'判断说明',criteria,true);
       const basis=el('div','rea-ac-wide',knowledgeCriteria);
       grid.append(basis);
       field(grid,'转接话术（选填）',message,true);
-      let previous=kind.value;
-      const drafts={human:{criteria:humanCriteria},scene:{},knowledge:{}};
-      if(item) drafts[item.kind]=item;
-      function refresh(){
-        const value=kind.value, draft=drafts[value];
-        sceneRow.hidden=value!=='scene';
-        basis.hidden=value!=='knowledge';
-        semantic.forEach(row=>{row.hidden=value==='knowledge';});
-        criteria.value=draft.criteria||'';
-        positive.value=draft.positive||'';
-        negative.value=draft.negative||'';
-        previous=value;
-      }
-      kind.addEventListener('change',()=>{
-        drafts[previous]={criteria:criteria.value,positive:positive.value,negative:negative.value};
-        refresh();
-      });
-      refresh();
+      nameRow.hidden=!semantic;
+      criteriaRow.hidden=!semantic;
+      basis.hidden=semantic;
       return ()=>{
-        const value=kind.value, title=scene.value.trim(), description=criteria.value.trim();
-        if(value==='scene'&&!title) return problem('请填写规则名称',scene);
-        if(value!=='knowledge'&&!description) return problem('请填写判断说明',criteria);
-        return {kind:value,name:value==='scene'?title:'',criteria:value==='knowledge'?'':description,
-          positive:positive.value.trim(),negative:negative.value.trim(),message:message.value.trim()};
+        const text=message.value.trim();
+        if(!semantic) return {kind:'knowledge',name:'',criteria:'',message:text};
+        const title=scene.value.trim(),description=criteria.value.trim();
+        if(!title) return problem('请填写规则名称',scene);
+        if(!description) return problem('请填写判断说明',criteria);
+        return {kind,name:title,criteria:description,message:text};
       };
     }
 
