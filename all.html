@@ -42217,7 +42217,7 @@ draw();
 }
 `;
 
-  /* 智能体列表：默认对话搭建，工作流使用画布。 */
+  /* 智能体列表：新建走标准表单，已有 Agent 与工作流各用原编辑器。 */
   function reaAgentEditor(){
     'use strict';
     var grid=document.querySelector('[class*="_agentGrid_"]');
@@ -42525,14 +42525,14 @@ draw();
       out.name=out.name||'新建数智员工';
       return out;
     }
-    /* 沿用 live 存储类型兼容旧记录，企业后台统一使用 Agent 编辑器。 */
+    /* 标准表单和既有 Agent 共用 live 存储类型。 */
     function kindOf(c){
       if(!c) return 'workflow';
       if(c.kind==='live') return 'live';
       if(c.kind==='workflow') return 'workflow';
       return (c.flow||c.scenario)?'workflow':'live';
     }
-    function kindLabel(c){return kindOf(c)==='live'?'Agent':'工作流';}
+    function kindLabel(c){return c.standardForm?'标准智能体':kindOf(c)==='live'?'Agent':'工作流';}
     function statusText(r){
       if(!r||!r.published) return '草稿';
       var dirty=JSON.stringify(r.draft)!==JSON.stringify(r.published);
@@ -42588,8 +42588,12 @@ draw();
       var r=demo.get(id);
       if(!r) return;
       var c=r.draft||r.published;
-      if(kindOf(c)==='live') openAgent(id,opener);
+      if(c.standardForm) openStandardForm(id);
+      else if(kindOf(c)==='live') openAgent(id,opener);
       else open(id,c,opener);
+    }
+    function openStandardForm(id){
+      parent.postMessage({reaPage:'智能体 · 创建',reaAgentEditId:id||''},'*');
     }
     Array.from(grid.children).forEach(function(card){
       var identity=card.querySelector('[class*="_agentIdCopy_"]');
@@ -42619,8 +42623,16 @@ draw();
       action.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();openCard();}});
     });
     if(createCard){
-      createCard.addEventListener('click',function(){openAgent(null,createCard);});
-      createCard.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openAgent(null,createCard);}});
+      createCard.addEventListener('click',function(){openStandardForm();});
+      createCard.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openStandardForm();}});
+    }
+    var headerActions=page.querySelector('.ant-page-header-heading-extra .yk-page-right-extra');
+    if(headerActions){
+      var createWorkflow=h('button','ant-btn css-vgijab ant-btn-default ant-btn-color-default ant-btn-variant-outlined','创建工作流');
+      createWorkflow.type='button';
+      createWorkflow.style.marginInlineEnd='8px';
+      createWorkflow.onclick=function(){openWorkflowCreate(createWorkflow);};
+      headerActions.prepend(createWorkflow);
     }
     /* Agent 的对话建议和右侧表单共用配置；试聊只在这份草稿上使用演示资料。 */
     function openAgent(id, opener){
@@ -42723,7 +42735,6 @@ draw();
         var status=r&&r.published?(teamText||(versions.length?'v'+r.version+' 已发布':'沿用原配置')):'未发布';
         title.append(h('span','agb-muted',status));
         var actions=h('div','agb-actions');
-        if(!id&&!settings)actions.append(button('工作流编排',function(){root.remove();openWorkflowCreate(opener);},'quiet'));
         if(settings||id)actions.append(
           button('版本记录',showVersions,'quiet'),
           button('保存草稿',function(){if(save())toast('草稿已保存');}),
@@ -43166,15 +43177,14 @@ draw();
         [['智能体名称',name],['描述',description]].forEach(function(pair){
           var label=h('label','agb-field',pair[0]);label.append(pair[1]);body.append(label);
         });
-      },['返回 Agent 搭建','创建'],function(i,close){
-        if(i===0){close();openAgent(null,opener);return;}
+      },['取消','创建'],function(i,close){
+        if(i===0){close();return;}
         if(!name.value.trim()){name.reportValidity();name.focus();return;}
         var c=demo.blank();c.kind='workflow';c.generated=false;c.flow=emptyFlow();
         c.name=name.value.trim();c.desc=description.value.trim();
         close();open(null,c,opener);
       });
-      dialog.addEventListener('cancel',function(){openAgent(null,opener);},{once:true});
-      dialog.querySelector('header button').onclick=function(){dialog.close();openAgent(null,opener);};
+      dialog.addEventListener('close',function(){if(opener.isConnected&&!studio)opener.focus();},{once:true});
     }
 
     /* ---------- 工作台 ---------- */
@@ -45288,52 +45298,335 @@ draw();
       + '})();';
   }
 
-  /* 智能体 · 创建（2026-12-02）：现网抓存页原样，只接名称/描述回显、返回与「完成创建」。
-     创建结果写进 AgentDemo（kind='live'），回列表后落到一张「标准智能体」卡；
-     名称是必填，空的就地标红并聚焦，不弹窗。 */
+  /* 智能体 · 创建：在角色设定之后补转人工和技能，配置仍写进 AgentDemo。 */
   var REA_AGENT_CREATE_CSS = `
 .rea-ac-err{color:#FF4D4F;font-size:12px;line-height:18px;margin-top:4px}
 .rea-ac-bad .ant-input-affix-wrapper,.rea-ac-bad .ant-input{border-color:#FF4D4F!important}
+.rea-ac-section{margin-bottom:16px;padding:16px 24px;background:#fff;border-top:1px solid #E5E8EF;color:#1F2329}
+.rea-ac-section [hidden]{display:none!important}
+.rea-ac-head,.rea-ac-actions,.rea-ac-book{display:flex;align-items:center;gap:8px}
+.rea-ac-head,.rea-ac-book{justify-content:space-between}
+.rea-ac-head h2,.rea-ac-editor h3{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.rea-ac-action.ant-btn{color:#1677FF}
+.rea-ac-add.ant-btn{background:#E6F4FF;border-color:transparent}
+.rea-ac-empty{margin:12px 0 0;color:#646A73;font-size:14px}
+.rea-ac-list{margin-top:12px}
+.rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 12px;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
+.rea-ac-row.rea-ac-columns{min-height:32px;background:#F7F8FA;color:#646A73;font-size:12px}
+.rea-ac-row small{display:block;margin-top:2px;color:#646A73;font-size:12px}
+.rea-ac-editor{margin-top:12px;padding:16px;background:#F7F8FA;border-inline-start:2px solid #1677FF}
+.rea-ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:12px}
+.rea-ac-field{display:grid;min-width:0;gap:4px;margin:0}
+.rea-ac-wide{grid-column:1/-1}
+.rea-ac-editor .ant-input{width:100%;min-height:32px}
+.rea-ac-editor fieldset{padding:0;border:0}
+.rea-ac-editor legend{margin-bottom:4px;font-size:14px}
+.rea-ac-options{display:flex;flex-wrap:wrap;gap:4px 16px}
+.rea-ac-options label{display:inline-flex;gap:6px;align-items:center}
+.rea-ac-options input{accent-color:#1677FF}
+.rea-ac-actions{justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
+.rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
+.rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
+.rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
+.rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
+@media(max-width:680px){
+  .rea-ac-section{padding:16px}
+  .rea-ac-grid{grid-template-columns:minmax(0,1fr)}
+  .rea-ac-row{grid-template-columns:minmax(0,1fr) max-content}
+  .rea-ac-row>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .rea-ac-row.rea-ac-columns{display:none}
+}
 `;
-  function reaAgentCreateJs(){
-    return '(function(){'
-      + 'var seed={};try{seed=JSON.parse(sessionStorage.getItem("yxz.agent-create-seed")||"{}")}catch(e){}'
-      + 'try{sessionStorage.removeItem("yxz.agent-create-seed")}catch(e){}'
-      + 'var name=document.getElementById("name"),desc=document.getElementById("description");'
-      + 'if(name&&seed.name)name.value=seed.name;'
-      + 'if(desc&&seed.desc)desc.value=seed.desc;'
-      + 'function count(){var c=document.querySelector(".ant-input-data-count");'
-        + 'if(c&&desc)c.textContent=desc.value.length+" / 200";}'
-      + 'if(desc){desc.addEventListener("input",count);count();}'
-      + 'function back(){parent.postMessage({reaPage:"智能体"},"*")}'
-      + 'var backBtn=document.querySelector("[class*=\\"_backButton_\\"]");'
-      + 'if(backBtn)backBtn.addEventListener("click",function(e){e.preventDefault();back()});'
-      + 'var create=null,cancel=null,bs=document.querySelectorAll(".ant-page-header-heading-extra .ant-btn");'
-      + 'for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||"").replace(/\\s+/g,"");'
-        + 'if(t==="完成创建")create=bs[i];else if(t==="取消")cancel=bs[i];}'
-      + 'if(cancel)cancel.addEventListener("click",function(e){e.preventDefault();back()});'
-      + 'if(!create)return;'
-      + 'if(seed.mode==="edit"){var pt=document.querySelector("[class*=\\"_pageTitle_\\"]");'
-        + 'if(pt)pt.textContent="编辑智能体";'
-        + 'var ps=create.querySelector("span");if(ps)ps.textContent="保存";else create.textContent="保存";}'
-      + 'function bad(){var box=name?name.closest(".ant-form-item"):null;if(!box)return;'
-        + 'box.classList.add("rea-ac-bad");var e=box.querySelector(".rea-ac-err");'
-        + 'if(!e){e=document.createElement("div");e.className="rea-ac-err";'
-        + 'e.textContent="请填写智能体名称";box.appendChild(e);}name.focus();}'
-      + 'if(name)name.addEventListener("input",function(){var box=name.closest(".ant-form-item");'
-        + 'if(box){box.classList.remove("rea-ac-bad");var e=box.querySelector(".rea-ac-err");if(e)e.remove();}});'
-      + 'create.addEventListener("click",function(e){'
-        + 'e.preventDefault();e.stopPropagation();'
-        + 'var n=(name&&name.value||"").trim();if(!n){bad();return;}'
-        + 'var d=(desc&&desc.value||"").trim();'
-        + 'var cfg=window.AgentDemo.blank();cfg.kind="live";cfg.name=n;cfg.desc=d;cfg.teams=[];'
-        + 'try{window.AgentDemo.save(seed.mode==="edit"&&seed.id?seed.id:null,"enterprise",cfg);}'
-        + 'catch(err){console.error(err);return;}'
-        + 'parent.postMessage({reaPage:"智能体"},"*");'
-      + '},true);'
-    + '})();';
-  }
+  function reaAgentCreateForm(id){
+    const demo=window.AgentDemo;
+    const name=document.getElementById('name'), desc=document.getElementById('description');
+    const prompt=document.getElementById('prompt'), form=name?.closest('form');
+    const header=[...document.querySelectorAll('.ant-page-header-heading-extra .ant-btn')];
+    const headerButton=text=>header.find(button=>button.textContent.replace(/\s+/g,'')===text);
+    const complete=headerButton('完成创建');
+    if(!form||!desc||!prompt||!complete||!demo) return;
+    const cardFor=title=>[...form.querySelectorAll('.ant-card-head-title')].find(head=>head.textContent.trim()===title)?.closest('.ant-card');
+    const roleCard=cardFor('角色设定'), kbCard=cardFor('关联知识库');
+    const kbPicker=kbCard?.querySelector('.ant-card-extra button');
+    const kbList=kbCard?.querySelector('.ant-card-body')?.firstElementChild;
+    if(!roleCard||!kbPicker||!kbList) return;
 
+    const existing=demo.get(id);
+    const config=existing?.draft||demo.blank();
+    const saved=config.standardForm||{};
+    const rules=saved.rules||[], skills=saved.skills||[];
+    const ruleNames={human:'客户明确要求人工',scene:'命中指定场景',knowledge:'知识库没有有效答案'};
+    const skillNames={read:'查看客户详情',write:'更新客户详情'};
+    const humanCriteria='客户明确要求真人客服、销售或顾问接手时转人工。客户明确拒绝转人工，或只是询问人工服务时间时继续回复。';
+    const knowledgeCriteria='已关联知识库且完成检索，结果中没有有效答案。';
+    let knowledgeBase=saved.knowledgeBase||'';
+    let active=null;
+
+    function el(tag,className='',text=''){
+      const node=document.createElement(tag);
+      if(className) node.className=className;
+      if(text) node.textContent=text;
+      return node;
+    }
+    function button(label,action,className=''){
+      const item=el('button','ant-btn css-vgijab ant-btn-text ant-btn-variant-text rea-ac-action '+className,label);
+      item.type='button';
+      item.onclick=action;
+      return item;
+    }
+    function input(value='',placeholder='',type='input'){
+      const node=el(type,'ant-input css-vgijab ant-input-outlined');
+      node.value=value;
+      node.placeholder=placeholder;
+      if(type==='textarea') node.rows=3;
+      return node;
+    }
+    function select(options,value){
+      const node=el('select','ant-input css-vgijab ant-input-outlined');
+      Object.entries(options).forEach(([key,label])=>{const option=el('option','',label);option.value=key;node.append(option);});
+      if(value!==undefined) node.value=value;
+      return node;
+    }
+    function sameOptions(values){return Object.fromEntries(values.map(value=>[value,value]));}
+    function field(grid,label,control,wide=false){
+      const row=el('label','rea-ac-field'+(wide?' rea-ac-wide':''));
+      row.append(el('span','',label),control);
+      grid.append(row);
+      return row;
+    }
+    function back(event){
+      event?.preventDefault();
+      parent.postMessage({reaPage:'智能体'},'*');
+    }
+    document.querySelector('[class*="_backButton_"]')?.addEventListener('click',back);
+    headerButton('取消')?.addEventListener('click',back);
+    if(existing){
+      name.value=config.name;
+      desc.value=config.desc||'';
+      if(typeof config.role==='string') prompt.value=config.role;
+      const title=document.querySelector('[class*="_pageTitle_"]');
+      if(title) title.textContent='编辑智能体';
+      (complete.querySelector('span')||complete).textContent='保存';
+    }
+    function count(){
+      const counter=desc.closest('.ant-form-item')?.querySelector('.ant-input-data-count');
+      if(counter) counter.textContent=desc.value.length+' / 200';
+    }
+    desc.addEventListener('input',count);
+    count();
+
+    /* 快照只抓到知识库空态。这里接上原按钮，让无答案转人工规则可在原型里验证。 */
+    const emptyKnowledge=kbList.firstElementChild;
+    const knowledgeError=el('div','rea-ac-err');
+    knowledgeError.setAttribute('role','alert');
+    kbList.after(knowledgeError);
+    function renderKnowledge(){
+      kbList.replaceChildren();
+      if(knowledgeBase){
+        const row=el('div','rea-ac-book');
+        row.append(el('span','',knowledgeBase),button('移除',()=>{knowledgeBase='';renderKnowledge();}));
+        kbList.append(row);
+      }else if(emptyKnowledge) kbList.append(emptyKnowledge);
+      knowledgeError.textContent='';
+    }
+    kbPicker.addEventListener('click',()=>{
+      const dialog=el('dialog','rea-ac-knowledge-dialog');
+      const title=el('h2','','选择知识库');title.id='rea-ac-knowledge-title';
+      dialog.setAttribute('aria-labelledby',title.id);
+      const options=el('div','rea-ac-grid'), actions=el('div','rea-ac-actions');
+      const choice=select({'':'未关联','默认文件夹':'默认文件夹'},knowledgeBase);
+      field(options,'知识库',choice,true);
+      actions.append(button('取消',()=>dialog.close()),button('确定',()=>{
+        knowledgeBase=choice.value;
+        renderKnowledge();
+        dialog.close();
+      },'rea-ac-add'));
+      dialog.append(title,options,actions);
+      dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    renderKnowledge();
+
+    function makeSection(title,kind,items){
+      const rule=kind==='rule';
+      const section=el('section','rea-ac-section');
+      const heading=el('h2','',title), head=el('div','rea-ac-head');
+      heading.id='rea-ac-'+kind+'-title';
+      section.setAttribute('aria-labelledby',heading.id);
+      const list=el('div','rea-ac-list');
+      const add=button(rule?'＋ 添加规则':'＋ 添加技能',()=>edit(-1,add),'rea-ac-add');
+      head.append(heading,add);
+      section.append(head,list);
+      function render(){
+        list.replaceChildren();
+        if(rule&&!items.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
+        add.hidden=!rule&&items.length===Object.keys(skillNames).length;
+        if(!items.length){list.append(el('p','rea-ac-empty',rule?'暂无转人工规则':'暂无技能'));return;}
+        const columns=el('div','rea-ac-row rea-ac-columns');
+        columns.append(el('span','',rule?'触发条件':'技能'),el('span','',rule?'判断依据':'使用场景'));
+        list.append(columns);
+        items.forEach((item,index)=>{
+          const row=el('div','rea-ac-row');
+          const title=rule?(item.kind==='scene'?item.name:ruleNames[item.kind]):skillNames[item.kind];
+          const identity=el('div');
+          identity.append(el('strong','',title));
+          if(!rule) identity.append(el('small','',(item.kind==='read'?'读取字段':'写入字段')+' · '+item.fields.join('、')));
+          const summary=el('div','',rule?(item.kind==='knowledge'?knowledgeCriteria:item.criteria):item.scene);
+          if(!rule) summary.append(el('small','',item.kind==='read'?item.timing:item.overwrite));
+          const trigger=button(rule?'编辑规则':item.kind==='read'?'编辑读取设置':'编辑写入设置',()=>edit(index,trigger));
+          if(rule) trigger.setAttribute('aria-label','编辑规则 '+title);
+          row.append(identity,summary,trigger);
+          list.append(row);
+        });
+      }
+      function edit(index,opener){
+        if(active){active.problem('请先保存或取消正在编辑的配置');return;}
+        const item=items[index];
+        const editor=el('div','rea-ac-editor'), grid=el('div','rea-ac-grid'), error=el('div','rea-ac-err'), actions=el('div','rea-ac-actions');
+        error.setAttribute('role','alert');
+        function problem(message,control){
+          error.textContent=message;
+          (control||editor.querySelector('select,input,textarea'))?.focus();
+          return null;
+        }
+        function close(changed){
+          active=null;
+          editor.remove();
+          if(changed) render();
+          (opener.isConnected&&!opener.hidden?opener:(!add.hidden?add:list.querySelector('button')))?.focus();
+        }
+        const read=rule?ruleFields(grid,item,problem):skillFields(grid,item,items,problem);
+        if(item) actions.append(button(rule?'删除规则':'移除技能',()=>{items.splice(index,1);close(true);},'rea-ac-remove'));
+        actions.append(button('取消',()=>close(false)),button(rule?'保存规则':'保存技能',()=>{
+          const next=read();
+          if(!next) return;
+          if(index===-1) items.push(next);else items[index]=next;
+          close(true);
+        },'rea-ac-add'));
+        const caption=rule?(item?'编辑转人工规则':'添加转人工规则'):(item?skillNames[item.kind]:'添加技能');
+        editor.append(el('h3','',caption),grid,error,actions);
+        section.append(editor);
+        active={problem};
+        editor.querySelector('select,input,textarea')?.focus();
+      }
+      render();
+      return section;
+    }
+
+    function ruleFields(grid,item,problem){
+      const kind=select(ruleNames,item?.kind);
+      const scene=input(item?.name||'','例如：客户申请额外折扣');
+      const criteria=input('','写明什么情况转人工，什么情况继续回复。','textarea');
+      const positive=input('','例如：今天签能给七折吗？');
+      const negative=input('','例如：标准版多少钱？');
+      const message=input(item?.message||'','例如：我先请同事来处理。','textarea');
+      field(grid,'触发方式',kind);
+      const sceneRow=field(grid,'规则名称',scene);
+      const semantic=[
+        field(grid,'判断说明',criteria,true),
+        field(grid,'命中例句（选填）',positive),
+        field(grid,'排除例句（选填）',negative)
+      ];
+      const basis=el('div','rea-ac-wide',knowledgeCriteria);
+      grid.append(basis);
+      field(grid,'转接话术（选填）',message,true);
+      let previous=kind.value;
+      const drafts={human:{criteria:humanCriteria},scene:{},knowledge:{}};
+      if(item) drafts[item.kind]=item;
+      function refresh(){
+        const value=kind.value, draft=drafts[value];
+        sceneRow.hidden=value!=='scene';
+        basis.hidden=value!=='knowledge';
+        semantic.forEach(row=>{row.hidden=value==='knowledge';});
+        criteria.value=draft.criteria||'';
+        positive.value=draft.positive||'';
+        negative.value=draft.negative||'';
+        previous=value;
+      }
+      kind.addEventListener('change',()=>{
+        drafts[previous]={criteria:criteria.value,positive:positive.value,negative:negative.value};
+        refresh();
+      });
+      refresh();
+      return ()=>{
+        const value=kind.value, title=scene.value.trim(), description=criteria.value.trim();
+        if(value==='scene'&&!title) return problem('请填写规则名称',scene);
+        if(value!=='knowledge'&&!description) return problem('请填写判断说明',criteria);
+        return {kind:value,name:value==='scene'?title:'',criteria:value==='knowledge'?'':description,
+          positive:positive.value.trim(),negative:negative.value.trim(),message:message.value.trim()};
+      };
+    }
+
+    function skillFields(grid,item,items,problem){
+      const choices=Object.fromEntries(Object.entries(skillNames).filter(([key])=>!items.some(skill=>skill.kind===key)));
+      const kind=item?null:select(choices);
+      const scene=input(item?.scene||'');
+      const timing=select(sameOptions(['按需查询','命中场景时必查']),item?.timing);
+      const overwrite=select(sameOptions(['只补录空字段','允许明确纠正后覆盖']),item?.overwrite);
+      const missing=select(sameOptions(['询问客户','转人工']),item?.missing);
+      const failure=select(sameOptions(['说明暂时无法查询','转人工']),item?.failure);
+      if(kind) field(grid,'选择技能',kind);
+      field(grid,'使用场景',scene,!kind);
+      const readRows=[field(grid,'调用时机',timing),field(grid,'字段为空时',missing),field(grid,'查询失败时',failure)];
+      const writeRow=field(grid,'写入条件',overwrite);
+      const fieldset=el('fieldset','rea-ac-field rea-ac-wide'), legend=el('legend'), checks=el('div','rea-ac-options');
+      const fields=['门店数','行业','所在地区'].map(key=>{
+        const label=el('label'), box=el('input');box.type='checkbox';box.value=key;box.checked=!!item?.fields.includes(key);
+        label.append(box,document.createTextNode(key));checks.append(label);return box;
+      });
+      fieldset.append(legend,checks);grid.append(fieldset);
+      const kindValue=()=>item?.kind||kind.value;
+      function refresh(){
+        const read=kindValue()==='read';
+        readRows.forEach(row=>{row.hidden=!read;});
+        writeRow.hidden=read;
+        legend.textContent=read?'允许读取字段':'允许写入字段';
+        scene.placeholder=read?'例如：客户询问产品选型时查询门店数':'例如：客户明确提供或纠正当前门店数';
+      }
+      kind?.addEventListener('change',refresh);
+      refresh();
+      return ()=>{
+        const value=kindValue(), useWhen=scene.value.trim(), selected=fields.filter(box=>box.checked).map(box=>box.value);
+        if(!useWhen) return problem('请填写使用场景',scene);
+        if(!selected.length) return problem('请至少选择一个字段',fields[0]);
+        const settings={kind:value,scene:useWhen,fields:selected};
+        return value==='read'?{...settings,timing:timing.value,missing:missing.value,failure:failure.value}
+          :{...settings,overwrite:overwrite.value};
+      };
+    }
+    roleCard.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
+
+    const nameItem=name.closest('.ant-form-item');
+    const nameError=el('div','rea-ac-err');
+    nameError.setAttribute('role','alert');
+    nameItem.append(nameError);
+    name.addEventListener('input',()=>{nameError.textContent='';nameItem.classList.remove('rea-ac-bad');});
+    function save(event){
+      event.preventDefault();
+      event.stopPropagation();
+      const title=name.value.trim();
+      if(!title){nameError.textContent='请填写智能体名称';nameItem.classList.add('rea-ac-bad');name.focus();return;}
+      if(active){active.problem('请先保存或取消正在编辑的配置');return;}
+      if(!knowledgeBase&&rules.some(rule=>rule.kind==='knowledge')){
+        knowledgeError.textContent='请关联知识库，或删除「知识库没有有效答案」规则。';
+        kbPicker.focus();
+        return;
+      }
+      try{
+        demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
+          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase}});
+      }catch(error){
+        nameError.textContent='保存失败，请重试';
+        complete.focus();
+        return;
+      }
+      back();
+    }
+    complete.addEventListener('click',save,true);
+    form.addEventListener('submit',save);
+  }
   /* 大众点评互动 · 新建（2026-11-24）：评论区之后插一段可增减的「点评页其他必填项」。
      表单项沿用快照那套 .ant-form-item 结构，样式只补这一段的零件；载体文件不动。 */
   var REA_DP_CSS = `
@@ -46088,7 +46381,7 @@ draw();
     '智能体 · 阿里百炼': { js: function(){ return reaDseJs('智能体 · 阿里百炼'); } },
     '智能体 · 调用日志': { js: function(){ return reaDseJs('智能体 · 调用日志'); } },
     '智能体 · 创建自有机器人': { js: function(){ return reaDseJs('智能体 · 创建自有机器人'); } },
-    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return reaAgentCreateJs(); } }
+    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return '('+reaAgentCreateForm.toString()+')('+reaJson(reaAgentEditId)+');'; } }
   };
 
   /* 把被覆盖页的正文区（contentStart..contentEnd，构建脚本给出的那道缝）换成它登记表里那个载体的内容。
@@ -47163,6 +47456,7 @@ draw();
     {id:'xhtpl2',name:'美妆测评',creator:'雅楠002',updated:'2026-11-21 15:10',cfg:{industry:'粉底\n护肤',fwords:'好用吗、求链接',publish:'15日内',commentTime:'7日内',sex:'女',fans:'大于500人',limit:'1000',send:'回复评论',msgtype:'AI仿写',fixed:'',copy:'参考这条笔记的语气',identity:'员工个人号',style:'幽默活泼',cycle:'单次任务'}}
   ];
   var reaXhOpMode = '', reaXhOpTpl = null, reaXhOpSeed = null;
+  var reaAgentEditId = '';
 
   /* 从某页的 rest 里读出它侧栏当前的二级分类名（读不到就返回空串） */
   function reaCatOf(rest){
@@ -47789,6 +48083,7 @@ document.addEventListener('click',function(event){
     if (d.reaMbState){ reaMbState = d.reaMbState; }
     if (d.reaMatLibScroll){ reaMatLibState = d.reaMatLibScroll; }
     var name = d.reaPage;
+    if (name === '智能体 · 创建') reaAgentEditId = d.reaAgentEditId || '';
     /* AI托管看板 ↔ 托管工作日志：窗口与预选（员工／类型）在这一条消息里带走 */
     if (name === REA_HOST_PAGE || name === REA_HOST_LOG){
       if (d.reaWin) reaHostWinSel = d.reaWin;
