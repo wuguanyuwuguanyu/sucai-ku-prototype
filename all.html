@@ -45267,6 +45267,7 @@ draw();
 .rea-model-params>.ant-form-item{margin-bottom:0}
 .rea-model-params>.ant-form-item:nth-child(3),.rea-model-params>.rea-switch-row{grid-column:1/-1}
 .rea-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #E5E8EF;font-size:14px;color:#1F2329}
+.rea-switch-row.rea-switch-row-flat{border-top:0}
 .ant-form-item.rea-switch-row{display:block;padding:14px 0;border-top:1px solid #E5E8EF}
 .ant-form-item.rea-switch-row>.ant-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap}
 .ant-form-item.rea-switch-row .ant-form-item-label{flex:1 1 auto;max-width:none;padding:0}
@@ -45613,7 +45614,9 @@ draw();
       const title=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='模型配置');
       const card=title?.closest('.ant-card');
       if(!card) return;
-      if(title) title.textContent='模型与回复';
+      const titleText=title?.querySelector('[class*="_sectionTitle_"]');
+      if(titleText) titleText.textContent='模型与回复';
+      else if(title) title.textContent='模型与回复';
       const panel=card.querySelector('[class*="_costPanel_"]');
       if(!panel) return;
       panel.classList.add('rea-model-reply');
@@ -45681,7 +45684,7 @@ draw();
       switchButton.setAttribute('role','switch');
       const handle=el('div','ant-switch-handle');
       const inner=el('span','ant-switch-inner');
-      inner.append(el('span','ant-switch-inner-checked'),el('span','ant-switch-inner-unchecked'));
+      inner.append(el('span','ant-switch-inner-checked','开启'),el('span','ant-switch-inner-unchecked','关闭'));
       switchButton.append(handle,inner);
       function setSegmented(value){
         segmented=!!value;
@@ -45692,7 +45695,7 @@ draw();
       segmentedSwitch=switchButton;
       const label=el('span','rea-switch-label','智能分段回复');label.id='rea-ac-segmented-label';
       switchButton.setAttribute('aria-labelledby',label.id);
-      const row=el('div','rea-switch-row');
+      const row=el('div','rea-switch-row rea-switch-row-flat');
       row.append(label,switchButton);
       return row;
     }
