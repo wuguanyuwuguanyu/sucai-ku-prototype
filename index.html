@@ -42217,8 +42217,10 @@ draw();
 }
 `;
 
+  const REA_AGENT_BOOKS={equipment:'设备选型手册',pricing:'标准报价与活动',service:'安装与售后手册'};
+
   /* 智能体列表：新建走标准表单，已有 Agent 与工作流各用原编辑器。 */
-  function reaAgentEditor(){
+  function reaAgentEditor(books){
     'use strict';
     var grid=document.querySelector('[class*="_agentGrid_"]');
     var page=grid&&grid.closest('.ant-pro-page-container');
@@ -42475,6 +42477,49 @@ draw();
         if(existing) demo.publish(id,'enterprise',customerServiceConfig());
         else demo.seed(id,'enterprise',customerServiceConfig());
       }
+    }
+    function seedEquipmentAdvisor(){
+      const id='demo-equipment-advisor';
+      if(demo.get(id)) return;
+      const text=value=>({text:value});
+      const read=(...fields)=>({tool:'read',fields});
+      const write=(fields,overwrite)=>({tool:'write',fields,overwrite});
+      const search=knowledgeBase=>({tool:'knowledge',knowledgeBase});
+      demo.save(id,'enterprise',{
+        ...demo.blank(),kind:'live',name:'连锁门店设备顾问',
+        desc:'示例 · 为连锁门店提供设备选型、标准报价和安装售后咨询，按客户确认的信息维护档案。',
+        role:'你是连锁门店设备顾问。先理解客户本轮要解决的事，可以同时办理资料维护、选型、报价和售后咨询。用客户确认的资料作为背景，回答时优先使用对应知识库。缺信息时只追问当前需要的字段。标准价、安装范围和售后政策以资料为准。拿到更新回执后才确认已更新。遇到需要转人工的情况，按配置交接。',
+        knowledge:true,
+        standardForm:{business:'通用',knowledgeBases:Object.values(books),rules:[
+          {kind:'human',name:'客户明确要求人工',criteria:'客户明确要求真人客服、销售或工程师接手时转人工。只询问人工服务时间，或说「不用转人工」时继续办理。',message:'好的，已帮您转给人工同事，您可以继续在这里留言。'},
+          {kind:'scene',name:'申请特价或合同条款',criteria:'客户要求额外折扣、定制报价、账期或修改合同条款时转人工。询问标准价格、已公开的活动或常规开票方式时继续处理。',message:'这项需要销售同事按您的采购情况核对，已帮您转接。'},
+          {kind:'scene',name:'设备故障影响营业',criteria:'客户明确表示设备故障已导致门店停业、无法收银，或同一故障报修后仍未解决时转人工。日常安装咨询或一般设置问题继续按手册回答。',message:'了解，这已经影响到门店营业。我已转给售后同事跟进，您可以补充受影响的门店和故障提示。'},
+          {kind:'scene',name:'正式投诉或争议',criteria:'客户明确要投诉、要求赔偿，或对已处理的售后结果提出明确争议时转人工。单纯催问进度或反馈操作不便时继续处理。',message:'给您带来的不便我们会跟进，已帮您转给负责处理的同事。'},
+          {kind:'knowledge',name:'',criteria:'',message:'这项细节我需要请同事核实，已帮您转接。您可以把设备型号和具体问题留在这里。'}
+        ],skills:[
+          {id:'equipment-update-profile',name:'维护客户档案',trigger:'客户明确提供、确认或纠正本公司的门店数、行业或所在地区时触发。转述他人情况、假设开店、单独寒暄或致谢时跳过。',steps:[
+            text('提取客户确认的字段和原话，调用'),read('门店数','行业','所在地区'),
+            text('比对旧值。行业为空且客户明确提供时，调用'),write(['行业'],'只补录空字段'),
+            text('。门店数或所在地区为空，或客户明确纠正了旧值时，调用'),write(['门店数','所在地区'],'允许明确纠正后覆盖'),
+            text('。同值跳过，资料矛盾时只核对有歧义的字段。按实际更新回执回复。')
+          ]},
+          {id:'equipment-recommend',name:'推荐设备与版本',trigger:'客户问设备或版本怎么选，或要求按自己的门店数量、行业、地区推荐。只问价格时由报价技能处理。',steps:[
+            text('使用客户本轮已确认的情况，需要补足选型背景时，调用'),read('门店数','行业','所在地区'),
+            text('。以门店数、行业、地区和业务诉求调用'),search(books.equipment),
+            text('。给出适用版本和理由。缺少会影响选型的条件时只追问该项。')
+          ]},
+          {id:'equipment-quote',name:'查询标准报价和活动',trigger:'客户问标准价格、公开促销或报价包含什么时触发。只问选型时跳过，索要特价交转人工规则处理。',steps:[
+            text('版本和数量在本轮已明确时直接检索。需要确认门店规模时，调用'),read('门店数'),
+            text('。按版本、数量和客户所问活动调用'),search(books.pricing),
+            text('。说明有依据的价格、计费单位和公开活动条件。缺少决定价格的信息时先问清。')
+          ]},
+          {id:'equipment-support',name:'安装与售后咨询',trigger:'客户问是否覆盖上门安装、安装前要准备什么、保修范围或如何排查一般故障。影响营业的故障或投诉交转人工规则处理。',steps:[
+            text('只有上门服务需要确认城市且本轮未给出时，调用'),read('所在地区'),
+            text('。按设备型号、问题及适用地区查询'),search(books.service),
+            text('。说明已核实的安排或排查步骤。资料没有覆盖具体情形时按无答案转人工规则处理。')
+          ]}
+        ]}
+      });
     }
     function normalize(c){
       var out=Object.assign(demo.blank(),c||{});
@@ -45237,6 +45282,7 @@ draw();
     }
 
     seedCustomerService();
+    seedEquipmentAdvisor();
     refresh();
   }
 
@@ -45409,7 +45455,7 @@ draw();
   .rea-ac-row.rea-ac-columns{display:none}
 }
 `;
-  function reaAgentCreateForm(id){
+  function reaAgentCreateForm(id,books){
     const demo=window.AgentDemo;
     const name=document.getElementById('name'), desc=document.getElementById('description');
     const prompt=document.getElementById('prompt'), form=name?.closest('form');
@@ -45447,7 +45493,7 @@ draw();
       {key:'knowledge',label:'知识库没有有效答案',hint:'已关联知识库，检索结果中没有有效答案',kind:'knowledge'},
       {key:'custom',label:'自定义规则',hint:'自己填写规则名称和判断说明',kind:'scene'}
     ];
-    let knowledgeBase=saved.knowledgeBase||'';
+    let knowledgeBases=saved.knowledgeBases??(saved.knowledgeBase?[saved.knowledgeBase]:[]);
     let segmented=!!saved.segmented;
     let segmentedSwitch=null;
     let model=saved.model||'';
@@ -45514,11 +45560,17 @@ draw();
     kbList.after(knowledgeError);
     function renderKnowledge(){
       kbList.replaceChildren();
-      if(knowledgeBase){
+      for(const book of knowledgeBases){
         const row=el('div','rea-ac-book');
-        row.append(el('span','',knowledgeBase),button('移除',()=>{knowledgeBase='';renderKnowledge();}));
+        const remove=button('移除',()=>{
+          knowledgeBases=knowledgeBases.filter(value=>value!==book);
+          renderKnowledge();
+        });
+        remove.setAttribute('aria-label','移除知识库 '+book);
+        row.append(el('span','',book),remove);
         kbList.append(row);
-      }else if(emptyKnowledge) kbList.append(emptyKnowledge);
+      }
+      if(!knowledgeBases.length&&emptyKnowledge) kbList.append(emptyKnowledge);
       knowledgeError.textContent='';
     }
     kbPicker.addEventListener('click',()=>{
@@ -45526,10 +45578,14 @@ draw();
       const title=el('h2','','选择知识库');title.id='rea-ac-knowledge-title';
       dialog.setAttribute('aria-labelledby',title.id);
       const options=el('div','rea-ac-grid'), actions=el('div','rea-ac-actions');
-      const choice=select({'':'未关联','默认文件夹':'默认文件夹'},knowledgeBase);
-      field(options,'知识库',choice,true);
+      const choices=[...new Set(['默认文件夹',...Object.values(books),...knowledgeBases])].map(book=>{
+        const choice=el('input');choice.type='checkbox';choice.value=book;choice.checked=knowledgeBases.includes(book);
+        const label=el('label','rea-ac-book');label.append(el('span','',book),choice);
+        options.append(label);
+        return choice;
+      });
       actions.append(button('取消',()=>dialog.close()),button('确定',()=>{
-        knowledgeBase=choice.value;
+        knowledgeBases=choices.filter(choice=>choice.checked).map(choice=>choice.value);
         renderKnowledge();
         dialog.close();
       },'rea-ac-add'));
@@ -46045,8 +46101,8 @@ draw();
           issue.textContent='';
           fields=[];policy=null;book=null;
           if(kind.value==='knowledge'){
-            book=select({'':'请选择知识库',...(knowledgeBase?{[knowledgeBase]:knowledgeBase}:{})},
-              ref?.knowledgeBase===knowledgeBase?knowledgeBase:'');
+            book=select({'':'请选择知识库',...sameOptions(knowledgeBases)},
+              knowledgeBases.includes(ref?.knowledgeBase)?ref.knowledgeBase:'');
             field(settings,'知识库',book);
           }else{
             const set=el('fieldset');
@@ -46069,7 +46125,7 @@ draw();
         }
         function apply(){
           const tool=kind.value, selected=fields.filter(choice=>choice.checked).map(choice=>choice.value);
-          if(tool==='knowledge'&&!book.value){issue.textContent=knowledgeBase?'请选择知识库':'请先在主表单关联知识库';book.focus();return;}
+          if(tool==='knowledge'&&!book.value){issue.textContent=knowledgeBases.length?'请选择知识库':'请先在主表单关联知识库';book.focus();return;}
           if(tool!=='knowledge'&&!selected.length){issue.textContent='请至少选择一个字段';fields[0].focus();return;}
           const reference=tool===ref?.tool?{...ref,tool}:{tool};
           if(tool==='knowledge') reference.knowledgeBase=book.value;
@@ -46157,12 +46213,12 @@ draw();
       const title=name.value.trim();
       if(!title){nameError.textContent='请填写智能体名称';nameItem.classList.add('rea-ac-bad');name.focus();return;}
       if(active){active.problem('请先保存或取消正在编辑的配置');return;}
-      if(!knowledgeBase&&rules.some(rule=>rule.kind==='knowledge')){
+      if(!knowledgeBases.length&&rules.some(rule=>rule.kind==='knowledge')){
         knowledgeError.textContent='请关联知识库，或删除「知识库没有有效答案」规则。';
         kbPicker.focus();
         return;
       }
-      if(skills.some(skill=>skill.steps.some(step=>step.tool==='knowledge'&&step.knowledgeBase!==knowledgeBase))){
+      if(skills.some(skill=>skill.steps.some(step=>step.tool==='knowledge'&&!knowledgeBases.includes(step.knowledgeBase)))){
         knowledgeError.textContent='有技能引用了未关联的知识库，请重新关联或移除该工具。';
         kbPicker.focus();
         return;
@@ -46170,7 +46226,7 @@ draw();
       const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:!!knowledgeBase,standardForm:{rules,skills,knowledgeBase,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
+          knowledge:knowledgeBases.length>0,standardForm:{rules,skills,knowledgeBases,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
         complete.focus();
@@ -46930,12 +46986,12 @@ draw();
     '知识库 · 新建': { js: function(){ return reaDseJs('知识库 · 新建'); } },
     '知识库 · 操作日志（全局）': { js: function(){ return reaDseJs('知识库 · 操作日志（全局）'); } },
     '知识库 · 任务中心': { js: function(){ return reaDseJs('知识库 · 任务中心'); } },
-    '智能体': { css: REA_AGENT_CSS, js: function(){ return reaDseJs('智能体')+';('+reaAgentEditor.toString()+')();'; } },
+    '智能体': { css: REA_AGENT_CSS, js: function(){ return reaDseJs('智能体')+';('+reaAgentEditor.toString()+')('+reaJson(REA_AGENT_BOOKS)+');'; } },
     '智能体 · 自有机器人': { js: function(){ return reaDseJs('智能体 · 自有机器人'); } },
     '智能体 · 阿里百炼': { js: function(){ return reaDseJs('智能体 · 阿里百炼'); } },
     '智能体 · 调用日志': { js: function(){ return reaDseJs('智能体 · 调用日志'); } },
     '智能体 · 创建自有机器人': { js: function(){ return reaDseJs('智能体 · 创建自有机器人'); } },
-    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return '('+reaAgentCreateForm.toString()+')('+reaJson(reaAgentEditId)+');'; } }
+    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return '('+reaAgentCreateForm.toString()+')('+reaJson(reaAgentEditId)+','+reaJson(REA_AGENT_BOOKS)+');'; } }
   };
 
   /* 把被覆盖页的正文区（contentStart..contentEnd，构建脚本给出的那道缝）换成它登记表里那个载体的内容。
