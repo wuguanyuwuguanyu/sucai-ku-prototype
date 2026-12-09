@@ -2116,11 +2116,8 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
   padding:3px 2px;font:inherit;font-size:12.6px;font-weight:500;color:#466DAD;cursor:pointer;border-radius:8px}
 .hva-doing-set:active{background:rgba(70,109,173,.1)}
 .hva-doing-set svg{flex:none;margin-top:1px}
-.hva-doing-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin-top:9px}
-.hva-doing-scroll::-webkit-scrollbar{display:none}
 /* 能力卡：两列、白卡、图标＋名字。图标块与工具页 .ht-sq 同一套配色（HT_PAL），
    同一条能力在工具页与这里长得一样，人不用重新认。 */
-.hva-doing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;padding-bottom:12px}
 .hva-doing-item{display:flex;align-items:center;gap:9px;height:49.4px;min-width:0;padding:0 8px 0 11px;
   border-radius:13px;background:#fff;
   box-shadow:0 6px 14px -14px rgba(40,70,150,.8),inset 0 0 0 1px rgba(214,225,247,.85)}
@@ -2128,36 +2125,24 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
   display:flex;align-items:center;justify-content:center;color:#fff}
 .hva-doing-nm{min-width:0;font-size:14px;font-weight:500;line-height:1.25;color:#2D528E;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* ---------------- 清单排法 · banner 翻页（2026-11-26 加；设置页「清单排法」三档切） ----------------
-   一页 2 列 × 2 行共 4 条，横向／纵向只差滚动轴，整页吸附（不是自由滚，停在哪页就是哪页）。
-   卡高不再固定 192：轨道给足 2 行（49.4×2＋13＝111.8）；网格那套不动，仍是 192
-   （第三行照稿被卡底裁掉）。
+/* ---------------- 清单排法 · 横向 banner 翻页（2026-12-09 定稿：网格与纵向两档已删） ----------------
+   一页 2 列 × 2 行共 4 条，整页吸附（不是自由滚，停在哪页就是哪页）。
+   卡高不再固定 192：轨道给足 2 行（49.4×2＋13＝111.8）。
    ★ 页指示只在一页装不下（>4 条）时出现：单页没有可翻的页，摆一排圆点等于答一个没问的问题。
      圆点标位置、可点跳页；不另给「1/2」页码——两页时圆点本身已经答得清第几页。
-   ★ 圆点的方向跟着滚动轴走：横向的在卡底排成一行；纵向的立到轨道右侧成一列，卡底不再留那一行，
-     所以纵向卡比横向矮 35。那列圆点落在卡片自身的 17 右留白里（绝对定位按 padding box 算），
-     不占轨道的宽度——条卡宽度与横向那套一样，名字不会被挤到省略号。
-   ★ 横向轨道左右离屏幕缘还有卡片自身 17 的留白，条卡不贴边滑——贴边会和 Android 侧滑返回抢手势。
-   ★ 纵向轨道与外层整屏滚动同向：不设 overscroll-behavior，翻到最后一页余量交给整页（同上面那条）。 */
+   ★ 横向轨道左右离屏幕缘还有卡片自身 17 的留白，条卡不贴边滑——贴边会和 Android 侧滑返回抢手势。 */
 .hva-doing.banner{height:auto}
-.hva-doing.banner.y{position:relative}
 .hva-doing-track{flex:none;height:112px;margin-top:9px;display:flex;scrollbar-width:none}
 .hva-doing-track::-webkit-scrollbar{display:none}
 .hva-doing-track.x{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
-.hva-doing-track.y{overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;flex-direction:column}
 .hva-doing-page{flex:0 0 100%;scroll-snap-align:start;display:grid;overflow:hidden;
   grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:49.4px;gap:13px 10px;align-content:start}
 .hva-doing-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:2px;
   height:18px;margin:7px 0 10px}
-/* 纵向：圆点列站在轨道右侧、跟轨道等高并竖向居中。top 43 ＝ 卡顶 12＋卡头 22＋轨道上留 9。 */
-.hva-doing.banner.y .hva-doing-pager{position:absolute;right:0;top:43px;width:16px;height:112px;
-  margin:0;flex-direction:column;justify-content:center;gap:4px}
 .hva-pdot{position:relative;width:20px;height:18px;padding:0;border:0;background:none;cursor:pointer}
 .hva-pdot::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:5px;height:5px;border-radius:3px;background:#C9D4E8;transition:width .2s,height .2s,background .2s}
 .hva-pdot.on::before{width:14px;background:#5B6FDB}
-.hva-doing.banner.y .hva-pdot{width:16px;height:16px}
-.hva-doing.banner.y .hva-pdot.on::before{width:5px;height:13px}
 /* 空态：居中的空插图＋一枚居中入口。稿子上插图是一摞浅蓝纸，这里用几条浅蓝块近似（ADR-0042 不嵌位图）。 */
 .hva-doing-empty{display:flex;flex-direction:column;align-items:center;padding:14px 0 2px}
 .hva-doing-empty .art{display:block;margin-bottom:8px}
@@ -2166,26 +2151,6 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .hva-doing-empty .go .gt{background-image:linear-gradient(90deg,#1677FE,#9452FF);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .hva-doing-empty .go svg{flex:none;color:#7A63F0}
-.hva-doing-adot{flex:none;width:7px;height:7px;border-radius:50%;background:#E8A63C;
-  box-shadow:0 0 0 2px rgba(232,166,60,.16)}
-/* 方案 C：工作日志卡头右侧那枚文字入口。.hva-lhd 吃渐变字（-webkit-text-fill-color:transparent），
-   按钮必须自己把填充色说回来，否则字是透明的。
-   对齐：卡头标题 17.6px／行高 19.8px，这枚 13px 入口挂 align-self:flex-end、行高收成 1，
-   文字底沿才落在标题底沿那条线上；跟着父级垂直居中会吊在标题上半截。 */
-.hva-doing-loglink{display:flex;align-items:center;gap:1px;margin-left:auto;padding:0 0 1px 6px;border:0;
-  align-self:flex-end;background:none;font:inherit;font-size:13px;line-height:1;font-weight:600;
-  color:#2E6BFF;-webkit-text-fill-color:#2E6BFF;cursor:pointer}
-.hva-doing-loglink svg{flex:none}
-/* 方案 A 头卡右上那枚「?」（只在这一套里出现；默认那套仍只有一枚齿轮）。
-   ★ 冒烟按 .hva-quick .hva-qk 枚数认「右上只有一枚齿轮」，所以它只在 HVA_DOING_MODE==='b' 时生成。 */
-.hva-quick.has-help .hva-qk{top:15.5px;width:34.1px;height:34.1px;border-radius:50%;
-  background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.9),
-    0 8px 18px -14px rgba(70,80,170,.9);backdrop-filter:blur(4px)}
-.hva-quick.has-help .hva-qk.help{right:58px}
-.hva-quick.has-help .hva-qk.gear{right:13.3px}
-.hva-quick.has-help .hva-qk.help .hva-qkcir{color:#5B7099}
-.hva-quick .hva-qk .hva-doing-adot{position:absolute;right:2px;top:2px;width:7px;height:7px;
-  box-shadow:0 0 0 2px rgba(255,255,255,.92)}
 /* 从主页「调整范围」跳到设置页时，范围卡闪一下，告诉人落在哪。 */
 .hva-scope-hit{animation:hvaScopeHit 1.8s ease}
 @keyframes hvaScopeHit{
@@ -2531,18 +2496,6 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .hva-form-h{display:flex;align-items:center;gap:5px;padding:14px 15px 2px;font-size:13.5px;font-weight:700;color:#2A4A7E}
 .hva-txt{padding:0 15px 15px;font-size:13.5px;line-height:1.72;color:#5B7099}
 .hva-txt.ph{color:#A9B6CD}
-/* 设置页「托管回显」那组对比控件（2026-10-21，**原型对比用**）：竖排「方案名＋一句说明」，
-   选中的那格吃淡蓝→淡紫底＋一圈内描边。**别改用 .tk-seg**——冒烟按 #hvaSetBody 里 .tk-seg button
-   的枚数核对「闲置时长」那三档，这里多两枚会把那条断言读成 5。 */
-.hva-layseg{display:flex;gap:8px}
-.hva-layseg button{flex:1;height:52px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  background:#F4F6FC;color:#5B7099;transition:background .18s,box-shadow .18s}
-.hva-layseg button b{font-size:13.5px;font-weight:700;color:#4A5B78}
-.hva-layseg button small{font-size:11px;line-height:1;color:#93A1BA}
-.hva-layseg button.on{background:linear-gradient(135deg,#EDF3FF,#F2EBFF);box-shadow:inset 0 0 0 1.5px #8FA8FF}
-.hva-layseg button.on b{color:#3358D8}
-.hva-layseg button.on small{color:#6C7FD0}
 /* 多开托管那一格（照线上那屏）：标题（带必设星号）＋右侧「设置 ⚙」一行，下面一句话说明，
    再下面一行已选摘要。它是本壳里唯一一枚竖排的 .hva-cell——「设置」得跟标题同一行，
    而 .hva-cell 是横向 flex，所以另起一个竖排变体，不去改横排那条。 */
@@ -4433,9 +4386,6 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
             <div class="hva-head" id="hvaHead"></div>
             <div class="scroll hva-pane" id="hvaPane"></div>
           </div>
-          <!-- 方案 A/C 的「托管会做什么」浮层挂点：挂在整屏这一层（不在 .hva-scroll 里），
-               遮罩才贴的是屏幕底边，也不会跟着日志内容滚走。 -->
-          <div class="hva-sheetwrap" id="hvaDoingWrap"></div>
           <div class="hv-tab" id="hvaTab"></div>
         </section>
 
@@ -8566,16 +8516,9 @@ function qcRun(){ toast('已唤起企业微信，继续执行清理单向客户'
 var HVA_ON=false;              /* 托管总开关。默认关：先让人看清「开着之后它会替我做什么」，再看怎么开 */
 /* 头卡布局固定为方案一（2026-10-27 产品定稿）：形象居中打底、标题左上、CTA 压底。
    方案二／方案三连同那枚对比开关一并下线，别再按旧注释去找分支。 */
-/* 托管回显：主页用哪种方式讲「托管开启后手机会做什么」。
-   a＝问号浮层、b＝主页一张卡、c＝日志卡头入口；三版共用同一份能力卡与空态。
-   B 2026-11-26 随 Figma 2385:3397 改成**常显的定高滚动卡**（不再收起）：
-   卡头右侧「调整范围 →」是唯一入口，能力卡在卡内自己滚。定稿后删掉对比开关、只留一套。 */
-var HVA_DOING_MODE='b';
-var HVA_DOING_EMPTY_DEMO=false;  /* 原型对比用：只在主页演示空态，不动 HVA_SCOPE／HVA_MINE */
-/* 清单排法（2026-11-26 加，原型对比用）：grid＝两列平铺（现状）；x＝横向 banner、y＝纵向 banner，
-   都是每页 6 条（两列三行）整页吸附。只改主页那张卡怎么摆，不改取数；空态三种排法共用。
-   定稿后连同设置页那一行对比控件一起删，只留选定的一种。 */
-var HVA_DOING_LAY='grid';
+/* 托管回显 2026-12-09 定稿为方案 B：主页一张**常显的卡**，卡头右侧「调整范围 →」是唯一入口。
+   方案 A（问号浮层）／C（日志入口）连同设置页那组对比开关一并删掉，别再按旧注释去找分支。
+   能力卡按**横向 banner**摆：每页 4 条（2 列 × 2 行），超过一页整页横翻，页点在卡底。 */
 /* HVA_VIEW／HVA_SCHEME／HVA_SCHEMES／HVA_SUBS 四格 2026-10-16 一并删（见 ADR-0065）：
    前两格驱动的是「托管清单｜工作日志」的分栏与那套甲／乙排法演示，后两格是清单的两个来源与
    「我的」页那张临时的「演示」卡。托管清单那一屏整块撤掉之后，这一屏只剩工作日志一栏——
@@ -9050,10 +8993,10 @@ function hvaDoingPlats(){
 }
 /* 空态就一档：**三样全空**（没选回复平台、范围里一类都没留、一项能力也没挂）才转琥珀。
    只空一样时不摆提醒，卡片自然就少一张——卡片答的是「会做什么」，不是「哪项没配」。
-   演示开关只影响主页读数，不改 HVA_REPLY／HVA_SCOPE／HVA_MINE——设置页里那份真实配置原样不动。 */
-function hvaDoingNoPlats(){ return HVA_DOING_EMPTY_DEMO||hvaDoingPlats().length===0; }
-function hvaDoingNoTypes(){ return HVA_DOING_EMPTY_DEMO||HVA_SCOPE.length===0; }
-function hvaDoingNoCaps(){ return HVA_DOING_EMPTY_DEMO||HVA_MINE.length===0; }
+   空态读的是真实配置（HVA_REPLY／HVA_SCOPE／HVA_MINE），不另给演示开关。 */
+function hvaDoingNoPlats(){ return hvaDoingPlats().length===0; }
+function hvaDoingNoTypes(){ return HVA_SCOPE.length===0; }
+function hvaDoingNoCaps(){ return HVA_MINE.length===0; }
 function hvaDoingEmpty(){ return hvaDoingNoPlats()&&hvaDoingNoTypes()&&hvaDoingNoCaps(); }
 /* 9 类后台任务按 4 组归并；某组里只要有一类还在范围里，这一组就还能发生。
    组键与顺序取自 HVA_GRPS，类型归属取自 HVA_TYPES 的 g。**卡上写的是类型名**：取该组里第一条
@@ -9084,7 +9027,7 @@ function hvaDoingItems(){
   }
   return o;
 }
-/* 一条能力卡。三种排法共用它：名字与图标配色只有这一处，排法只管怎么摆。 */
+/* 一条能力卡：名字与图标配色只有这一处。 */
 function hvaDoingItemHtml(t){
   var pa=HT_PAL[t.pal]||HT_PAL.creature;
   return '<div class="hva-doing-item">'
@@ -9092,24 +9035,15 @@ function hvaDoingItemHtml(t){
       +'box-shadow:0 6px 12px -8px '+pa[1]+'">'+I(t.ic,17,2.1)+'</span>'
     +'<span class="hva-doing-nm">'+esc(t.n)+'</span></div>';
 }
-function hvaDoingCardsHtml(){
-  var its=hvaDoingItems(),i,h;
-  if(hvaDoingEmpty())return '';
-  h='<div class="hva-doing-grid">';
-  for(i=0;i<its.length;i++)h+=hvaDoingItemHtml(its[i]);
-  return h+'</div>';
-}
-/* banner 排法：同一串条卡切成每页 6 条（2 列 × 3 行），页与页之间吸附。
+/* 横向 banner：同一串条卡切成每页 4 条（2 列 × 2 行），页与页之间吸附。
    帧率之外的两件事都放在这里，别散到渲染里：
    · 页指示只在多于 1 页时画（单页没有可翻的页，不摆圆点也不挂 onscroll）；
-   · 页码靠 hvaDoingScroll 读 scrollLeft／scrollTop 折算，点圆点走 hvaDoingGoPage 对向翻。
-   只有主页那张卡吃这套；A／C 的「托管会做什么」浮层仍用网格——浮层不限定高度，
-   没有“一页装不下”这件事，翻页在那一层只是多一道手势。 */
+   · 页码靠 hvaDoingScroll 读 scrollLeft 折算，点圆点走 hvaDoingGoPage 对向翻。 */
 function hvaDoingBannerHtml(){
   var its=hvaDoingItems(),per=4,pages=[],i,n,h,p,j;
   for(i=0;i<its.length;i+=per)pages.push(its.slice(i,i+per));
   n=pages.length;
-  h='<div class="hva-doing-track '+HVA_DOING_LAY+'"'+(n>1?' onscroll="hvaDoingScroll(this)"':'')+'>';
+  h='<div class="hva-doing-track x"'+(n>1?' onscroll="hvaDoingScroll(this)"':'')+'>';
   for(p=0;p<n;p++){
     h+='<div class="hva-doing-page">';
     for(j=0;j<pages[p].length;j++)h+=hvaDoingItemHtml(pages[p][j]);
@@ -9128,7 +9062,7 @@ function hvaDoingBannerHtml(){
    手指拖到一半时取最近的一页，页指示不会在两张之间来回闪。 */
 function hvaDoingScroll(el){
   var n=el.querySelectorAll('.hva-doing-page').length;
-  var i=HVA_DOING_LAY==='x'?el.scrollLeft/(el.clientWidth||1):el.scrollTop/(el.clientHeight||1);
+  var i=el.scrollLeft/(el.clientWidth||1);
   hvaDoingPageMark(Math.max(0,Math.min(n-1,Math.round(i))));
 }
 function hvaDoingPageMark(i){
@@ -9140,8 +9074,7 @@ function hvaDoingPageMark(i){
 function hvaDoingGoPage(i){
   var el=document.querySelector('.hva-doing-track');
   if(!el)return;
-  if(HVA_DOING_LAY==='x')el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});
-  else el.scrollTo({top:i*el.clientHeight,behavior:'smooth'});
+  el.scrollTo({left:i*el.clientWidth,behavior:'smooth'});
   hvaDoingPageMark(i);
 }
 /* 空态那张插画（稿子 2385:3726 是一摞浅蓝纸）。ADR-0042 不嵌位图，用几块浅蓝近似，
@@ -9155,7 +9088,7 @@ function hvaEmptyArt(){
     +'<path d="M19 19h14M19 24h14M19 29h9" stroke="#9FB9F0" stroke-width="1.7" stroke-linecap="round"/>'
   +'</svg>';
 }
-/* 主页那张「托管清单」卡（2026-11-26 照 2385:3397）：卡头固定，能力卡在卡内定高滚动，不再收起。
+/* 主页那张「托管清单」卡（2026-11-26 照 2385:3397）：卡头固定，能力卡按横向 banner 整页翻。
    卡头固定是「托管清单 ✦」——空态也一样（稿子 2385:3726），空态换成居中插画＋一句入口。 */
 function hvaDoingCardHtml(){
   var empty=hvaDoingEmpty();
@@ -9169,42 +9102,12 @@ function hvaDoingCardHtml(){
       +'</div>'
     +'</div>';
   }
-  var banner=HVA_DOING_LAY!=='grid';
-  return '<div class="hva-doing'+(banner?' banner '+HVA_DOING_LAY:'')+'">'+hd
-    +(banner?hvaDoingBannerHtml():'<div class="hva-doing-scroll">'+hvaDoingCardsHtml()+'</div>')
-  +'</div>';
+  return '<div class="hva-doing banner x">'+hd+hvaDoingBannerHtml()+'</div>';
 }
-/* 三种摆法：A 只在头卡留一枚「?」，主页不摆卡；C 只在日志卡头留一枚入口，正常态也不摆卡；
-   B 是主页那张**常显的定高滚动卡**（不再收起）。
-   空态是例外：B／C 都摆一张**静态**卡——不滚、不收，C 同时收起日志入口
-   （卡就在上方，同一件事不必两个入口）。A 不摆卡，提醒只留在「?」那枚琥珀点上。 */
-function hvaDoingTopHtml(){
-  if(HVA_DOING_MODE==='a')return '';
-  if(HVA_DOING_MODE==='c'&&!hvaDoingEmpty())return '';
-  return hvaDoingCardHtml();
-}
-/* 对比开关的两个入口（只在设置页出现；定稿后连同那张卡一起删）。 */
-function hvaDoingMode(v){
-  HVA_DOING_MODE=v;
-  hvaDoingSheet(false);
-  REND['host-ai']();REND['host-ai-set']();
-  toast('主页回显已切到方案 '+v.toUpperCase());
-}
-function hvaDoingDemo(v){
-  HVA_DOING_EMPTY_DEMO=v;
-  REND['host-ai']();REND['host-ai-set']();
-  toast(v?'主页正在演示空范围（不改设置里的真实范围）':'主页已回到真实范围');
-}
-/* 切换清单排法只重画主页与设置页；切之前已翻到的页码不保留——重画后回到第一页，
-   对比时起点一致，不会出现「刚在纵向第 2 页，切成横向还停在第 2 页」的错位。 */
-function hvaDoingLay(v){
-  HVA_DOING_LAY=v;
-  REND['host-ai']();REND['host-ai-set']();
-  toast('清单排法已切到'+(v==='grid'?'两列平铺':v==='x'?'横向 banner':'纵向 banner'));
-}
+/* 主页恒摆这张卡（含空态静态卡）。 */
+function hvaDoingTopHtml(){ return hvaDoingCardHtml(); }
 /* 「调整范围」的落点：切到设置页，滚到范围卡并闪一下。转场 320ms，等它走完再滚。 */
 function hvaDoingGoSet(){
-  hvaDoingSheet(false);
   go('host-ai-set');
   setTimeout(function(){
     var c=$('hvaScopeCard');
@@ -9216,36 +9119,11 @@ function hvaDoingGoSet(){
     setTimeout(function(){c.classList.remove('hva-scope-hit')},1900);
   },420);
 }
-/* A/C 的浮层：外壳复用多开账号／托管范围那套 .hva-sheet，正文仍是上面那串卡片。 */
-function hvaDoingSheet(on){
-  var w=$('hvaDoingWrap');
-  if(!w)return;
-  if(!on){ w.classList.remove('on');w.innerHTML='';return; }
-  var empty=hvaDoingEmpty();
-  w.innerHTML='<div class="hva-mask" onclick="hvaDoingSheet(false)"></div>'
-    +'<div class="hva-sheet" role="dialog" aria-modal="true" aria-label="托管会做什么">'
-      +'<span class="hva-grab"></span>'
-      +'<div class="hva-shead"><div><b>托管会做什么</b>'
-        +'<small>'+(empty?'先把托管范围配好，托管开启后才会执行任务':'开启托管后，手机会在后台替你完成这些事')+'</small></div>'
-        +'<button class="hva-sx" onclick="hvaDoingSheet(false)" title="关闭">×</button></div>'
-      +'<div class="hva-slist">'+hvaDoingCardsHtml()+'</div>'
-      +'<div class="acct-foot"><button class="btn btn-primary btn-block" onclick="hvaDoingGoSet()">'
-        +(empty?'去设置托管范围':'调整托管范围')+'</button></div>'
-    +'</div>';
-  w.classList.add('on');
-}
 /* 页头右上只剩一颗齿轮（稿子 1438:1327 只有它）。换人那枚 ⇄ 随这版稿子撤了——
    换人的路仍在「AI托管全局设置 → AI智能回复 → 更换」，没丢。
    冒烟原本按两颗 .hva-qk 数，这一版改成一颗，断言已同步（见 tools/smoke.js）。 */
 function hvaActsHtml(){
-  /* 方案 A 才加那枚「?」：默认那套仍只有一枚齿轮（冒烟按 .hva-quick .hva-qk 枚数认这件事）。
-     空态时「?」右上挂一枚琥珀点，提醒这枚入口里有事要处理。 */
-  var help=HVA_DOING_MODE==='a'
-    ?'<button class="hva-qk help" onclick="hvaDoingSheet(true)" title="托管会做什么" aria-label="托管会做什么">'
-      +'<span class="hva-qkcir">'+I('info',15,2)+'</span>'
-      +(hvaDoingEmpty()?'<i class="hva-doing-adot"></i>':'')+'</button>'
-    :'';
-  return '<div class="hva-quick'+(help?' has-help':'')+'">'+help
+  return '<div class="hva-quick">'
     +'<button class="hva-qk gear" onclick="go(\'host-ai-set\')" title="设置" aria-label="AI托管设置">'
       +'<span class="hva-qkcir">'+hvaGearHex()+'</span><span class="hva-sr">设置</span></button>'
   +'</div>';
@@ -9317,7 +9195,6 @@ function hvaInScope(ty){ return HVA_SCOPE.indexOf(ty)>=0; }
 function hvaLogHtml(){
   var h='',i,j,k,m;
   h='<div class="hva-logcard"><div class="hva-lhd">'+hvaLogSpk(15)+'工作日志'
-    +(HVA_DOING_MODE==='c'&&!hvaDoingEmpty()?'<button class="hva-doing-loglink" onclick="hvaDoingSheet(true)">托管会做什么'+I('chev',13,2.4)+'</button>':'')
     +'</div>';
   for(i=0;i<HVA_LOG.length;i++){
     var d=HVA_LOG[i];
@@ -9812,30 +9689,6 @@ REND['host-ai-set']=function(){
      不再是一条"我加的活"。右侧写值摘要而不是只给个 ›：这一行是"谁来干托管里那些事"的唯一入口，
      不把当前那位说出来，员工得点进去才知道。
      放在首卡（本屏第一眼），照的是线上后台「数智员工托管」那一屏——那边也是先答"选了谁"再答其余。 */
-  /* 托管回显（2026-10-27 起只剩 A/B/C 三版 + 空态模拟）：原型对比用，不是托管设置。
-     最早那版（卡片可关）2026-10-27 产品删掉；正文三版共用同一串动作卡（见 hvaDoingCardsHtml）。
-     刻意避开 **.hva-cell**（设置页首行是「AI智能回复」，冒烟按 .hva-cell 认那一行）
-     与 **.tk-seg**（冒烟按 #hvaSetBody 里 .tk-seg button 的枚数核对闲置时长那三档）。 */
-  h+='<div class="hva-form"><div class="hva-form-h">托管回显</div>'
-    +'<div class="hva-txt">原型对比用：主页用哪种方式告诉员工「托管开启后手机会做什么」；只影响主页表达，不改托管设置</div>'
-    +'<div class="hva-segpad"><div class="hva-layseg">'
-    +'<button class="'+(HVA_DOING_MODE==='a'?'on':'')+'" onclick="hvaDoingMode(\'a\')"><b>方案 A</b><small>问号·浮层</small></button>'
-    +'<button class="'+(HVA_DOING_MODE==='b'?'on':'')+'" onclick="hvaDoingMode(\'b\')"><b>方案 B</b><small>卡片·可滚</small></button>'
-    +'<button class="'+(HVA_DOING_MODE==='c'?'on':'')+'" onclick="hvaDoingMode(\'c\')"><b>方案 C</b><small>日志·入口</small></button>'
-    +'</div></div>'
-    +'<div class="hva-segpad"><div class="hva-layseg">'
-    +'<button class="'+(HVA_DOING_EMPTY_DEMO?'':'on')+'" onclick="hvaDoingDemo(false)"><b>正常范围</b><small>按真实设置</small></button>'
-    +'<button class="'+(HVA_DOING_EMPTY_DEMO?'on':'')+'" onclick="hvaDoingDemo(true)"><b>模拟空范围</b><small>只看主页空态</small></button>'
-    +'</div></div></div>';
-  /* 清单排法（2026-11-26，原型对比用）：与「托管回显」分开一张卡——那一行答的是“在哪儿展示”，
-     这一行答的是“清单怎么摆”，两件事各占一行，别把五档挤进同一行。
-     只影响回显为 B（主页那张卡）时的排法；A／C 的浮层仍用网格（理由见 hvaDoingBannerHtml）。 */
-  h+='<div class="hva-form"><div class="hva-form-h">清单排法</div>'
-    +'<div class="hva-segpad"><div class="hva-layseg">'
-    +'<button class="'+(HVA_DOING_LAY==='grid'?'on':'')+'" onclick="hvaDoingLay(\'grid\')"><b>网格</b><small>两列平铺</small></button>'
-    +'<button class="'+(HVA_DOING_LAY==='x'?'on':'')+'" onclick="hvaDoingLay(\'x\')"><b>横向 banner</b><small>整页横翻</small></button>'
-    +'<button class="'+(HVA_DOING_LAY==='y'?'on':'')+'" onclick="hvaDoingLay(\'y\')"><b>纵向 banner</b><small>整页纵翻</small></button>'
-    +'</div></div></div>';
   /* AI智能回复锁定时**仍可下钻**：这一行是导航不是控件，员工还得看得见谁回、在哪回、多久看一次；
      只把行尾的 › 换成锁，下钻那一屏同样是只读（见 REND['host-ai-act']）。 */
   h+='<div class="hva-form">'
