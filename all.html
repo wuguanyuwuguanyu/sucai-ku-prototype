@@ -21538,10 +21538,6 @@ render();
     <h2>巡检设置</h2>
   </div>
   <div class="rea-ip-card-b">
-    <div class="rea-ip-field">
-      <span class="rea-ip-label">启用任务巡检</span>
-      <button type="button" class="rea-dy-switch" role="switch" aria-checked="true" aria-label="启用任务巡检" data-ip-on><i></i></button>
-    </div>
     <div class="rea-ip-grid">
       <div class="rea-ip-field">
         <span class="rea-ip-label">工作时间</span>
@@ -31765,15 +31761,13 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
 .rea-ip-card-b{padding:20px 20px 24px}
 .rea-ip-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .rea-ip-field+.rea-ip-field{margin-top:20px}
-.rea-ip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px;
-  margin-top:20px;padding-top:20px;border-top:1px solid #F0F2F5}
+.rea-ip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
 .rea-ip-grid .rea-ip-field+.rea-ip-field{margin-top:0}
 .rea-ip-grid+.rea-ip-field{margin-top:24px}
 .rea-ip-label{display:inline-flex;align-items:center;gap:6px;color:#1F2329;font-size:14px;
   line-height:22px;font-weight:500}
 /* 这张卡的提示从 ? 右侧展开，别往上盖住工作时间那一行 */
 .rea-ip-label .rea-dy-tip{left:24px;top:50%;bottom:auto;transform:translateY(-50%)}
-.rea-ip-field .rea-dy-switch{margin-top:0}
 .rea-ip-time,.rea-ip-range,.rea-ip-inline{display:inline-flex;align-items:center;gap:8px;
   color:#646A73;font-size:13px;white-space:nowrap}
 .rea-ip-time input,.rea-ip-range input,.rea-ip-num{height:36px;padding:0 12px;border:1px solid #E5E8EF;
@@ -41000,11 +40994,10 @@ function toast(t){var d=$(".rea-dy-toast");if(!d){d=document.createElement("div"
   d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on")},1800)}
 function pad(n){return n<10?"0"+n:""+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-var sw=$("[data-ip-on]"),start=$("[data-ip-start]"),end=$("[data-ip-end]"),
+var start=$("[data-ip-start]"),end=$("[data-ip-end]"),
     num=$("[data-ip-interval]"),from=$("[data-ip-from]"),to=$("[data-ip-to]"),
     custom=$("[data-ip-custom]");
-var on=true,today=ymd(new Date());
-function setOn(v){on=!!v;sw.setAttribute("aria-checked",on?"true":"false")}
+var today=ymd(new Date());
 function chosen(){var b=$("[data-ip-range] .rea-dy-opt.on");return b?b.getAttribute("data-v"):"当日"}
 function selectRange(v){
   var hit=null;
@@ -41026,7 +41019,6 @@ function err(k,show,msg){
 /* 默认值：09:00–18:00、10 分钟、当日；外壳里存过配置就按它回显 */
 start.value="09:00";end.value="18:00";num.value="10";from.value=today;to.value=today;
 if(CFG){
-  setOn(CFG.on!==false);
   if(CFG.start)start.value=CFG.start;
   if(CFG.end)end.value=CFG.end;
   if(CFG.interval)num.value=CFG.interval;
@@ -41035,7 +41027,6 @@ if(CFG){
   if(CFG.to)to.value=CFG.to;
 }
 syncCustom();
-sw.addEventListener("click",function(){setOn(!on)});
 $$("[data-ip-range] .rea-dy-opt").forEach(function(b){
   b.addEventListener("click",function(){selectRange(b.getAttribute("data-v"));syncCustom();err("range",false)});
 });
@@ -41058,7 +41049,7 @@ $("[data-ip-form]").addEventListener("submit",function(e){
     else err("range",false);
   } else err("range",false);
   if(bad)return;
-  parent.postMessage({reaIpSave:{on:on,start:sv,end:ev,interval:n,range:rg,
+  parent.postMessage({reaIpSave:{start:sv,end:ev,interval:n,range:rg,
     from:rg==="自定义日期区间"?from.value:"",to:rg==="自定义日期区间"?to.value:""}},"*");
   toast("配置已保存");
 });
