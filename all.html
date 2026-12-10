@@ -4040,7 +4040,7 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 /* ---------------- 清理单向用户任务详情（App 员工端，2026-11-30）----------------
    版式照产品给的截图：返回、任务名、白卡任务信息四项＋状态、吸底「立即执行」。
    视觉仍走任务页那一族（浅紫雾顶、白卡大圆角、紫→蓝渐变图标），不另起一套。 */
-#host-qc{background:linear-gradient(180deg,#E9EBFC 0%,#F2F4FE 52%,#F8F9FE 100%)}
+#host-qc,#host-ip{background:linear-gradient(180deg,#E9EBFC 0%,#F2F4FE 52%,#F8F9FE 100%)}
 .qc-top{position:relative;z-index:2;display:flex;align-items:center;height:56px;padding:2px 12px 0 4px}
 .qc-backbtn{display:flex;align-items:center;gap:3px;height:44px;padding:0 12px 0 6px;border-radius:22px;
   font-size:16px;font-weight:600;color:#1B2B55;position:relative;overflow:hidden}
@@ -4055,6 +4055,8 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .qc-cardh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .qc-status{flex:none;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;
   color:#F2545B;background:#FFF3F4;border:1px solid rgba(242,84,91,.55)}
+.qc-status.wait{color:#B7791F;background:#FFF7E6;border-color:#F2D38A}
+.qc-status.ok{color:#237804;background:#F0FFF4;border-color:#B7EB8F}
 .qc-h{font-size:16px;font-weight:700;color:#102953}
 .qc-info>div{display:flex;align-items:flex-start;gap:16px;padding:10px 0}
 .qc-info dt{flex:none;width:72px;font-size:14px;color:#8C9BB8}
@@ -4064,6 +4066,7 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .qc-run{width:100%;height:52px;border-radius:999px;background:var(--primary);color:#fff;font-size:16px;
   font-weight:600;letter-spacing:.02em;position:relative;overflow:hidden;font-family:var(--f);
   box-shadow:0 14px 26px -16px rgba(90,84,249,.85)}
+.qc-run.off{background:#DDE3EF;color:#8C9BB8;box-shadow:none}
 </style>
 </head>
 <body>
@@ -4316,6 +4319,28 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
             </div>
           </div>
           <div class="qc-foot"><button class="qc-run" onclick="qcRun()">立即执行</button></div>
+        </section>
+
+        <!-- 企微任务巡检 · App 任务详情（2026-12-10）：版式照清理单向用户的任务详情——
+             返回、任务名、白卡任务信息＋状态、吸底立即执行。员工执行一次即结束；
+             有、无待办都记已执行。 -->
+        <section class="screen" id="host-ip">
+          <div class="qc-top">
+            <button class="qc-backbtn" onclick="back()" aria-label="返回">
+              <span class="qc-bic" id="ipBack"></span><span>返回</span>
+            </button>
+          </div>
+          <div class="scroll qc-scroll">
+            <div class="qc-name">
+              <span class="qc-ic" id="ipIc" aria-hidden="true"></span>
+              <h3>每日客户巡检</h3>
+            </div>
+            <div class="qc-card">
+              <div class="qc-cardh"><h5 class="qc-h">任务信息</h5><span class="qc-status wait" id="ipStatus">待执行</span></div>
+              <dl class="qc-info" id="ipInfo"></dl>
+            </div>
+          </div>
+          <div class="qc-foot"><button class="qc-run" id="ipRun" onclick="ipRun()">立即执行</button></div>
         </section>
 
         <!-- 今日概况 · 四张客户明细页（二级页，无底栏）
@@ -5591,7 +5616,7 @@ function ripInit(){
 
 /* ---------- 侧栏目录 ---------- */
 var NAV=[
-  {g:'概览',items:[{id:'host-home',n:'宿主 App 首页'},{id:'host-task',n:'宿主 App 任务页'},{id:'host-awake',n:'今日概况 · 待唤醒客户'},{id:'host-reach',n:'今日概况 · 待触达新客户'},{id:'host-chat',n:'今日概况 · 客户沟通'},{id:'host-newfriend',n:'今日概况 · 新增好友'},{id:'host-tools',n:'宿主 App 工具页'},{n:'客户唤醒',fn:"cwEnter()"},{n:'客户唤醒 · 唤醒记录',fn:"go('cw-records')"},{id:'host-me',n:'宿主 App 我的页'},{id:'host-fwset',n:'宿主 App 设置'},{id:'host-fwset-assist',n:'设置 · 辅助回复'},{id:'host-widgets',n:'设置 · 小组件'}]},
+  {g:'概览',items:[{id:'host-home',n:'宿主 App 首页'},{id:'host-task',n:'宿主 App 任务页'},{id:'host-ip',n:'企微任务巡检 · 任务详情'},{id:'host-awake',n:'今日概况 · 待唤醒客户'},{id:'host-reach',n:'今日概况 · 待触达新客户'},{id:'host-chat',n:'今日概况 · 客户沟通'},{id:'host-newfriend',n:'今日概况 · 新增好友'},{id:'host-tools',n:'宿主 App 工具页'},{n:'客户唤醒',fn:"cwEnter()"},{n:'客户唤醒 · 唤醒记录',fn:"go('cw-records')"},{id:'host-me',n:'宿主 App 我的页'},{id:'host-fwset',n:'宿主 App 设置'},{id:'host-fwset-assist',n:'设置 · 辅助回复'},{id:'host-widgets',n:'设置 · 小组件'}]},
   /* AI托管各屏（主页＋二级）：主页面由底栏中间那枚抬起 Tab 进，二级页由主页页头／卡片／设置页进。
      侧栏里仍各列一条——侧栏是演示目录，能直达才方便对稿，不必照着真实路径点三下。
      末二条列的是**只有非旗舰版到得了**的那一屏（§2.2 的升级提示页）：它不挂在任何真实路径上
@@ -8396,7 +8421,8 @@ var TK_DO=[
   {t:'清理单向用户',s:'企业微信清理单向用户任务',src:'管理员·李经理',tm:'今日09:00',tag:'任务中断',st:'bad',fn:"go('host-qc')"}
 ];
 var TK_PEND=[
-  {t:'朋友圈内容发布',s:'发朋友圈任务',src:'管理员·李经理',tm:'今日09:00',tag:'待执行',st:'todo',fn:'navPyq()'}
+  {t:'朋友圈内容发布',s:'发朋友圈任务',src:'管理员·李经理',tm:'今日09:00',tag:'待执行',st:'todo',fn:'navPyq()'},
+  {t:'客户巡检',s:'企微任务巡检 · 单次任务',src:'管理员·李经理',tm:'今日09:00',tag:'待执行',st:'todo',fn:"go('host-ip')"}
 ];
 /* 任务清单按「日」组织（key=YYYY-MM-DD）。选中的 4 日有四条（三绿一红，照稿）；3 日那条是**逾期**
    （2026-10-15 补，见下面的 st 说明）；5/6/7 三天格子上有活，所以那几格顶角挂蓝点
@@ -8587,7 +8613,7 @@ REND['host-task']=function(){
   $('tkStats').innerHTML=sh;
   var dh='';for(i=0;i<TK_DO.length;i++)dh+=tkCard(TK_DO[i]);   /* 需处理：两条不同任务；待办仍照稿排两份 */
   $('tkDo').innerHTML=dh;
-  var ph='';for(i=0;i<2;i++)ph+=tkCard(TK_PEND[0]);
+  var ph='';for(i=0;i<TK_PEND.length;i++)ph+=tkCard(TK_PEND[i]);
   $('tkPend').innerHTML=ph;
   $('tkCal').innerHTML=tkCalHtml();
   var gh='';
@@ -8612,6 +8638,42 @@ REND['host-qc']=function(){
   $('qcIc').innerHTML=I('tasksq',22,2.2);
 };
 function qcRun(){ toast('已唤起企业微信，继续执行清理单向客户') }
+
+/* 企微任务巡检 · App 任务详情：照清理单向用户的版式。执行一次即结束；
+   有、无待办都记已执行；执行后同一页换成已执行和本次结果。 */
+var IP_DONE=false;
+REND['host-ip']=function(){
+  $('ipBack').innerHTML=I('back',24,2);
+  $('ipIc').innerHTML=I('clock',22,2.2);
+  var st=$('ipStatus'),b=$('ipRun'),info=$('ipInfo'),h='';
+  if(IP_DONE){
+    st.className='qc-status ok';st.textContent='已执行';
+    h+='<div><dt>任务名称</dt><dd>每日客户巡检</dd></div>';
+    h+='<div><dt>任务类型</dt><dd>单次任务</dd></div>';
+    h+='<div><dt>任务范围</dt><dd>当日</dd></div>';
+    h+='<div><dt>执行时间</dt><dd>2026-12-10 09:12</dd></div>';
+    h+='<div><dt>发现待办</dt><dd>3 条</dd></div>';
+    h+='<div><dt>已执行</dt><dd>3 条</dd></div>';
+    h+='<div><dt>失败</dt><dd>0 条</dd></div>';
+    b.className='qc-run off';b.textContent='已执行';b.disabled=true;
+  }else{
+    st.className='qc-status wait';st.textContent='待执行';
+    h+='<div><dt>任务名称</dt><dd>每日客户巡检</dd></div>';
+    h+='<div><dt>任务类型</dt><dd>单次任务</dd></div>';
+    h+='<div><dt>任务有效期</dt><dd>2026-12-10 09:00</dd></div>';
+    h+='<div><dt>执行人员</dt><dd>李娜</dd></div>';
+    h+='<div><dt>任务范围</dt><dd>当日</dd></div>';
+    b.className='qc-run';b.textContent='立即执行';b.disabled=false;
+  }
+  info.innerHTML=h;
+};
+function ipRun(){
+  if(IP_DONE)return;
+  IP_DONE=true;
+  TK_PEND=TK_PEND.filter(function(c){return c.fn!=="go('host-ip')";});
+  REND['host-ip']();
+  toast('任务已执行');
+}
 
 /* ---------- 宿主 App AI托管页 · 数据与渲染（页面口径见 CSS 段头那条长注释）----------
    一份状态管三屏：主页面那张托管状态卡、全局设置屏、员工详情屏改的都是下面这几个变量。
@@ -21857,39 +21919,60 @@ render();
 </aside>
 </script>
 
-<!-- 载体③·企业微信任务「企微任务巡检」（2026-12-10）：托管在企微里按设定的间隔
-     打开微信巡检待办，只执行发布时间落在所选范围内的任务。壳由 reaSynthPages() 从
-     「企业微信看板」克隆、reaWecomRest 换成企业微信任务组；正文来自 srcInspect。
-     一页配置，不计入 37 页。 -->
-<script type="text/plain" id="srcInspect"><form class="rea-ip-form" data-ip-form novalidate>
-<div class="rea-dy-head"><h1>企微任务巡检</h1><div class="rea-ip-head-actions"><span class="rea-ip-scope" data-ip-scope><button type="button" class="rea-dy-switch" role="switch" aria-checked="false" aria-label="全公司统一执行" data-ip-scope-switch><i></i></button><span class="rea-ip-scope-label" data-ip-scope-label>全公司统一执行</span></span><button type="submit" class="rea-dy-btn rea-dy-primary" data-ip-save>保存配置</button></div></div>
-<section class="rea-ip-card">
-  <div class="rea-ip-card-h">
-    <svg class="rea-ip-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-    <h2>巡检设置</h2>
-  </div>
-  <div class="rea-ip-card-b">
-    <div class="rea-ip-field">
-      <span class="rea-ip-label">间隔时间<span class="rea-dy-help" tabindex="0" role="img" aria-label="间隔时间口径">?<span class="rea-dy-tip">托管时每隔多久打开微信查看有无待办并执行。</span></span></span>
-      <div class="rea-ip-inline"><input class="rea-ip-num" inputmode="numeric" data-ip-interval aria-label="间隔时间（分钟）"><span>分钟</span></div>
-      <p class="rea-dy-err" data-ip-err="interval" hidden></p>
-    </div>
-    <div class="rea-ip-field">
-      <span class="rea-ip-label">任务范围<span class="rea-dy-help" tabindex="0" role="img" aria-label="任务范围口径">?<span class="rea-dy-tip">只执行发布时间在任务范围内的任务。</span></span></span>
-      <div class="rea-dy-opts" data-ip-range>
-        <button type="button" class="rea-dy-opt on" data-v="当日">当日</button>
-        <button type="button" class="rea-dy-opt" data-v="近三天">近三天</button>
-        <button type="button" class="rea-dy-opt" data-v="近一周">近一周</button>
-        <button type="button" class="rea-dy-opt" data-v="自定义日期区间">自定义日期区间</button>
-      </div>
-      <div class="rea-ip-range" data-ip-custom hidden>
-        <input type="date" data-ip-from aria-label="开始日期"><span>至</span><input type="date" data-ip-to aria-label="结束日期">
-      </div>
-      <p class="rea-dy-err" data-ip-err="range" hidden></p>
-    </div>
-  </div>
-</section>
+<!-- 载体③·企业微信任务「企微任务巡检」三页（2026-12-10）：任务流。
+     快照里这一组只有一级菜单项，三页都由 reaSynthPages() 从「企业微信看板」克隆外壳、
+     换成企业微信任务组后接上；正文分别来自 srcIpList／srcIpNew／srcIpDetail。
+     一次性任务：员工执行一次即结束；周期任务按周期下发子任务。不计入 37 页。 -->
+<script type="text/plain" id="srcIpList"><div class="rea-dy-head"><h1>企微任务巡检</h1><button type="button" class="rea-dy-btn rea-dy-primary" data-ip-new>新建任务</button></div>
+<form class="rea-dy-filter" data-ip-filter>
+  <div class="rea-dy-f"><label for="ipFState">任务状态</label><select id="ipFState"><option value="">全部状态</option><option>待执行</option><option>执行中</option><option>已结束</option></select></div>
+  <div class="rea-dy-f"><label for="ipFName">任务名称</label><input id="ipFName" placeholder="请输入任务名称" autocomplete="off"></div>
+  <div class="rea-dy-facts"><button type="submit" class="rea-dy-btn">查询</button><button type="button" class="rea-dy-btn" data-ip-reset>重置</button></div>
 </form>
+<div class="rea-dy-tablewrap"><table class="rea-dy-table rea-ip-table">
+  <thead><tr><th>任务名称</th><th>任务类型</th><th>执行人员</th><th>任务有效期</th><th>状态</th><th class="rea-dy-ops">操作</th></tr></thead>
+  <tbody data-ip-rows></tbody>
+</table></div>
+<div class="rea-dy-pager"><span class="rea-dy-total" data-ip-total>共 0 条记录</span><span class="rea-dy-pages"><button type="button" class="on">1</button></span><span class="rea-dy-size">10 条/页</span><span class="rea-dy-jump">跳至<input type="text" inputmode="numeric" aria-label="页码">页</span></div>
+</script>
+
+<script type="text/plain" id="srcIpNew"><div class="rea-dy-head rea-dy-head--sub"><div class="rea-dy-crumb"><a href="#" data-ip-back>企微任务巡检</a><span>/</span><span>新建任务</span></div><h1>新建任务</h1></div>
+<form class="rea-dy-form rea-ip-form" data-ip-form novalidate>
+  <div class="rea-dy-row"><label class="rea-dy-lb" for="ipName"><i>*</i>任务名称</label><div class="rea-dy-ctl"><input id="ipName" maxlength="20" autocomplete="off" placeholder="请输入任务名称"><span class="rea-dy-count" data-ip-count>0/20</span><p class="rea-dy-err" data-ip-err="name" hidden>请填写任务名称</p></div></div>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>任务类型</span><div class="rea-dy-ctl"><div class="rea-ip-type-row"><div class="rea-dy-options" data-ip-type>
+    <label class="rea-dy-radio"><input type="radio" name="ipType" value="单次任务"><span>单次任务</span></label>
+    <label class="rea-dy-radio"><input type="radio" name="ipType" value="周循环"><span>周循环</span></label>
+    <label class="rea-dy-radio"><input type="radio" name="ipType" value="月循环"><span>月循环</span></label>
+    <label class="rea-dy-radio"><input type="radio" name="ipType" value="自定义循环" checked><span>自定义循环</span></label>
+  </div><span class="rea-dy-help" tabindex="0" role="img" aria-label="任务类型口径">?<span class="rea-dy-tip">单次只下发一次；周／月／自定义循环按周期重复下发子任务，到达时间推送提醒。</span></span></div></div></div>
+  <div class="rea-dy-row" data-ip-when="单次任务" hidden><span class="rea-dy-lb"><i>*</i>通知时间</span><div class="rea-dy-ctl"><span class="rea-dy-inline"><input class="rea-dy-date" type="date" data-ip-notify-date aria-label="通知日期"><input class="rea-dy-dt-time" type="time" data-ip-notify-time aria-label="通知时间"><span class="rea-qc-hint">（到达时间将会推送提醒）</span></span><p class="rea-dy-err" data-ip-err="notify" hidden>请选择通知时间</p></div></div>
+  <div class="rea-dy-row" data-ip-when="周循环" hidden><span class="rea-dy-lb"><i>*</i>每周发送时间</span><div class="rea-dy-ctl"><span class="rea-dy-inline"><select class="rea-qc-sel" data-ip-weekday aria-label="每周第几天"><option value="">请选择</option></select><input class="rea-dy-dt-time" type="time" data-ip-week-time aria-label="发送时间"></span><p class="rea-dy-err" data-ip-err="week" hidden>请选择发送时间</p></div></div>
+  <div class="rea-dy-row" data-ip-when="月循环" hidden><span class="rea-dy-lb"><i>*</i>每月发送时间</span><div class="rea-dy-ctl"><span class="rea-dy-inline"><select class="rea-qc-sel" data-ip-month-day aria-label="每月几号"><option value="">请选择</option></select><input class="rea-dy-dt-time" type="time" data-ip-month-time aria-label="发送时间"></span><p class="rea-dy-err" data-ip-err="month" hidden>请选择发送时间</p></div></div>
+  <div class="rea-dy-row" data-ip-when="自定义循环"><span class="rea-dy-lb"></span><div class="rea-dy-ctl"><span class="rea-dy-inline">每<input class="rea-dy-num" inputmode="numeric" placeholder="请输入" aria-label="每几天" data-ip-every><b class="rea-qc-span">天，当日</b><input class="rea-dy-dt-time" type="time" data-ip-every-time aria-label="发送时间"><b class="rea-qc-span">提醒推送</b></span><p class="rea-dy-err" data-ip-err="every" hidden>请填写天数与发送时间</p></div></div>
+  <div class="rea-dy-row" data-ip-deadline><span class="rea-dy-lb"><i>*</i>截止时间</span><div class="rea-dy-ctl"><span class="rea-dy-inline"><input class="rea-dy-date" type="date" data-ip-end-date aria-label="截止日期"><input class="rea-dy-dt-time" type="time" data-ip-end-time aria-label="截止时间"></span><p class="rea-dy-err" data-ip-err="end" hidden>请选择截止时间</p></div></div>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>执行人员</span><div class="rea-dy-ctl"><div class="rea-dy-ms" data-ip-ms="org"><button type="button" class="rea-dy-ms-btn" aria-haspopup="listbox"><span class="ph">请选择组织架构</span></button><div class="panel" hidden><div class="grp">测试环境雅楠公司</div><label class="op"><input type="checkbox" value="全公司"><span>全公司</span></label><div class="grp">销售部</div><label class="op"><input type="checkbox" value="李娜"><span>李娜</span></label><label class="op"><input type="checkbox" value="张伟"><span>张伟</span></label><label class="op"><input type="checkbox" value="王强"><span>王强</span></label><div class="grp">客户成功部</div><label class="op"><input type="checkbox" value="罗鹏"><span>罗鹏</span></label></div></div><span class="rea-qc-hint">如果需要特殊分配，请为该员工创建单独的任务</span><p class="rea-dy-err" data-ip-err="org" hidden>请选择执行人员</p></div></div>
+  <div class="rea-dy-row"><span class="rea-dy-lb"><i>*</i>任务范围</span><div class="rea-dy-ctl"><div class="rea-dy-opts" data-ip-range><button type="button" class="rea-dy-opt on" data-v="当日">当日</button><button type="button" class="rea-dy-opt" data-v="近三天">近三天</button><button type="button" class="rea-dy-opt" data-v="近一周">近一周</button><button type="button" class="rea-dy-opt" data-v="自定义日期区间">自定义日期区间</button></div><span class="rea-dy-inline" data-ip-custom hidden><input class="rea-dy-date" type="date" data-ip-range-from aria-label="开始日期"><span>至</span><input class="rea-dy-date" type="date" data-ip-range-to aria-label="结束日期"></span><p class="rea-dy-err" data-ip-err="range" hidden>请选择完整的日期区间</p></div></div>
+  <div class="rea-dy-actions"><button type="submit" class="rea-dy-btn rea-dy-primary">保存</button><button type="button" class="rea-dy-btn" data-ip-cancel>取消</button></div>
+</form>
+</script>
+
+<script type="text/plain" id="srcIpDetail"><div class="rea-dy-head rea-dy-head--sub"><div class="rea-dy-crumb"><a href="#" data-ip-back>企微任务巡检</a><span>/</span><span>任务详情</span></div><h1>任务详情</h1></div>
+<section class="rea-dy-sec">
+  <div class="rea-dy-sec-h"><h2>任务信息</h2></div>
+  <dl class="rea-dy-info" data-ip-info></dl>
+</section>
+<section class="rea-dy-sec">
+  <div class="rea-dy-sec-h"><h2>执行记录</h2><button type="button" class="rea-dy-btn" data-ip-export>导出数据</button></div>
+  <form class="rea-dy-filter rea-dy-filter--sm" data-ip-dfilter>
+    <div class="rea-dy-f"><label>执行时间</label><span class="rea-dy-range"><input type="date" aria-label="开始日期"><b>→</b><input type="date" aria-label="结束日期"></span></div>
+    <div class="rea-dy-f" data-ip-f-emp><label for="ipDExec">执行人员</label><select id="ipDExec"><option value="">全部人员</option><option>李娜</option><option>张伟</option><option>王强</option><option>罗鹏</option></select></div>
+    <div class="rea-dy-f"><label for="ipDState">状态</label><select id="ipDState"><option value="">全部状态</option><option>已执行</option><option>未执行</option><option>任务中断</option><option>执行中</option><option>已结束</option></select></div>
+    <div class="rea-dy-facts"><button type="submit" class="rea-dy-btn">查询</button></div>
+  </form>
+  <div class="rea-dy-tablewrap" data-ip-tablewrap><table class="rea-dy-table"><thead data-ip-thead></thead><tbody data-ip-records></tbody></table></div>
+  <div class="rea-dy-pager" data-ip-pager><span class="rea-dy-total" data-ip-recordtotal>共 0 条记录</span><span class="rea-dy-pages"><button type="button" class="on">1</button></span><span class="rea-dy-size">10 条/页</span></div>
+  <div class="rea-dy-empty" data-ip-empty hidden><span class="ic"></span>暂无执行记录</div>
+</section>
 </script>
 
 <!-- 载体③·微信营销任务「视频号发布任务 · 详情」（2026-11-23）：现网这一页不在 37 页快照里
@@ -22181,11 +22264,14 @@ render();
   var REA_AC_DETAIL = REA_AC_PAGE + ' · 详情';
   var reaAcSaved = [];   // 本次会话新建并保存的修改信息任务
   var reaAcRow = null;   // 列表点「详情」带过来的那一条
-  /* 企业微信任务 · 企微任务巡检（2026-12-10）：一页配置，管托管在企微里什么时候、隔多久
-     巡检待办，以及只看哪个发布时间范围内的任务。与清理单向用户同一张页壳，正文来自
-     srcInspect；不计入 37 页。 */
+  /* 企业微信任务 · 企微任务巡检三页（2026-12-10）：一次性/周期任务。与清理单向用户
+     同一张页壳，正文来自 srcIpList／srcIpNew／srcIpDetail；不计入 37 页。 */
   var REA_IP_PAGE = '企微任务巡检';
-  var reaIpCfg = {};     // 本次会话按部门保存的巡检配置（切页回来还按它回显，不落盘）
+  var REA_IP_NEW = REA_IP_PAGE + ' · 新建';
+  var REA_IP_DETAIL = REA_IP_PAGE + ' · 详情';
+  var reaIpSaved = [];   // 本次会话新建并保存的巡检任务
+  var reaIpTask = null;  // 列表点「详情」带过来的那一条任务
+  var reaHostIpCfg = {interval:10,range:'当日',from:'',to:''}; // 企业侧托管巡检设置（数智员工托管 → 企微巡检）
   /* 微信营销任务 · 视频号发布任务 · 详情（2026-11-23）：快照里只抓到模块页与新建页，
      详情没有源目录、不在 37 页内。壳由 reaSynthPages() 克隆「视频号发布任务」模块页
      （侧栏组与选中项都跟着来），正文来自载体块 srcWxVideoDetail；版式沿用快照的 AntD 类
@@ -32073,39 +32159,15 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
 .rea-dy-date:focus,.rea-dy-dt-time:focus{border-color:#1677FF;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
 `;
 
-  /* 企业微信任务 · 企微任务巡检（2026-12-10）：页头下一张配置卡，字段按参考页
-     「红包触发配置」的堆叠式排布（标签在上、控件在下，两列并排）。取值只用 ADR-0082 token 表。 */
+  /* 企业微信任务 · 企微任务巡检三页（2026-12-10）：任务列表／新建／详情。
+     在 REA_DY_CSS ＋ REA_QC_CSS 之上只补本组要用的零碎；取值只用 ADR-0082 token 表。 */
   var REA_IP_CSS = `
-.rea-ip-form{margin:0}
-.rea-ip-card{border:1px solid #E5E8EF;border-radius:8px;background:#fff}
-.rea-ip-card-h{display:flex;align-items:center;gap:8px;padding:13px 20px;background:#F7F8FA;
-  border-bottom:1px solid #E5E8EF;border-radius:8px 8px 0 0}
-.rea-ip-card-h h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
-.rea-ip-ic{flex:none;color:#1677FF}
-.rea-ip-card-b{padding:20px 20px 24px}
-.rea-ip-head-actions{display:flex;align-items:center;gap:16px}
-.rea-ip-scope{display:inline-flex;align-items:center;gap:8px;color:#646A73;font-size:13px;white-space:nowrap}
-.rea-ip-scope .rea-dy-switch{margin-top:0}
-.rea-ip-scope .rea-dy-switch:disabled{opacity:.5;cursor:not-allowed}
-.rea-ip-scope[hidden]{display:none}
-.rea-ip-form.is-inherit .rea-ip-card-b{opacity:.55;pointer-events:none}
-.rea-ip-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.rea-ip-field+.rea-ip-field{margin-top:20px}
-.rea-ip-label{display:inline-flex;align-items:center;gap:6px;color:#1F2329;font-size:14px;
-  line-height:22px;font-weight:500}
-/* 这张卡的提示从 ? 右侧展开，别往上盖住上面那一行 */
-.rea-ip-label .rea-dy-tip{left:24px;top:50%;bottom:auto;transform:translateY(-50%)}
-.rea-ip-range,.rea-ip-inline{display:inline-flex;align-items:center;gap:8px;
-  color:#646A73;font-size:13px;white-space:nowrap}
-.rea-ip-range input,.rea-ip-num{height:36px;padding:0 12px;border:1px solid #E5E8EF;
-  border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-size:14px;outline:none;
-  box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
-.rea-ip-range input{width:160px}
-.rea-ip-num{width:120px}
-.rea-ip-range input:focus,.rea-ip-num:focus{
-  border-color:#1677FF;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
-.rea-ip-range[hidden]{display:none}
-.rea-ip-field .rea-dy-err{margin:0}
+.rea-ip-form{max-width:1000px}
+.rea-ip-type-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rea-ip-form [data-ip-custom][hidden]{display:none}
+.rea-ip-table th,.rea-ip-table td{padding-left:10px;padding-right:10px}
+.rea-ip-helper{color:#8F959E;font-size:12px;line-height:1.5}
+.rea-ip-form .rea-dy-ms-btn::after{content:"⌄";margin-left:auto;color:#B7BCC4;font-size:13px}
 `;
 
   /* 企业微信任务 · 修改账号信息（2026-11-30）：修改项列表、图片缩略图与选择弹窗的网格。
@@ -38831,6 +38893,28 @@ checkCross();
 .rea-hc-card.is-on{border-color:#1677FF}
 .rea-hc-card:focus-visible{outline:2px solid rgba(22,119,255,.35);outline-offset:1px}
 .rea-hc-card.is-dragging{opacity:.45}
+.rea-hc-set{position:absolute;right:6px;bottom:5px;z-index:3;height:20px;padding:0 6px;border:1px solid #D6E4FF;border-radius:6px;background:#F5F9FF;color:#1677FF;font:inherit;font-size:11px;line-height:18px;cursor:pointer}
+.rea-hc-set:hover{background:#E6F4FF}
+.rea-hc-mask{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:1200}
+.rea-hc-drawer{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:#fff;z-index:1201;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(15,23,42,.16)}
+.rea-hc-drawer[hidden],.rea-hc-mask[hidden]{display:none}
+.rea-hc-drawer-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E5E8EF;font-size:15px;font-weight:600}
+.rea-hc-drawer-h button{width:28px;height:28px;border:0;border-radius:6px;background:none;color:#8F959E;font-size:18px;cursor:pointer}
+.rea-hc-drawer-b{padding:16px;display:flex;flex-direction:column;gap:16px;overflow:auto;flex:1}
+.rea-hc-lab{font-size:13px;font-weight:600;color:#1F2329;margin-bottom:7px}
+.rea-hc-inp{height:34px;padding:0 10px;border:1px solid #E5E8EF;border-radius:8px;font:inherit;font-size:13px;color:#1F2329;outline:none;box-sizing:border-box}
+.rea-hc-inp:focus{border-color:#1677FF;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
+.rea-hc-opts{display:flex;flex-wrap:wrap;gap:8px}
+.rea-hc-opt{height:30px;padding:0 11px;border:1px solid #E5E8EF;border-radius:15px;background:#fff;color:#646A73;font:inherit;font-size:12px;cursor:pointer}
+.rea-hc-opt.on{border-color:#1677FF;background:#E6F4FF;color:#1677FF;font-weight:600}
+.rea-hc-dates{display:flex;align-items:center;gap:8px;font-size:12px;color:#646A73}
+.rea-hc-dates[hidden]{display:none}
+.rea-hc-dates input{height:34px;padding:0 8px;border:1px solid #E5E8EF;border-radius:8px;font:inherit;font-size:12px;color:#1F2329}
+.rea-hc-err{display:none;color:#FF4D4F;font-size:12px}
+.rea-hc-err.on{display:block}
+.rea-hc-sub{color:#8F959E;font-size:12px;line-height:1.5}
+.rea-hc-btn{height:32px;padding:0 14px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-size:13px;cursor:pointer}
+.rea-hc-btn.pri{background:#1677FF;border-color:#1677FF;color:#fff}
 .rea-hc-toast{position:fixed;top:24px;left:50%;z-index:1300;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08);color:#1F2329;font-size:14px;line-height:20px;opacity:0;visibility:hidden;transform:translate(-50%,-8px);transition:opacity .18s,transform .18s,visibility .18s}
 .rea-hc-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .rea-hc-toast::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#52C41A}
@@ -38909,7 +38993,7 @@ var NAMES=[
   '短视频数据更新','客户唤醒任务','WhatsApp加好友任务','企业微信添加好友任务','微信发客户群消息任务',
   '微信新建群聊任务','微信群设置任务','微信群成员管理任务','微信群信息变更任务','自动打招呼',
   '视频号互动','抖音评论互动','小红书评论互动','企业微信群发客户任务','企业微信群发客户群任务',
-  '企微任务巡检','群发消息任务','朋友圈转发任务'
+  '企微巡检','群发消息任务','朋友圈转发任务'
 ];
 var LS='rea-hostcfg-v1',saved=null;
 try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
@@ -38941,6 +39025,14 @@ function makeCard(name){
   nm.className='rea-hc-name';
   nm.textContent=name;
   card.appendChild(nm);
+  if(name==='企微巡检'){
+    var setB=document.createElement('button');
+    setB.type='button';setB.className='rea-hc-set';setB.textContent='设置';
+    setB.setAttribute('draggable','false');
+    setB.addEventListener('mousedown',function(e){e.stopPropagation()});
+    setB.addEventListener('click',function(e){e.stopPropagation();openIpHost()});
+    card.appendChild(setB);
+  }
   card.setAttribute('aria-label',name);
   card.addEventListener('click',function(){
     if(Date.now()-draggedAt<150)return;
@@ -39066,6 +39158,57 @@ saveBtn.addEventListener('click',function(e){
     if(sp)sp.textContent=old;else saveBtn.textContent=old;
     say('设置已保存');
   },420);
+});
+
+/* 企微巡检设置抽屉：企业侧的托管巡检节拍与执行范围。
+   App「AI托管 → 选择托管任务 → 企微任务巡检 → 设置」读的是同一份配置（经外壳转交）。 */
+var IPH=window.__REA_IP_HOST_CFG||{interval:10,range:'当日',from:'',to:''};
+var ipMask=document.createElement('div');ipMask.className='rea-hc-mask';ipMask.hidden=true;
+var ipDrawer=document.createElement('aside');ipDrawer.className='rea-hc-drawer';ipDrawer.hidden=true;
+var IPH_OPTS=['当日','近三天','近一周','自定义日期区间'],ipOptsHtml='',ipOi;
+for(ipOi=0;ipOi<IPH_OPTS.length;ipOi++){
+  ipOptsHtml+='<button type="button" class="rea-hc-opt'+(IPH_OPTS[ipOi]===IPH.range?' on':'')+'" data-v="'+IPH_OPTS[ipOi]+'">'+IPH_OPTS[ipOi]+'</button>';
+}
+ipDrawer.innerHTML='<div class="rea-hc-drawer-h"><span>企微巡检设置</span><button type="button" data-ip-close aria-label="关闭">×</button></div>'
+  +'<div class="rea-hc-drawer-b">'
+    +'<div><div class="rea-hc-lab">巡检间隔</div><input class="rea-hc-inp" inputmode="numeric" data-ip-h-int value="'+IPH.interval+'"><span class="rea-hc-sub" style="margin-left:6px">分钟</span><div class="rea-hc-err" data-ip-h-err></div></div>'
+    +'<div><div class="rea-hc-lab">执行范围</div><div class="rea-hc-opts" data-ip-h-range="">'+ipOptsHtml+'</div>'
+      +'<div class="rea-hc-dates" data-ip-h-dates hidden><input type="date" data-ip-h-from><span>至</span><input type="date" data-ip-h-to></div></div>'
+    +'<div class="rea-hc-sub">工作时间沿用页头「设置工作时间」，这里不重复。</div>'
+  +'</div>'
+  +'<div class="rea-hc-drawer-f"><button type="button" class="rea-hc-btn" data-ip-h-cancel>取消</button><button type="button" class="rea-hc-btn pri" data-ip-h-save>保存</button></div>';
+document.body.appendChild(ipMask);document.body.appendChild(ipDrawer);
+function ipRange(){var b=ipDrawer.querySelector('[data-ip-h-range] .on');return b?b.getAttribute('data-v'):'当日'}
+function ipSyncDates(){var c=ipDrawer.querySelector('[data-ip-h-dates]');if(c)c.hidden=ipRange()!=='自定义日期区间'}
+function openIpHost(){
+  ipMask.hidden=false;ipDrawer.hidden=false;
+  ipDrawer.querySelector('[data-ip-h-int]').value=IPH.interval;
+  Array.prototype.forEach.call(ipDrawer.querySelectorAll('[data-ip-h-range] .rea-hc-opt'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-v')===(IPH.range||'当日'));
+  });
+  ipDrawer.querySelector('[data-ip-h-from]').value=IPH.from||'';
+  ipDrawer.querySelector('[data-ip-h-to]').value=IPH.to||'';
+  ipSyncDates();
+}
+function closeIpHost(){ipMask.hidden=true;ipDrawer.hidden=true}
+ipMask.addEventListener('click',closeIpHost);
+ipDrawer.querySelector('[data-ip-close]').addEventListener('click',closeIpHost);
+ipDrawer.querySelector('[data-ip-h-cancel]').addEventListener('click',closeIpHost);
+Array.prototype.forEach.call(ipDrawer.querySelectorAll('[data-ip-h-range] .rea-hc-opt'),function(b){
+  b.addEventListener('click',function(){
+    Array.prototype.forEach.call(ipDrawer.querySelectorAll('[data-ip-h-range] .rea-hc-opt'),function(x){x.classList.remove('on')});
+    b.classList.add('on');ipSyncDates();
+  });
+});
+ipDrawer.querySelector('[data-ip-h-save]').addEventListener('click',function(){
+  var n=parseInt(ipDrawer.querySelector('[data-ip-h-int]').value,10);
+  var rg=ipRange(),from=ipDrawer.querySelector('[data-ip-h-from]').value,to=ipDrawer.querySelector('[data-ip-h-to]').value;
+  var e=ipDrawer.querySelector('[data-ip-h-err]');e.classList.remove('on');
+  if(!(n>=1&&n<=1440)){e.textContent='请填写 1–1440 之间的整数';e.classList.add('on');return}
+  if(rg==='自定义日期区间'&&(!from||!to||to<from)){e.textContent='请选择完整的日期区间';e.classList.add('on');return}
+  IPH={interval:n,range:rg,from:rg==='自定义日期区间'?from:'',to:rg==='自定义日期区间'?to:''};
+  parent.postMessage({reaHostIpSave:IPH},'*');
+  closeIpHost();say('企微巡检设置已保存');
 });
 })();
 `;
@@ -41244,192 +41387,279 @@ if(PAGE==="detail"){
 
   /* 企业微信任务 · 企微任务巡检（2026-12-10）：一页配置的交互——间隔分钟数、
      任务范围与自定义日期区间；保存时校验并把配置交给外壳记住（会话内有效）。 */
-  function reaIpJs(){
+  function reaIpJs(page){
     return String.raw`(function(){
-var CFG=window.__REA_IP_CFG||{};
+var PAGE=${reaJson(page)},LIST=${reaJson(REA_IP_PAGE)},NEWP=${reaJson(REA_IP_NEW)},DET=${reaJson(REA_IP_DETAIL)};
+var SAVED=window.__REA_IP_SAVED||[],TASK=window.__REA_IP_TASK||null;
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function go(n){parent.postMessage({reaPage:n},"*")}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function toast(t){var d=$(".rea-dy-toast");if(!d){d=document.createElement("div");d.className="rea-dy-toast";document.body.appendChild(d)}
   d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on")},1800)}
 function pad(n){return n<10?"0"+n:""+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-var form=$("[data-ip-form]"),num=$("[data-ip-interval]"),from=$("[data-ip-from]"),
-    to=$("[data-ip-to]"),custom=$("[data-ip-custom]"),scope=$("[data-ip-scope]"),
-    scopeSw=$("[data-ip-scope-switch]"),scopeLab=$("[data-ip-scope-label]");
-var today=ymd(new Date());
-function blank(){return {company:false,inherit:false,interval:10,range:"当日",from:"",to:""}}
-function cfgOf(name){
-  var c=CFG[name],d=blank(),k;
-  if(c){for(k in c){if(c[k]!==undefined)d[k]=c[k]}}
-  return d;
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
+function confirmBox(msg,okText,danger,onYes){
+  var m=document.createElement("div");m.className="rea-dy-modal rea-qc-modal";
+  m.innerHTML='<div class="rea-dy-modal-box rea-qc-confirm"><div class="rea-dy-confirm"><p>'+msg+'</p><div><button type="button" class="rea-dy-btn" data-no>取消</button><button type="button" class="rea-dy-btn '+(danger?"rea-dy-danger-btn":"rea-dy-primary")+'" data-yes>'+okText+'</button></div></div></div>';
+  document.body.appendChild(m);
+  function close(){m.parentNode.removeChild(m)}
+  $("[data-no]",m).addEventListener("click",close);
+  m.addEventListener("click",function(e){if(e.target===m)close()});
+  $("[data-yes]",m).addEventListener("click",function(){close();onYes()});
 }
-function chosen(){var b=$("[data-ip-range] .rea-dy-opt.on");return b?b.getAttribute("data-v"):"当日"}
-function selectRange(v){
-  var hit=null;
-  $$("[data-ip-range] .rea-dy-opt").forEach(function(b){
-    var match=b.getAttribute("data-v")===v;
-    b.classList.toggle("on",match);if(match)hit=b;
-  });
-  if(!hit)$$("[data-ip-range] .rea-dy-opt")[0].classList.add("on");
+function statusHtml(s){
+  var c=s==="执行中"?"run":(s==="待执行"?"wait":"end");
+  return '<span class="rea-dy-st '+c+'"><i></i>'+esc(s)+'</span>';
 }
-function syncCustom(){
-  var c=chosen()==="自定义日期区间";
-  custom.hidden=!c;
-  if(c){if(!from.value)from.value=today;if(!to.value)to.value=today}
+function recStatus(s){
+  var c=s==="已执行"?"ok":(s==="任务中断"?"bad":"wait");
+  return '<span class="rea-dy-st '+c+'"><i></i>'+esc(s)+'</span>';
 }
-function err(k,show,msg){
-  var p=$('[data-ip-err="'+k+'"]');
-  if(p){p.hidden=!show;if(show&&msg)p.textContent=msg}
+function rangeText(t){
+  if(t.range==="自定义日期区间")return (t.rangeFrom||"—")+" 至 "+(t.rangeTo||"—");
+  return t.range||"当日";
 }
-function clearErr(){err("interval",false);err("range",false)}
-function setDisabled(on){
-  [num,from,to].forEach(function(el){el.disabled=on});
-  $$("[data-ip-range] .rea-dy-opt").forEach(function(b){b.disabled=on});
-}
-function applyCfg(c){
-  num.value=c.interval||10;
-  selectRange(c.range||"当日");
-  from.value=c.from||today;to.value=c.to||today;
-  syncCustom();clearErr();
-}
-/* ---- 组织架构树：只认部门节点；员工点下去落到它所属的部门 ---- */
-function deptOf(n){return !!(n&&n.querySelector&&!n.querySelector(".ant-tree-switcher-noop"))}
-function deptName(n){var t=n&&n.querySelector(".ant-tree-title");return t?(t.textContent||"").replace(/\s+/g,""):""}
-function deptLevel(n){return n?n.querySelectorAll(".ant-tree-indent-unit").length:0}
-function treeItems(){return $$(".ant-tree-treenode")}
-function parentDept(n){
-  var all=treeItems(),i=all.indexOf(n),lv=deptLevel(n);
-  for(i=i-1;i>=0;i--){if(deptOf(all[i])&&deptLevel(all[i])<lv)return all[i]}
-  return null;
-}
-function topDeptOf(n){
-  var p=parentDept(n);
-  while(p){n=p;p=parentDept(n)}
-  return n;
-}
-function deptByName(name){
-  var all=treeItems(),i;
-  for(i=0;i<all.length;i++){if(deptOf(all[i])&&deptName(all[i])===name)return all[i]}
-  return null;
-}
-function effectiveCfg(name,seen){
-  seen=seen||{};
-  if(seen[name])return cfgOf(name);
-  seen[name]=1;
-  var node=deptByName(name),cfg=cfgOf(name),p,t,tcfg;
-  if(!node)return cfg;
-  if(deptLevel(node)>0){
-    /* 顶层部门勾了「全公司统一执行」，下级一律按顶层这份跑 */
-    t=topDeptOf(node);
-    tcfg=t?cfgOf(deptName(t)):null;
-    if(t&&t!==node&&tcfg&&tcfg.company)return tcfg;
-    if(cfg.inherit){
-      p=parentDept(node);
-      if(p)return effectiveCfg(deptName(p),seen);
+var DEMO=[
+  {id:'ip1',name:'每日客户巡检',kind:'single',typeLabel:'单次任务',typeDetail:'单次任务',exec:'李娜 等 4 人',
+   validity:'2026-12-10 09:00',range:'当日',status:'执行中',created:'2026-12-10 08:40',creator:'18569299465',
+   records:[
+     {time:'2026-12-10 09:12',emp:'李娜',state:'已执行',found:5,done:4},
+     {time:'2026-12-10 10:03',emp:'张伟',state:'已执行',found:7,done:5},
+     {time:'2026-12-10 11:20',emp:'王强',state:'已执行',found:0,done:0},
+     {time:'—',emp:'赵一',state:'未执行',found:'—',done:'—'},
+     {time:'2026-12-10 12:01',emp:'钱二',state:'任务中断',found:2,done:1}
+   ]},
+  {id:'ip2',name:'门店客户巡检',kind:'period',typeLabel:'周期任务',typeDetail:'周循环 · 每周一 10:00',exec:'全公司',
+   validity:'每周一 10:00 ~ 2026-12-31 18:00',range:'近一周',status:'执行中',created:'2026-12-01 08:30',creator:'18569299465',
+   subtasks:[
+     {time:'2026-12-10 09:00',deadline:'2026-12-11 09:00',exec:'10／8 人',found:32,state:'执行中'},
+     {time:'2026-12-09 09:00',deadline:'2026-12-10 09:00',exec:'10／10 人',found:46,state:'已结束'},
+     {time:'2026-12-08 09:00',deadline:'2026-12-09 09:00',exec:'10／7 人',found:28,state:'已结束'}
+   ]},
+  {id:'ip3',name:'月末巡检',kind:'period',typeLabel:'周期任务',typeDetail:'月循环 · 每月 1 日 10:00',exec:'张伟 等 6 人',
+   validity:'每月 1 日 10:00 ~ 2026-11-30 18:00',range:'近三天',status:'已结束',created:'2026-11-01 08:30',creator:'18569299465',
+   subtasks:[{time:'2026-11-01 10:00',deadline:'2026-11-02 10:00',exec:'6／6 人',found:18,state:'已结束'}]},
+  {id:'ip4',name:'元旦前巡检',kind:'period',typeLabel:'周期任务',typeDetail:'自定义循环 · 每 2 天 09:00',exec:'销售部',
+   validity:'每 2 天 09:00 ~ 2027-01-05 18:00',range:'自定义日期区间',rangeFrom:'2026-12-01',rangeTo:'2026-12-10',status:'待执行',created:'2026-12-10 09:00',creator:'18569299465',subtasks:[]}
+];
+function tasks(){return SAVED.concat(DEMO)}
+
+/* ---------------- 列表页 ---------------- */
+if(PAGE==="list"){
+  var tb=$("[data-ip-rows]"),totalEl=$("[data-ip-total]"),ALL=tasks();
+  function render(){
+    var h='',i,t,ops;
+    for(i=0;i<ALL.length;i++){
+      t=ALL[i];
+      ops='<a href="#" data-ip-detail="'+i+'">详情</a>'
+        +(t.status==="执行中"
+          ?'<a href="#" data-ip-end="'+i+'">结束任务</a>'
+          :'<a href="#" class="rea-dy-danger" data-ip-del="'+i+'">删除</a>');
+      h+='<tr data-i="'+i+'" data-name="'+esc(t.name)+'" data-state="'+esc(t.status)+'">'
+        +'<td class="rea-dy-name">'+esc(t.name)+'</td><td>'+esc(t.typeLabel)+'</td><td>'+esc(t.exec)+'</td>'
+        +'<td>'+esc(t.validity)+'</td><td>'+statusHtml(t.status)+'</td><td class="rea-dy-ops">'+ops+'</td></tr>';
     }
+    tb.innerHTML=h;
+    totalEl.textContent="共 "+ALL.length+" 条记录";
   }
-  return cfg;
-}
-var current=null;
-function syncScope(keepFields){
-  if(!current){scope.hidden=true;return}
-  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
-  var forced=false,t,tcfg;
-  if(!top){
-    t=topDeptOf(current);tcfg=t?cfgOf(deptName(t)):null;
-    forced=!!(t&&t!==current&&tcfg&&tcfg.company);
-  }
-  var flag=top?cfg.company:(forced?true:cfg.inherit);
-  var inherited=!top&&(forced||cfg.inherit);
-  scope.hidden=false;
-  scopeLab.textContent=top?"全公司统一执行":"继承上一级";
-  scopeSw.setAttribute("aria-label",scopeLab.textContent);
-  scopeSw.setAttribute("aria-checked",flag?"true":"false");
-  scopeSw.disabled=forced;
-  form.classList.toggle("is-inherit",inherited);
-  setDisabled(inherited);
-  if(keepFields)return;
-  if(inherited)applyCfg(effectiveCfg(name)); else applyCfg(cfg);
-}
-function selectNode(n){
-  if(!n)return;
-  treeItems().forEach(function(it){
-    it.classList.remove("ant-tree-treenode-selected");
-    var w=it.querySelector(".ant-tree-node-content-wrapper");
-    if(w)w.classList.remove("ant-tree-node-selected");
-  });
-  n.classList.add("ant-tree-treenode-selected");
-  var w=n.querySelector(".ant-tree-node-content-wrapper");
-  if(w)w.classList.add("ant-tree-node-selected");
-  current=n;
-  syncScope();
-}
-var tree=$(".yk-lefttree");
-if(tree){
-  tree.addEventListener("click",function(e){
-    var w=e.target.closest?e.target.closest(".ant-tree-node-content-wrapper"):null;
-    if(!w)return;
-    var n=w.closest(".ant-tree-treenode");
-    if(!n)return;
-    if(!deptOf(n)){
-      n=parentDept(n);
-      if(!n)return;
+  render();
+  tb.addEventListener("click",function(e){
+    var a=e.target.closest?e.target.closest("a"):null;if(!a)return;
+    var key=a.getAttribute("data-ip-detail")||a.getAttribute("data-ip-end")||a.getAttribute("data-ip-del");
+    var i=parseInt(key,10),t=ALL[i];if(!t)return;
+    if(a.hasAttribute("data-ip-detail")){
+      e.preventDefault();parent.postMessage({reaPage:DET,reaIpTask:t},"*");return;
     }
+    if(a.hasAttribute("data-ip-end")){
+      e.preventDefault();
+      confirmBox("结束这个任务？结束后不再下发新的子任务，已产生的执行记录保留。","结束任务",false,function(){
+        t.status="已结束";render();toast("任务已结束");
+      });return;
+    }
+    if(a.hasAttribute("data-ip-del")){
+      e.preventDefault();
+      confirmBox("删除这条任务？删除后不可恢复。","删除",true,function(){
+        ALL.splice(i,1);render();toast("已删除");
+      });
+    }
+  });
+  $("[data-ip-filter]").addEventListener("submit",function(e){
     e.preventDefault();
-    selectNode(n);
+    var name=($("#ipFName").value||"").replace(/^\s+|\s+$/g,""),state=$("#ipFState").value;
+    $$("tr",tb).forEach(function(tr){
+      var okN=!name||(tr.getAttribute("data-name")||"").indexOf(name)>=0;
+      var okS=!state||tr.getAttribute("data-state")===state;
+      tr.hidden=!(okN&&okS);
+    });
+  });
+  $("[data-ip-reset]").addEventListener("click",function(){
+    $("[data-ip-filter]").reset();$$("tr",tb).forEach(function(tr){tr.hidden=false});
+  });
+  $("[data-ip-new]").addEventListener("click",function(){go(NEWP)});
+}
+
+/* ---------------- 新建页 ---------------- */
+if(PAGE==="new"){
+  var now=new Date();
+  $("#ipName").value="客户巡检"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
+  $("[data-ip-notify-date]").value=ymd(new Date(now.getTime()+864e5));
+  $("[data-ip-notify-time]").value="09:00";
+  $("[data-ip-end-date]").value=ymd(new Date(now.getTime()+30*864e5));
+  $("[data-ip-end-time]").value="18:00";
+  $("[data-ip-every]").value="1";
+  $("[data-ip-every-time]").value="09:00";
+  $("[data-ip-week-time]").value="10:00";
+  $("[data-ip-month-time]").value="10:00";
+  function countName(){var el=$("[data-ip-count]");if(el)el.textContent=$("#ipName").value.length+" / 20"}
+  $("#ipName").addEventListener("input",countName);countName();
+  var wd=$("[data-ip-weekday]"),md=$("[data-ip-month-day]"),i,o;
+  for(i=1;i<=7;i++){o=document.createElement("option");o.value=o.textContent=String(i);wd.appendChild(o)}
+  for(i=1;i<=31;i++){o=document.createElement("option");o.value=o.textContent=String(i);md.appendChild(o)}
+
+  var type="自定义循环";
+  function syncWhen(){
+    $$("[data-ip-when]").forEach(function(el){el.hidden=el.getAttribute("data-ip-when")!==type});
+    $("[data-ip-deadline]").hidden=(type==="单次任务");
+    $$("[data-ip-err]").forEach(function(el){el.hidden=true});
+  }
+  $$("input[name=ipType]").forEach(function(r){
+    r.addEventListener("change",function(){if(r.checked){type=r.value;syncWhen()}});
+  });
+  syncWhen();
+
+  var ms=$("[data-ip-ms=org]"),msBtn=$(".rea-dy-ms-btn",ms),panel=$(".panel",ms);
+  msBtn.addEventListener("click",function(e){e.stopPropagation();panel.hidden=!panel.hidden});
+  document.addEventListener("click",function(e){if(!ms.contains(e.target))panel.hidden=true});
+  function orgVals(){return $$("input:checked",panel).map(function(x){return x.value})}
+  function syncOrg(){
+    var v=orgVals();
+    msBtn.innerHTML=v.length
+      ? '<span class="chip">'+v.slice(0,2).map(esc).join("、")+(v.length>2?" 等 "+v.length+" 人":"")+'</span>'
+      : '<span class="ph">请选择组织架构</span>';
+  }
+  panel.addEventListener("change",syncOrg);
+
+  var rangeVal="当日",rangeBox=$("[data-ip-range]"),rangeDates=$("[data-ip-custom]");
+  var rangeFrom=$("[data-ip-range-from]"),rangeTo=$("[data-ip-range-to]");
+  rangeFrom.value=ymd(now);rangeTo.value=ymd(now);
+  $$(".rea-dy-opt",rangeBox).forEach(function(b){
+    b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false");
+    b.addEventListener("click",function(){
+      rangeVal=b.getAttribute("data-v");
+      $$(".rea-dy-opt",rangeBox).forEach(function(x){
+        var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");
+      });
+      rangeDates.hidden=rangeVal!=="自定义日期区间";
+      var p=$('[data-ip-err="range"]');if(p)p.hidden=true;
+    });
+  });
+
+  function err(k,on,msg){var p=$('[data-ip-err="'+k+'"]');if(p){p.hidden=!on;if(on&&msg)p.textContent=msg}if(on)bad=true}
+  var bad=false;
+  $("[data-ip-form]").addEventListener("submit",function(e){
+    e.preventDefault();bad=false;
+    var name=$("#ipName").value.replace(/^\s+|\s+$/g,"");
+    err("name",!name);
+    var org=orgVals();err("org",!org.length);
+    var notifyDate=$("[data-ip-notify-date]").value||"",notifyTime=$("[data-ip-notify-time]").value||"";
+    var weekday=wd.value||"",weekTime=$("[data-ip-week-time]").value||"";
+    var monthDay=md.value||"",monthTime=$("[data-ip-month-time]").value||"";
+    var every=parseInt($("[data-ip-every]").value||"",10),everyTime=$("[data-ip-every-time]").value||"";
+    var endDate=$("[data-ip-end-date]").value||"",endTime=$("[data-ip-end-time]").value||"";
+    if(type==="单次任务")err("notify",!(notifyDate&&notifyTime));
+    if(type==="周循环")err("week",!(weekday&&weekTime));
+    if(type==="月循环")err("month",!(monthDay&&monthTime));
+    if(type==="自定义循环")err("every",!(every>=1&&everyTime));
+    if(type!=="单次任务")err("end",!(endDate&&endTime));
+    var rangeFromV=rangeFrom.value||"",rangeToV=rangeTo.value||"";
+    if(rangeVal==="自定义日期区间"){
+      if(!(rangeFromV&&rangeToV))err("range",true,"请选择完整的日期区间");
+      else if(rangeToV<rangeFromV)err("range",true,"结束日期不能早于开始日期");
+      else err("range",false);
+    }
+    if(bad)return;
+    var WK={"1":"周一","2":"周二","3":"周三","4":"周四","5":"周五","6":"周六","7":"周日"};
+    var typeDetail,validity;
+    if(type==="单次任务"){
+      typeDetail="单次任务";validity=notifyDate+" "+notifyTime;
+    }else if(type==="周循环"){
+      typeDetail="周循环 · 每周"+WK[weekday]+" "+weekTime;
+      validity="每周"+WK[weekday]+" "+weekTime+" ~ "+endDate+" "+endTime;
+    }else if(type==="月循环"){
+      typeDetail="月循环 · 每月 "+monthDay+" 日 "+monthTime;
+      validity="每月 "+monthDay+" 日 "+monthTime+" ~ "+endDate+" "+endTime;
+    }else{
+      typeDetail="自定义循环 · 每 "+every+" 天 "+everyTime;
+      validity="每 "+every+" 天 "+everyTime+" ~ "+endDate+" "+endTime;
+    }
+    var exec=org.indexOf("全公司")>=0?"全公司":(org.length===1?org[0]:org[0]+" 等 "+org.length+" 人");
+    var task={id:"ip"+Date.now(),name:name,kind:type==="单次任务"?"single":"period",
+      typeLabel:type==="单次任务"?"单次任务":"周期任务",typeDetail:typeDetail,exec:exec,validity:validity,
+      range:rangeVal,rangeFrom:rangeVal==="自定义日期区间"?rangeFromV:"",rangeTo:rangeVal==="自定义日期区间"?rangeToV:"",
+      status:"待执行",created:ymd(new Date())+" "+hm(new Date()),creator:"18569299465",records:[],subtasks:[]};
+    toast("任务已保存");
+    setTimeout(function(){parent.postMessage({reaPage:LIST,reaIpSaveTask:task},"*")},600);
+  });
+  $$("[data-ip-cancel],[data-ip-back]").forEach(function(b){
+    b.addEventListener("click",function(e){e.preventDefault();go(LIST)});
   });
 }
-var initial=$(".ant-tree-treenode-selected");
-if(!initial||!deptOf(initial)){
-  initial=null;
-  var all=treeItems(),i;
-  for(i=0;i<all.length;i++){if(deptOf(all[i])){initial=all[i];break}}
+
+/* ---------------- 详情页 ---------------- */
+if(PAGE==="detail"){
+  var t=TASK||DEMO[0];
+  var info=$("[data-ip-info]"),h='';
+  h+='<div><dt>任务名称</dt><dd>'+esc(t.name)+'</dd></div>';
+  h+='<div><dt>任务类型</dt><dd>'+esc(t.typeDetail)+'</dd></div>';
+  h+='<div><dt>任务状态</dt><dd>'+statusHtml(t.status)+'</dd></div>';
+  h+='<div><dt>执行人员</dt><dd>'+esc(t.exec)+'</dd></div>';
+  h+='<div><dt>任务有效期</dt><dd>'+esc(t.validity)+'</dd></div>';
+  h+='<div><dt>任务范围</dt><dd>'+esc(rangeText(t))+'</dd></div>';
+  if(t.kind==="period"&&t.subtasks&&t.subtasks.length)h+='<div><dt>当前子任务</dt><dd>'+esc(t.subtasks[0].time)+' 这一轮</dd></div>';
+  h+='<div><dt>创建人</dt><dd>'+esc(t.creator)+'</dd></div>';
+  h+='<div><dt>创建时间</dt><dd>'+esc(t.created)+'</dd></div>';
+  info.innerHTML=h;
+  var single=t.kind==="single",thead=$("[data-ip-thead]"),tbody=$("[data-ip-records]");
+  function empty(){
+    $("[data-ip-tablewrap]").hidden=true;$("[data-ip-pager]").hidden=true;
+    $("[data-ip-empty]").hidden=false;$("[data-ip-recordtotal]").textContent="共 0 条记录";
+  }
+  if(single){
+    $("[data-ip-f-emp]").hidden=false;
+    thead.innerHTML='<tr><th>执行时间</th><th>执行员工</th><th>状态</th><th>发现待办</th><th>已执行</th></tr>';
+    var rec=t.records||[];
+    if(!rec.length){empty()}
+    else{
+      var rh='',i;
+      for(i=0;i<rec.length;i++){
+        rh+='<tr><td>'+esc(rec[i].time)+'</td><td class="rea-dy-name">'+esc(rec[i].emp)+'</td>'
+          +'<td>'+recStatus(rec[i].state)+'</td><td>'+esc(rec[i].found)+'</td><td>'+esc(rec[i].done)+'</td></tr>';
+      }
+      tbody.innerHTML=rh;$("[data-ip-recordtotal]").textContent="共 "+rec.length+" 条记录";
+    }
+  }else{
+    $("[data-ip-f-emp]").hidden=true;
+    thead.innerHTML='<tr><th>下发时间</th><th>截止时间</th><th>应执行／已执行</th><th>发现待办</th><th>状态</th></tr>';
+    var subs=t.subtasks||[];
+    if(!subs.length){empty()}
+    else{
+      var sh='',j;
+      for(j=0;j<subs.length;j++){
+        sh+='<tr><td>'+esc(subs[j].time)+'</td><td>'+esc(subs[j].deadline)+'</td><td>'+esc(subs[j].exec)+'</td>'
+          +'<td>'+esc(subs[j].found)+'</td><td>'+statusHtml(subs[j].state)+'</td></tr>';
+      }
+      tbody.innerHTML=sh;$("[data-ip-recordtotal]").textContent="共 "+subs.length+" 条记录";
+    }
+  }
+  $("[data-ip-dfilter]").addEventListener("submit",function(e){e.preventDefault();toast("已按筛选条件查询")});
+  $("[data-ip-export]").addEventListener("click",function(){toast("已导出数据")});
+  $$("[data-ip-back]").forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();go(LIST)})});
 }
-if(initial)selectNode(initial); else applyCfg(blank());
-scopeSw.addEventListener("click",function(){
-  if(!current)return;
-  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
-  if(top)cfg.company=!cfg.company; else cfg.inherit=!cfg.inherit;
-  CFG[name]=cfg;
-  syncScope(top);
-});
-$$("[data-ip-range] .rea-dy-opt").forEach(function(b){
-  b.addEventListener("click",function(){selectRange(b.getAttribute("data-v"));syncCustom();err("range",false)});
-});
-num.addEventListener("input",function(){err("interval",false)});
-[from,to].forEach(function(el){el.addEventListener("input",function(){err("range",false)})});
-form.addEventListener("submit",function(e){
-  e.preventDefault();
-  if(!current)return;
-  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
-  var forced=false;
-  if(!top){
-    var t=topDeptOf(current),tcfg=t?cfgOf(deptName(t)):null;
-    forced=!!(t&&t!==current&&tcfg&&tcfg.company);
-  }
-  var inherited=!top&&(forced||cfg.inherit);
-  if(!inherited){
-    var bad=false;
-    var n=Number(num.value);
-    if(!(n>=1&&n<=1440&&Math.floor(n)===n)){err("interval",true,"请填写 1–1440 之间的整数");bad=true}
-    else err("interval",false);
-    var rg=chosen();
-    if(rg==="自定义日期区间"){
-      if(!from.value||!to.value){err("range",true,"请选择完整的日期区间");bad=true}
-      else if(to.value<from.value){err("range",true,"结束日期不能早于开始日期");bad=true}
-      else err("range",false);
-    } else err("range",false);
-    if(bad)return;
-    cfg.interval=n;cfg.range=rg;
-    cfg.from=rg==="自定义日期区间"?from.value:"";
-    cfg.to=rg==="自定义日期区间"?to.value:"";
-  }
-  CFG[name]=cfg;
-  parent.postMessage({reaIpSave:{node:name,top:top,cfg:cfg}},"*");
-  toast("配置已保存");
-});
 })();`;
   }
+
 
   /* 抖音营销 · 抖音运营三页的交互（2026-11-23）。与 reaDyJs 同一规约：
      注入进 iframe 的 srcdoc，换页一律 postMessage({reaPage})，不碰父文档。
@@ -47344,9 +47574,11 @@ draw();
     [REA_AC_PAGE]: { css: REA_DY_CSS + REA_QC_CSS + REA_AC_CSS, js: function(){ return reaAcJs('list'); } },
     [REA_AC_NEW]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_AC_CSS, js: function(){ return reaAcJs('new'); } },
     [REA_AC_DETAIL]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_AC_CSS + REA_OP_CSS, js: function(){ return reaAcJs('detail'); } },
-    /* 企业微信任务 · 企微任务巡检（2026-12-10）：一页配置，正文随 rest 拼好；
-       表单件借抖音运营那套选项组，卡片与堆叠字段用 REA_IP_CSS。 */
-    [REA_IP_PAGE]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_IP_CSS, js: function(){ return reaIpJs(); } },
+    /* 企业微信任务 · 企微任务巡检三页（2026-12-10）：运行时合成页，正文随 rest 拼好；
+       列表／新建／详情共用一套样式，表单件借抖音运营与清理单向用户那套。 */
+    [REA_IP_PAGE]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_IP_CSS, js: function(){ return reaIpJs('list'); } },
+    [REA_IP_NEW]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_IP_CSS, js: function(){ return reaIpJs('new'); } },
+    [REA_IP_DETAIL]: { css: REA_DY_CSS + REA_DY_OP_CSS + REA_QC_CSS + REA_IP_CSS, js: function(){ return reaIpJs('detail'); } },
     /* 三张内容型任务的列表（2026-11-13）：「群发内容」固定一枚「查看」，点开预览发送内容；
        群发群组原本没有这一列，补在「群发内容数量」前面。 */
     '发圈': { css: REA_FQ_DETAIL_CSS + REA_WX_SNAP_CSS, js: function(){ return reaWxListJs('发圈'); } },
@@ -47785,7 +48017,7 @@ draw();
        （只有一级菜单项）。壳从「企业微信看板」克隆，二级组换成企业微信任务，正文分别来自
        srcQcList／srcQcNew／srcQcDetail 与 srcAcList／srcAcNew／srcAcDetail；
        子页的二级项照旧点亮自己的模块页。 */
-    var qc = find(REA_QC_SRC), ipTreeBase = find('红包触发配置');
+    var qc = find(REA_QC_SRC);
     if (qc){
       var qcBodies = {}, acBodies = {};
       qcBodies[REA_QC_PAGE] = docOf('srcQcList');
@@ -47800,10 +48032,11 @@ draw();
       [REA_AC_PAGE, REA_AC_NEW, REA_AC_DETAIL].forEach(function(n){
         P.pages.push({ name: n, rest: reaWecomRest(qc.rest, acBodies[n], REA_AC_PAGE) });
       });
-      /* 企微任务巡检：同组的一页配置，正文来自 srcInspect；壳借用「红包触发配置」
-         （带完整组织架构树），keepTree 保住左树，只换右栏。找不到那页时退回无树页壳。 */
-      P.pages.push({ name: REA_IP_PAGE, rest: reaWecomRest(ipTreeBase ? ipTreeBase.rest : qc.rest,
-        docOf('srcInspect'), REA_IP_PAGE, !!ipTreeBase) });
+      /* 企微任务巡检：同组三页（列表／新建／详情），正文分别来自
+         srcIpList／srcIpNew／srcIpDetail；与清理单向用户同一张无树页壳。 */
+      P.pages.push({ name: REA_IP_PAGE, rest: reaWecomRest(qc.rest, docOf('srcIpList'), REA_IP_PAGE) });
+      P.pages.push({ name: REA_IP_NEW, rest: reaWecomRest(qc.rest, docOf('srcIpNew'), REA_IP_PAGE) });
+      P.pages.push({ name: REA_IP_DETAIL, rest: reaWecomRest(qc.rest, docOf('srcIpDetail'), REA_IP_PAGE) });
     } else {
       reaWarn('「清理单向用户」「修改账号信息」三页合成失败：快照里找不到「' + REA_QC_SRC + '」页');
     }
@@ -47861,8 +48094,14 @@ draw();
       return 'window.__REA_AC_ROW=' + reaJson(reaAcRow) + ';';
     }
     /* 企微任务巡检：把本次会话保存的配置带回页面回显 */
-    if (name === REA_IP_PAGE && reaIpCfg){
-      return 'window.__REA_IP_CFG=' + reaJson(reaIpCfg) + ';';
+    if (name === REA_IP_PAGE){
+      return 'window.__REA_IP_SAVED=' + reaJson(reaIpSaved) + ';';
+    }
+    if (name === REA_IP_DETAIL){
+      return 'window.__REA_IP_TASK=' + reaJson(reaIpTask) + ';';
+    }
+    if (name === '数智员工托管'){
+      return 'window.__REA_IP_HOST_CFG=' + reaJson(reaHostIpCfg) + ';';
     }
     if (name === REA_MAT_LIST && reaMatLibState){
       return 'window.__REA_ML_STATE=' + reaJson(reaMatLibState) + ';';
@@ -49071,14 +49310,15 @@ document.addEventListener('click',function(event){
     /* 修改账号信息：新建保存回列表、列表点详情把那条带过去，口径同上。 */
     if (d.reaAcSave) reaAcSaved.unshift(d.reaAcSave);
     if (d.reaAcRow) reaAcRow = d.reaAcRow;
-    /* 企微任务巡检：保存只记住当前部门的配置，不换页；下次进这页按它回显。
-       顶层那枚「全公司统一执行」还要交给 App 那份设置页：开了就整页只读，值取这一份。 */
-    if (d.reaIpSave && d.reaIpSave.node){
-      reaIpCfg[d.reaIpSave.node] = d.reaIpSave.cfg;
-      if (d.reaIpSave.top){
-        window.__REA_IP_COMPANY = !!d.reaIpSave.cfg.company;
-        if (d.reaIpSave.cfg.company) window.__REA_IP_COMPANY_CFG = d.reaIpSave.cfg;
-      }
+    /* 企微任务巡检：新建保存 → 落进会话任务集，列表页排第一条（不落盘）；
+       列表点「详情」→ 先收下那一条，详情页用它回显。 */
+    if (d.reaIpSaveTask) reaIpSaved.unshift(d.reaIpSaveTask);
+    if (d.reaIpTask) reaIpTask = d.reaIpTask;
+    /* 企业侧企微巡检设置：记住并交给 App 托管巡检设置页（开了就只读，值取这一份）。 */
+    if (d.reaHostIpSave){
+      reaHostIpCfg = d.reaHostIpSave;
+      window.__REA_IP_COMPANY_CFG = reaHostIpCfg;
+      window.__REA_IP_COMPANY = true;
     }
     /* 抖音运营 · 新建保存 → 落进会话任务集，列表页排在第一条（不落盘，刷新回原样）；
        列表点「详情」→ 先收下那一条，详情页用它回显。 */
