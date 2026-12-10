@@ -38825,23 +38825,8 @@ checkCross();
 .rea-hc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .rea-hc-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .rea-hc-head h3{margin:0!important}
-.rea-hc-schemes{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
-.rea-hc-schemes-lab{font-size:12px;color:#8F959E}
-.rea-hc-seg{display:inline-flex;border:1px solid #E8E8E8;border-radius:6px;overflow:hidden}
-.rea-hc-seg button{height:28px;padding:0 10px;border:0;border-left:1px solid #E8E8E8;background:#fff;color:#646A73;font:inherit;font-size:12px;line-height:28px;cursor:pointer}
-.rea-hc-seg button:first-child{border-left:0}
-.rea-hc-seg button:hover{color:#1677FF}
-.rea-hc-seg button.is-on{background:#E6F4FF;color:#1677FF}
 .rea-hc-card{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:60px;padding:0 16px;border:1px solid #E8E8E8;border-radius:4px;background:#fff;color:rgba(0,0,0,.88);font-size:14px;line-height:22px;text-align:center;cursor:pointer;user-select:none;transition:border-color .15s}
 .rea-hc-name{position:relative;z-index:1}
-.rea-hc-prefix{display:none;margin-right:4px;color:#5A54F9;font-weight:400}
-.rea-hc-src{display:none;position:absolute;top:5px;right:7px;box-sizing:border-box;height:17px;padding:0 7px;border-radius:999px;background:#E4E0FF;color:#5A54F9;font-size:11px;line-height:17px;font-weight:400;letter-spacing:0;white-space:nowrap;pointer-events:none}
-.rea-hc-card[data-src="企微"] .rea-hc-prefix{color:#1677FF}
-.rea-hc-card[data-src="企微"] .rea-hc-src{background:#E6F4FF;color:#1677FF}
-.rea-hc-pane[data-scheme="1"] .rea-hc-prefix{display:inline}
-.rea-hc-pane[data-scheme="2"] .rea-hc-card[data-src="企微"] .rea-hc-prefix{display:inline}
-.rea-hc-pane[data-scheme="3"] .rea-hc-src{display:inline-flex;align-items:center}
-.rea-hc-pane[data-scheme="4"] .rea-hc-card[data-src="企微"] .rea-hc-src{display:inline-flex;align-items:center}
 .rea-hc-card:hover{border-color:#91CAFF}
 .rea-hc-card.is-on{border-color:#1677FF}
 .rea-hc-card:focus-visible{outline:2px solid rgba(22,119,255,.35);outline-offset:1px}
@@ -38915,48 +38900,6 @@ var grid=document.createElement('div');
 grid.className='rea-hc-grid';
 grid.setAttribute('role','group');
 grid.setAttribute('aria-label','设置托管执行任务');
-/* 原型对比用：来源展示四方案（全部前缀／仅企微前缀／全部标签／仅企微标签），
-   只换卡片的呈现方式，不改全局顺序。选择记在本地，默认方案三（当前稿）。 */
-var SCHEME_LS='rea-hostcfg-scheme',scheme='3';
-try{var sv=localStorage.getItem(SCHEME_LS);if(sv&&/^[1-4]$/.test(sv))scheme=sv}catch(e){}
-pane.setAttribute('data-scheme',scheme);
-var seg=document.createElement('div');
-seg.className='rea-hc-seg';
-seg.setAttribute('role','group');
-seg.setAttribute('aria-label','来源展示方案');
-var SCHEMES=[
-  ['1','全部前缀','方案一：每张卡片加任务前缀'],
-  ['2','仅企微前缀','方案二：仅企微任务加任务前缀'],
-  ['3','全部标签','方案三：每张卡片加标签'],
-  ['4','仅企微标签','方案四：仅企微任务加标签']
-];
-SCHEMES.forEach(function(it){
-  var b=document.createElement('button');
-  b.type='button';
-  b.textContent=it[1];
-  b.title=it[2];
-  b.setAttribute('data-scheme',it[0]);
-  b.setAttribute('aria-pressed',it[0]===scheme?'true':'false');
-  if(it[0]===scheme)b.className='is-on';
-  b.addEventListener('click',function(){setScheme(it[0])});
-  seg.appendChild(b);
-});
-function setScheme(v){
-  pane.setAttribute('data-scheme',v);
-  try{localStorage.setItem(SCHEME_LS,v)}catch(e){}
-  Array.prototype.forEach.call(seg.children,function(b){
-    var on=b.getAttribute('data-scheme')===v;
-    b.classList.toggle('is-on',on);
-    b.setAttribute('aria-pressed',on?'true':'false');
-  });
-}
-var sw=document.createElement('div');
-sw.className='rea-hc-schemes';
-var lab=document.createElement('span');
-lab.className='rea-hc-schemes-lab';
-lab.textContent='来源展示';
-sw.appendChild(lab);sw.appendChild(seg);
-head.appendChild(sw);
 wrap.appendChild(head);wrap.appendChild(grid);pane.appendChild(wrap);
 content.appendChild(pane);
 
@@ -38968,10 +38911,6 @@ var NAMES=[
   '视频号互动','抖音评论互动','小红书评论互动','企业微信群发客户任务','企业微信群发客户群任务',
   '企微任务巡检','群发消息任务','朋友圈转发任务'
 ];
-/* 来源只分两类：企微菜单下建的任务是「企微」，其余都在微小助菜单下建。
-   标签放在卡片右上角，不改变卡片的全局顺序。 */
-var SRC={'企微任务巡检':'企微','群发消息任务':'企微','朋友圈转发任务':'企微'};
-function srcOf(n){return SRC[n]||'微小助'}
 var LS='rea-hostcfg-v1',saved=null;
 try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 var order=[];
@@ -38998,18 +38937,11 @@ function makeCard(name){
   card.setAttribute('tabindex','0');
   card.setAttribute('draggable','true');
   card.setAttribute('data-task',name);
-  card.setAttribute('data-src',srcOf(name));
-  var pf=document.createElement('span');
-  pf.className='rea-hc-prefix';
-  pf.textContent=srcOf(name)+' ·';
   var nm=document.createElement('span');
   nm.className='rea-hc-name';
   nm.textContent=name;
-  var sg=document.createElement('span');
-  sg.className='rea-hc-src';
-  sg.textContent=srcOf(name);
-  card.appendChild(pf);card.appendChild(nm);card.appendChild(sg);
-  card.setAttribute('aria-label',name+'（'+srcOf(name)+'）');
+  card.appendChild(nm);
+  card.setAttribute('aria-label',name);
   card.addEventListener('click',function(){
     if(Date.now()-draggedAt<150)return;
     var v=!card.classList.contains('is-on');
