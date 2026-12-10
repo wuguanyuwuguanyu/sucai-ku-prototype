@@ -2532,6 +2532,60 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
   border:1px dashed #BCC9E0;border-radius:12px;color:#2E6BFF;font-size:13.5px;font-weight:700;
   position:relative;overflow:hidden}
 .hva-scope-add svg{flex:none;margin-top:-1px}
+/* ---------- 宿主 App AI托管 · 选择托管任务（Figma 2426:994，2026-12-10） ----------
+   一屏「可托管任务」卡：图标＋名字＋说明，右上角「设置」页签、右下角「添加／移除」，
+   前 6 张照稿子，后面接旧清单里稿子没覆盖的 4 类（见 JS 里 HVA_CARDS 上头那段）。
+   稿子是 750 宽设计稿，这里按本壳 412 折算（系数 412/750）：卡 690×220 → 379×121、卡距 20 → 11、
+   图标 40 → 22、标题 30 → 16.5、说明 24 → 13.2（行高 36 → 19.8）、页签 90×42 → 49.5×23。
+   背景与 AI托管其它二级页同一条浅蓝渐变；稿子顶上那两团柔光用径向渐变近似——本仓零位图（ADR-0042），
+   不把稿子的蒙版位图搬进来。 */
+#host-ai-tasks{background:linear-gradient(180deg,#EDF4FF 0%,#F7F8FE 100%)}
+.htt-glow{position:absolute;left:0;right:0;top:0;height:220px;pointer-events:none;
+  background:
+    radial-gradient(58% 42% at 18% 0%,rgba(120,166,255,.20),rgba(120,166,255,0) 70%),
+    radial-gradient(52% 38% at 82% 6%,rgba(150,150,255,.14),rgba(150,150,255,0) 72%)}
+.htt-head{flex:none;position:relative;z-index:1;height:56px;display:flex;align-items:center;
+  padding:0 20px 0 4px}
+.htt-back{color:#102953}
+.htt-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:18.7px;font-weight:500;letter-spacing:.01em;color:#102953;white-space:nowrap}
+.htt-save{flex:none;margin-left:auto;height:44px;padding:0 0 0 10px;display:flex;align-items:center;
+  font-size:15.4px;font-weight:500;letter-spacing:.02em;position:relative;overflow:hidden;
+  background-image:linear-gradient(90deg,#1677FF,#9452FF);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.htt-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative;z-index:1;
+  padding:0 16.5px 16px;scrollbar-width:none}
+.htt-list::-webkit-scrollbar{display:none}
+.htt-card{position:relative;height:121px;margin-bottom:11px;border-radius:13px;background:#fff;
+  box-shadow:0 0 8px rgba(40,70,150,.06);overflow:hidden}
+.htt-card:last-child{margin-bottom:0}
+/* 右上角页签：形状照稿——左上、右下是直角，右上跟着卡圆角、左下再收一个圆角 */
+.htt-set{position:absolute;right:0;top:0;z-index:2;display:flex;align-items:center;gap:1px;
+  width:49.5px;height:23px;padding:0 2px 0 10px;border-radius:0 13px 0 13px;background:#F1F4FA;
+  color:#829AC1;font-size:12px;line-height:1;overflow:hidden}
+.htt-set svg{flex:none;color:#90A7CC;margin-left:auto}
+.htt-ic{position:absolute;left:16px;top:19px;width:22px;height:22px;display:flex;align-items:center;
+  justify-content:center;color:#fff;z-index:1}
+.htt-ic.c{border-radius:50%}
+.htt-ic.s{border-radius:7px}
+.htt-ic.i0{background:linear-gradient(145deg,#FF6E7F,#FF9A8B)}
+.htt-ic.i1{background:linear-gradient(145deg,#CC66FF,#6633FF)}
+.htt-ic.i2{background:linear-gradient(145deg,#3D7FFE,#33AAFF)}
+.htt-ic.i3{background:linear-gradient(145deg,#5B8DEF,#7C6BF5)}
+.htt-ic.i4{background:linear-gradient(145deg,#CE6DED,#9775F5)}
+.htt-ic.i5{background:none;color:#FF5BB0}
+.htt-ic.i6{background:linear-gradient(145deg,#7FE0DC,#4A90FF)}
+.htt-ic.i7{background:linear-gradient(145deg,#FFCE8A,#A08BFF)}
+.htt-ic.i8{background:linear-gradient(145deg,#7FDCD6,#5A8BFF)}
+.htt-ic.i9{background:linear-gradient(145deg,#A5C8FF,#6B7BFF)}
+.htt-tt{position:absolute;left:41px;top:19px;font-size:16.5px;font-weight:600;line-height:22px;color:#333}
+.htt-ds{position:absolute;left:16.5px;top:44px;width:264px;font-size:13.2px;line-height:19.8px;
+  color:#6D85AB;word-break:break-word}
+.htt-act{position:absolute;right:14px;top:38px;height:44px;padding:0 8px;display:flex;align-items:center;
+  gap:4px;font-size:13.2px;font-weight:500;white-space:nowrap;border-radius:8px}
+.htt-act.add{color:#1677FF}
+.htt-act.rm{color:#FF6363}
+.htt-act svg{flex:none}
 /* 范围那层里的行：左边一枚圆勾（勾上＝这项交给托管），右边是名字。
    不做「已加入」绿标签、也不把已勾的禁掉——这一层是**勾选表**，点一下就是个开关；
    摆成禁用态会让人以为「勾上了就再也取消不了」，而取消恰恰是这层要做的事之一。
@@ -4554,6 +4608,22 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
           <div class="hva-pg" id="hvaActBody"></div>
         </section>
 
+        <!-- 宿主App AI托管 · 选择托管任务（Figma 2426:994，2026-12-10）
+             入口在「AI托管全局设置 → 托管范围」卡底部的「管理托管范围」（原先它升起的是底部浮层）。
+             一屏六张可托管任务卡，右上角「设置」页签、
+             右下角「添加／移除」；页头右侧「保存」只提交这一次的改动，返回＝丢弃。
+             正文由 REND['host-ai-tasks'] 按 HVA_TASKS 现填：卡里的字与开关状态是同一份数据，
+             写死在静态段里就得另找一处回写。 -->
+        <section class="screen" id="host-ai-tasks">
+          <div class="htt-glow"></div>
+          <div class="htt-head">
+            <button class="iconbtn htt-back" onclick="hvaTasksBack()" id="hvaTasksBack" title="返回"></button>
+            <h3 class="htt-title">选择托管任务</h3>
+            <button class="htt-save" onclick="hvaTasksSave()">保存</button>
+          </div>
+          <div class="scroll htt-list" id="hvaTasksBody"></div>
+        </section>
+
         <!-- 这里曾是「托管动作 · 查看全部」二级页（照参考原型 APP-AI-001 的「查看全部」跳转）。
              删掉的原因：它存在的前提是主页按来源分段、每段只铺前几项，于是需要一屏装「族里剩下的」。
              清单并成一份、不再折叠之后（ADR-0037 之后的那轮定案），主页铺的就是全部，
@@ -5390,7 +5460,7 @@ function hasPub(){ return VER!=='std' }
    **只在 go() 里拦一处**：切屏的唯一出口就是它——底栏五枚 Tab、侧栏目录、各屏内部的跳转
    （含侧栏那枚 fn 直调的「新建数智员工」，它最后也是 go('host-ai-agent')）全都经过它。
    另在 hvaNew 里再判一次是白判：两处写同一件事，改口径时必漏一处。 */
-var VIP_ONLY={'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1};
+var VIP_ONLY={'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1,'host-ai-tasks':1};
 /* ---------- 路由（M3 fade-through 转场） ---------- */
 var stack=[]; var cur=null;
 function render(id,params){ if(REND[id]) REND[id](params||{}); }
@@ -5496,7 +5566,7 @@ var NAV=[
      vip:1＝这一组是旗舰版能力，**非旗舰版**（标准版＋高级版）下组名带一枚「旗舰版」角标，
      且组内各条点下去都落到升级提示页（拦在 go() 里，见 VIP_ONLY）——角标与行为说的是同一件事，别只做一件。
      版本开关收成三档后**角标口径一字未改**：高级版有公域、没有托管，所以它和标准版一样整组进不去。 */
-  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
+  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
   {g:'素材库',items:[{id:'library',n:'库首页'},{fn:'navPs()',n:'库首页 · 个人素材'},{fn:'navPyq()',n:'库首页 · 朋友圈'},{fn:'navSearch()',n:'库首页 · 搜索态'}]},
   {g:'微信场景',items:[{id:'wechat',n:'聊天 · 悬浮窗 · 触发引擎'}]}
 ];
@@ -9737,11 +9807,10 @@ REND['host-ai-set']=function(){
      后台不派它们，范围里也就没有它们（口径见 HVA_TYPES 上 own 那段）。
      它跟平台那份清单是两层，别合一：那份是能力边界（手机端没权限放开），
      这份是员工在边界以内的取舍。所以这里既没有「全托管」开关、也没有全选——行上的减号交回一类，
-     底下那条虚线框拉起的浮层负责加回来。
-     **这张卡只列类型**（2026-10-16，见 ADR-0065）：我自己挂的那几项能力**不在卡上再列一份**——
-     它和类型住在同一个浮层里的第二段，那是唯一的挂／摘处；卡上再摆一份就是同一个东西两处入口，
-     照 ADR-0056／0062／0063 那几笔的口径只能留一处。所以按钮文案也从「增加托管任务」
-     改成「管理托管范围」（它现在两段都管）。 */
+     底下那条虚线框进的「选择托管任务」页负责加回来（2026-12-10：原先这里是底部上滑的托管范围浮层）。
+     **这张卡只列类型**（2026-10-16，见 ADR-0065）：我自己挂的那几项能力**不在卡上再列一份**，
+     挂／摘与各项配置仍在托管范围浮层的第二段；卡上再摆一份就是同一个东西两处入口，
+     照 ADR-0056／0062／0063 那几笔的口径只能留一处。 */
   h+='<div class="hva-form" id="hvaScopeCard"><div class="hva-form-h">托管范围</div>'
     +'<div class="hva-txt">后台派下来的任务里，允许托管自动执行的类型；以及你自己挂上的能力</div>';
   for(i=0;i<HVA_SCOPE.length;i++){
@@ -9752,7 +9821,7 @@ REND['host-ai-set']=function(){
         +' title="不再托管这类任务" aria-label="不再托管「'+HVA_SCOPE[i]+'」"><i>'+I('minus',15,2.6)+'</i></button>'
     +'</div>';
   }
-  h+='<button class="hva-scope-add" onclick="hvaScopeSheet(true)">'+I('plus',15,2.4)+'管理托管范围</button></div>';
+  h+='<button class="hva-scope-add" onclick="hvaTasksOpen()">'+I('plus',15,2.4)+'管理托管范围</button></div>';
   /* 2026-10-20 产品：这一屏撤掉「保存设置」。它本来也没有"草稿态"——工作时间、闲置时长、
      多开账号、托管范围每一处都是点了就写回同一份状态（hvaIdle／hvaAcctSave／hvaScopeOff 都当场重画），
      页底那颗按钮只是再说一句"已保存"再退出去，等于给一件已经发生的事补一道仪式。
@@ -9762,6 +9831,119 @@ REND['host-ai-set']=function(){
 /* 闲置时长改完，设置页与主页一起重画：主页头卡上也写着这枚值（方案一 c2 那行），
    只画设置页就会出现「设置里 15 分钟、主页还写着 10 分钟」——同 hvaIdle 上面那段「两处各存一份」的反面。 */
 function hvaIdle(v){ HVA_IDLE=v; REND['host-ai-set'](); REND['host-ai'](); }
+
+/* ---------- 选择托管任务（Figma 2426:994，2026-12-10）· 入口＝全局设置「管理托管范围」 ----------
+   卡片清单＝稿子那 6 张（前 6 项）＋旧清单里没被稿子覆盖的 4 类（后 4 项）。
+   ★ 「先前的任务类型不能丢」：旧清单是设置页托管范围里的 9 类（HVA_SCOPE）。
+     稿子的 SCRM 群发卡按它自己的说明同时管「企业微信群发客户任务」和「企业微信群发客户群任务」，
+     其余三张与旧类型一一对应；旧类型里剩下的 4 类补成同款卡接在后面。
+   卡片状态直接读写 HVA_SCOPE：本屏改草稿，点「保存」才写回，设置页那张范围卡跟着一起变。
+   AI抖音拓客／同城拓客不在这 9 类里（后台没有对应任务类型），单独存 HVA_TASKS_EXTRA。 */
+var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false};
+var HVA_CARDS=[
+  {n:'SCRM群发消息任务', d:'通过企微后台创建的群发消息任务，客户和客户群都支持；开启托管后，会在托管时间内代你点击企微群发助手中的「待发送消息」', t:['企业微信群发客户任务','企业微信群发客户群任务']},
+  {n:'SCRM朋友圈群发任务', d:'通过企微后台创建的朋友圈群发任务；开启托管后，会在托管时间内逐条代你点击企微中的「待发表朋友圈」。', t:['发朋友圈任务']},
+  {n:'微信发客户消息任务', d:'通过任务频道创建的发客户消息任务，开启托管后将在托管时间内优先执行', t:['微信群发好友任务']},
+  {n:'微信发客户群消息任务', d:'通过任务频道创建的发客户群消息任务，开启托管后将在托管时间内优先执行', t:['微信发客户群消息任务']},
+  {n:'AI抖音拓客', d:'帮助你在抖音智能和指定行业的粉丝进行互动留言、点赞、私信以及关注', x:'AI抖音拓客'},
+  {n:'AI抖音同城拓客', d:'帮助你在抖音智能和指定行业的粉丝进行互动留言、点赞、私信以及关注', x:'AI抖音同城拓客'},
+  {n:'微信加好友任务', d:'通过任务频道创建的微信加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['微信加好友任务']},
+  {n:'客户唤醒任务', d:'通过任务频道创建的客户唤醒任务，开启托管后将在托管时间内自动唤醒沉默客户', t:['客户唤醒任务']},
+  {n:'WhatsApp加好友任务', d:'通过任务频道创建的 WhatsApp 加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['WhatsApp加好友任务']},
+  {n:'企业微信添加好友任务', d:'通过任务频道创建的企业微信添加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['企业微信添加好友任务']}
+];
+var HVA_TASKS_W=null;   /* 本屏草稿：{scope:[类型名], extra:{AI抖音…:bool}}；保存才写回，返回＝丢弃 */
+function hvaTasksOpen(){ go('host-ai-tasks') }
+function hvaTasksDraft(){
+  return {scope:HVA_SCOPE.slice(),
+          extra:{'AI抖音拓客':!!HVA_TASKS_EXTRA['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_EXTRA['AI抖音同城拓客']}};
+}
+function hvaCardOn(c){
+  if(c.x)return !!HVA_TASKS_W.extra[c.x];
+  for(var i=0;i<c.t.length;i++)if(HVA_TASKS_W.scope.indexOf(c.t[i])<0)return false;
+  return true;
+}
+/* 十枚图标：稿子是渐变徽标＋一枚独立定位针。本仓零位图，徽标用同色系渐变＋线性图标拼；
+   定位针按稿子那一枚实心形画（与 ICONS.pin 的轮廓同源，这里填实色、挖一个白芯）。
+   后 4 张（旧类型补的）沿用同一套徽标，只换图形与色族。 */
+function hvaTaskIc(i){
+  if(i===5)return '<span class="htt-ic i5" aria-hidden="true">'
+    +'<svg width="22" height="22" viewBox="0 0 24 24">'
+    +'<path d="M12 21.4c4-4.4 6-7.6 6-10.2a6 6 0 1 0-12 0c0 2.6 2 5.8 6 10.2z" fill="#FF5BB0"/>'
+    +'<circle cx="12" cy="11" r="2.3" fill="#fff"/></svg></span>';
+  var shape=['c','c','s','s','c','','c','c','c','c'][i];
+  var glyph=[I('megaphone',12,2.2),I('refresh',12,2.4),I('message',12,2.4),I('users',12,2.2),I('play',10,0),'',
+             I('userplus',12,2.2),I('bell',12,2.2),I('chat2',12,2.2),I('building',12,1.9)][i];
+  return '<span class="htt-ic '+shape+' i'+i+'" aria-hidden="true">'+glyph+'</span>';
+}
+/* 移除那枚：稿子是红底圆＋白横杠，不是描边减号 */
+function hvaTaskMinus(){
+  return '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">'
+    +'<circle cx="12" cy="12" r="11" fill="#FF6363"/>'
+    +'<path d="M7.6 12h8.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+}
+function hvaTasksPaint(){
+  var h='',i,c,on;
+  for(i=0;i<HVA_CARDS.length;i++){
+    c=HVA_CARDS[i];on=hvaCardOn(c);
+    h+='<div class="htt-card">'
+      +'<button class="htt-set" onclick="hvaTaskSet('+i+')" aria-label="设置「'+esc(c.n)+'」">设置'+I('chev',11,2.4)+'</button>'
+      +hvaTaskIc(i)
+      +'<div class="htt-tt">'+esc(c.n)+'</div>'
+      +'<div class="htt-ds">'+esc(c.d)+'</div>'
+      +'<button class="htt-act '+(on?'rm':'add')+'" onclick="hvaTaskToggle('+i+')" '
+        +'aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'移除':'添加')+'「'+esc(c.n)+'」">'
+        +(on?hvaTaskMinus():I('plus',13,2.6))
+        +'<span>'+(on?'移除':'添加')+'</span></button>'
+    +'</div>';
+  }
+  $('hvaTasksBody').innerHTML=h;
+}
+REND['host-ai-tasks']=function(){
+  $('hvaTasksBack').innerHTML=I('back',22,2);
+  HVA_TASKS_W=hvaTasksDraft();
+  hvaTasksPaint();
+};
+function hvaTaskToggle(i){
+  if(!HVA_TASKS_W)return;
+  var c=HVA_CARDS[i],on=hvaCardOn(c),j,n,at;
+  if(c.x){ HVA_TASKS_W.extra[c.x]=!on; }
+  else{
+    for(j=0;j<c.t.length;j++){
+      n=c.t[j];at=HVA_TASKS_W.scope.indexOf(n);
+      if(on){ if(at>=0)HVA_TASKS_W.scope.splice(at,1); }
+      else if(at<0)HVA_TASKS_W.scope.push(n);
+    }
+  }
+  hvaTasksPaint();
+}
+function hvaTaskSet(i){ toast(HVA_CARDS[i].n+' · 设置（演示范围外）') }
+function hvaTasksDirty(){
+  if(!HVA_TASKS_W)return false;
+  if(HVA_TASKS_W.scope.slice().sort().join('|')!==HVA_SCOPE.slice().sort().join('|'))return true;
+  return (!!HVA_TASKS_W.extra['AI抖音拓客']!==!!HVA_TASKS_EXTRA['AI抖音拓客'])
+    || (!!HVA_TASKS_W.extra['AI抖音同城拓客']!==!!HVA_TASKS_EXTRA['AI抖音同城拓客']);
+}
+function hvaTasksSave(){
+  if(!HVA_TASKS_W)return;
+  /* 写回时按 HVA_SCOPE_TYPES 的顺序归一：先删后加会让类型跑到表尾，设置页那张卡的次序就变了 */
+  var order=HVA_SCOPE_TYPES.map(function(t){return t.n}),next=[],i;
+  for(i=0;i<order.length;i++)if(HVA_TASKS_W.scope.indexOf(order[i])>=0)next.push(order[i]);
+  HVA_SCOPE=next;
+  HVA_TASKS_EXTRA={'AI抖音拓客':!!HVA_TASKS_W.extra['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_W.extra['AI抖音同城拓客']};
+  HVA_TASKS_W=null;
+  toast('已保存');
+  back();
+}
+/* 返回＝丢弃这一次的改动。改过就先问一句（同员工详情页「放弃未保存的修改？」那套），
+   没改过直接退——不给一次没发生的事补一道仪式。 */
+function hvaTasksBack(){
+  if(!hvaTasksDirty()){HVA_TASKS_W=null;back();return}
+  openDlg('<h4 style="font-size:22px;font-weight:400;padding-bottom:10px">放弃未保存的修改？</h4>'
+    +'<p style="font-size:13.5px;color:var(--on-surface-variant);line-height:1.7;padding-bottom:20px">托管任务的添加与移除已经改过了，返回将丢弃这些改动。</p>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-text" onclick="dlgClose(this)">继续编辑</button>'
+    +'<button class="btn btn-danger" onclick="dlgClose(this);HVA_TASKS_W=null;back()">放弃修改</button></div>');
+}
 
 /* ---------- 托管动作配置（二级页）· 照现网设置截图 ----------
    四张页共用一个屏幕与一个渲染器，里面按 HVA_ACT 分四支。**不做一套「字段描述引擎」**：
