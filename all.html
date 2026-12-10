@@ -31753,7 +31753,7 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
      「红包触发配置」的堆叠式排布（标签在上、控件在下，两列并排）。取值只用 ADR-0082 token 表。 */
   var REA_IP_CSS = `
 .rea-ip-form{margin:0}
-.rea-ip-card{max-width:1100px;border:1px solid #E5E8EF;border-radius:8px;background:#fff}
+.rea-ip-card{border:1px solid #E5E8EF;border-radius:8px;background:#fff}
 .rea-ip-card-h{display:flex;align-items:center;gap:8px;padding:13px 20px;background:#F7F8FA;
   border-bottom:1px solid #E5E8EF;border-radius:8px 8px 0 0}
 .rea-ip-card-h h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
@@ -47108,9 +47108,11 @@ draw();
           三套真有的页）；
        ③ 一级栏选中态从数据看板挪到企业微信任务上，二级点亮 active 那一项。
      正文整段换掉 <main> 里的内容，保留 main 开标签与页面末尾的帮助浮层。 */
-  function reaWecomRest(base, body, active){
+  function reaWecomRest(base, body, active, keepTree){
     var r = base, act = active || REA_QC_PAGE;
-    r = r.replace('<div class="ykSideTwoColSecondaryHeader">数据看板</div>',
+    /* 组名不按当前页硬写：清理单向用户那几张壳来自「数据看板」，企微任务巡检借用
+       「红包触发配置」的壳（它带完整的组织架构树），组名各不相同，统一换成企业微信任务。 */
+    r = r.replace(/<div class="ykSideTwoColSecondaryHeader">[^<]*<\/div>/,
                   '<div class="ykSideTwoColSecondaryHeader">企业微信任务</div>');
     var ulOpen = '<ul class="ykSideList ykSideTwoColSecondaryList">';
     var lis = r.indexOf(ulOpen), lie = lis < 0 ? -1 : r.indexOf('</ul>', lis);
@@ -47141,12 +47143,30 @@ draw();
     }
     var ms = r.indexOf('<main class="ant-layout-content');
     var me = ms < 0 ? -1 : r.indexOf('</main>', ms);
+    /* keepTree：保留快照里的左侧组织架构树，只换右栏正文（企微任务巡检用）；
+       其余企业微信任务页仍是整段换掉 main，不带树。 */
+    var tree = '';
+    if (keepTree){
+      var ts = r.indexOf('<div class="yk-lefttree');
+      var te = ts < 0 ? -1 : r.indexOf('<div style="flex: 1 1 0%; min-width: 0px;">', ts);
+      if (ts >= 0 && te > ts) tree = r.slice(ts, te);
+    }
     if (ms >= 0 && me > ms){
       var open = r.slice(ms, r.indexOf('>', ms) + 1);
-      r = r.slice(0, ms) + open
-        + '<div id="subapp-viewport" class="subapp" style="height:calc(100vh - var(--yk-header-height, 46px));overflow:auto;background:#fff">'
-        + '<div class="rea-dy-page">' + body + '</div></div>'
-        + r.slice(me);
+      if (tree){
+        r = r.slice(0, ms) + open
+          + '<div id="subapp-viewport" class="subapp" style="height:calc(100vh - var(--yk-header-height, 46px));overflow:hidden;background:#fff">'
+          + '<div class="yk-page-right-content">' + tree
+          + '<div style="flex:1 1 0%;min-width:0;overflow:auto;background:#fff">'
+          + '<div class="rea-dy-page">' + body + '</div>'
+          + '</div></div></div>'
+          + r.slice(me);
+      } else {
+        r = r.slice(0, ms) + open
+          + '<div id="subapp-viewport" class="subapp" style="height:calc(100vh - var(--yk-header-height, 46px));overflow:auto;background:#fff">'
+          + '<div class="rea-dy-page">' + body + '</div></div>'
+          + r.slice(me);
+      }
     } else {
       reaWarn('清理单向用户页合成失败：快照里找不到正文区');
     }
@@ -47390,7 +47410,7 @@ draw();
        （只有一级菜单项）。壳从「企业微信看板」克隆，二级组换成企业微信任务，正文分别来自
        srcQcList／srcQcNew／srcQcDetail 与 srcAcList／srcAcNew／srcAcDetail；
        子页的二级项照旧点亮自己的模块页。 */
-    var qc = find(REA_QC_SRC);
+    var qc = find(REA_QC_SRC), ipTreeBase = find('红包触发配置');
     if (qc){
       var qcBodies = {}, acBodies = {};
       qcBodies[REA_QC_PAGE] = docOf('srcQcList');
@@ -47405,8 +47425,10 @@ draw();
       [REA_AC_PAGE, REA_AC_NEW, REA_AC_DETAIL].forEach(function(n){
         P.pages.push({ name: n, rest: reaWecomRest(qc.rest, acBodies[n], REA_AC_PAGE) });
       });
-      /* 企微任务巡检：同组的一页配置，壳与上面两组共用，正文来自 srcInspect。 */
-      P.pages.push({ name: REA_IP_PAGE, rest: reaWecomRest(qc.rest, docOf('srcInspect'), REA_IP_PAGE) });
+      /* 企微任务巡检：同组的一页配置，正文来自 srcInspect；壳借用「红包触发配置」
+         （带完整组织架构树），keepTree 保住左树，只换右栏。找不到那页时退回无树页壳。 */
+      P.pages.push({ name: REA_IP_PAGE, rest: reaWecomRest(ipTreeBase ? ipTreeBase.rest : qc.rest,
+        docOf('srcInspect'), REA_IP_PAGE, !!ipTreeBase) });
     } else {
       reaWarn('「清理单向用户」「修改账号信息」三页合成失败：快照里找不到「' + REA_QC_SRC + '」页');
     }
