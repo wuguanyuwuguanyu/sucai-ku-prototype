@@ -2590,10 +2590,7 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 /* 企微任务巡检 · 设置页（2026-12-10）：沿用 AI托管设置卡（.hva-form）与选择任务页的浅蓝底，
    只补时间／分钟／范围选项与自定义日期这几件控件。深蓝字＋紫蓝强调，与旁边 AI托管页同一套。 */
 .hip-row{display:flex;align-items:center;padding:0 15px 15px}
-.hip-time{display:flex;align-items:center;gap:8px;width:100%;color:#5B7099;font-size:13.5px}
-.hip-time input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #E3EAF5;border-radius:10px;
-  background:#fff;color:#2A4A7E;font:inherit;font-size:14px;outline:none;box-sizing:border-box}
-.hip-time input:focus,.hip-num input:focus,.hip-dates input:focus{border-color:#7B5BFF;
+.hip-num input:focus,.hip-dates input:focus{border-color:#7B5BFF;
   box-shadow:0 0 0 3px rgba(123,91,255,.12)}
 .hip-num{display:flex;align-items:center;gap:6px;color:#5B7099;font-size:13.5px}
 .hip-num input{width:96px;height:38px;padding:0 10px;border:1px solid #E3EAF5;border-radius:10px;
@@ -4648,7 +4645,7 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 
         <!-- 宿主App AI托管 · 企微任务巡检设置（2026-12-10）
              入口＝「选择托管任务」里「企微任务巡检」卡右上角的「设置」。
-             工作时间／间隔时间／任务范围与后台同口径；企业开启「全公司统一执行」时整页只读，
+             间隔时间／任务范围与后台同口径；企业开启「全公司统一执行」时整页只读，
              顶部给「由企业统一设置」说明卡，值照常读得清。 -->
         <section class="screen" id="host-ai-ip">
           <div class="htt-glow"></div>
@@ -9878,7 +9875,7 @@ function hvaIdle(v){ HVA_IDLE=v; REND['host-ai-set'](); REND['host-ai'](); }
    AI抖音拓客／同城拓客不在这 9 类里（后台没有对应任务类型），单独存 HVA_TASKS_EXTRA。 */
 var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false,'企微任务巡检':false};
 /* 企微任务巡检 · 员工这一侧的设置（企业没开「全公司统一执行」时才可改）。 */
-var HVA_IP_CFG={start:'09:00',end:'18:00',interval:10,range:'当日',from:'',to:''};
+var HVA_IP_CFG={interval:10,range:'当日',from:'',to:''};
 var HVA_CARDS=[
   {n:'SCRM群发消息任务', d:'通过企微后台创建的群发消息任务，客户和客户群都支持；开启托管后，会在托管时间内代你点击企微群发助手中的「待发送消息」', t:['企业微信群发客户任务','企业微信群发客户群任务']},
   {n:'SCRM朋友圈群发任务', d:'通过企微后台创建的朋友圈群发任务；开启托管后，会在托管时间内逐条代你点击企微中的「待发表朋友圈」。', t:['发朋友圈任务']},
@@ -9890,7 +9887,7 @@ var HVA_CARDS=[
   {n:'客户唤醒任务', d:'通过任务频道创建的客户唤醒任务，开启托管后将在托管时间内自动唤醒沉默客户', t:['客户唤醒任务']},
   {n:'WhatsApp加好友任务', d:'通过任务频道创建的 WhatsApp 加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['WhatsApp加好友任务']},
   {n:'企业微信添加好友任务', d:'通过任务频道创建的企业微信添加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['企业微信添加好友任务']},
-  {n:'企微任务巡检', d:'按设定的工作时间和间隔，自动巡检企微里的待办任务，只执行发布时间在范围内的任务', x:'企微任务巡检', ip:1}
+  {n:'企微任务巡检', d:'按设定的间隔自动巡检企微里的待办任务，只执行发布时间在范围内的任务', x:'企微任务巡检', ip:1}
 ];
 var HVA_TASKS_W=null;   /* 本屏草稿：{scope:[类型名], extra:{AI抖音…:bool}}；保存才写回，返回＝丢弃 */
 function hvaTasksOpen(){ go('host-ai-tasks') }
@@ -9993,7 +9990,7 @@ function hvaTasksBack(){
 }
 
 /* ---------- 企微任务巡检设置（2026-12-10）----------
-   入口＝「选择托管任务」里那张卡右上角的「设置」。员工可改工作时间／间隔／任务范围；
+   入口＝「选择托管任务」里那张卡右上角的「设置」。员工可改间隔／任务范围；
    企业开了「全公司统一执行」（后台顶层部门那枚开关）时整页只读，值取企业那份，
    顶部照企业锁定态给「由企业统一设置」说明卡。侧栏「切换企业锁定态（演示）」也能切到只读态。 */
 function hvaIpOpen(){ go('host-ai-ip') }
@@ -10004,8 +10001,7 @@ function hvaIpLocked(){
 function hvaIpCompanyCfg(){
   try{
     var c=window.parent&&window.parent.__REA_IP_COMPANY_CFG;
-    if(c)return {start:c.start||'09:00',end:c.end||'18:00',interval:c.interval||10,
-      range:c.range||'当日',from:c.from||'',to:c.to||''};
+    if(c)return {interval:c.interval||10,range:c.range||'当日',from:c.from||'',to:c.to||''};
   }catch(e){}
   return null;
 }
@@ -10032,11 +10028,10 @@ function hvaIpSyncDates(){
   }
 }
 function hvaIpDirty(){
-  var start=$('hipStart'),end=$('hipEnd'),num=$('hipInterval'),from=$('hipFrom'),to=$('hipTo');
-  if(!start||!end||!num)return false;
+  var num=$('hipInterval'),from=$('hipFrom'),to=$('hipTo');
+  if(!num)return false;
   var b=HVA_IP_CFG,custom=hvaIpRange()==='自定义日期区间';
-  return start.value!==b.start||end.value!==b.end||String(num.value)!==String(b.interval)
-    ||hvaIpRange()!==b.range
+  return String(num.value)!==String(b.interval)||hvaIpRange()!==b.range
     ||(custom&&((from?from.value:'')!==(b.from||'')||(to?to.value:'')!==(b.to||'')));
 }
 REND['host-ai-ip']=function(){
@@ -10048,17 +10043,10 @@ REND['host-ai-ip']=function(){
   if(lk)h+=hvaLockNoteHtml();
   if(lk){
     h+='<div class="hva-form">'
-      +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">工作时间</span><span class="vl">'+esc(c.start+' 至 '+c.end)+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
       +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">间隔时间</span><span class="vl">'+esc(c.interval+' 分钟')+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
       +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">任务范围</span><span class="vl">'+esc(hvaIpRangeText(c))+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
     +'</div>';
   }else{
-    h+='<div class="hva-form"><div class="hva-form-h">工作时间</div>'
-      +'<div class="hip-row"><div class="hip-time">'
-        +'<input type="time" id="hipStart" value="'+esc(c.start)+'" aria-label="开始时间"><span>至</span>'
-        +'<input type="time" id="hipEnd" value="'+esc(c.end)+'" aria-label="结束时间"></div></div>'
-      +'<div class="hip-err" id="hipErrHours">结束时间需晚于开始时间</div>'
-    +'</div>';
     h+='<div class="hva-form"><div class="hva-form-h">间隔时间</div>'
       +'<div class="hip-row"><div class="hip-num"><input type="number" inputmode="numeric" min="1" max="1440" id="hipInterval" value="'+esc(c.interval)+'" aria-label="间隔时间（分钟）"><span>分钟</span></div></div>'
       +'<div class="hip-err" id="hipErrInterval">请填写 1–1440 之间的整数</div>'
@@ -10086,15 +10074,14 @@ REND['host-ai-ip']=function(){
 };
 function hvaIpSave(){
   if(hvaIpLocked())return;
-  var start=$('hipStart').value,end=$('hipEnd').value,interval=parseInt($('hipInterval').value,10),
+  var interval=parseInt($('hipInterval').value,10),
       range=hvaIpRange(),from=$('hipFrom').value,to=$('hipTo').value,bad=false;
-  if(!start||!end||end<=start){hvaIpErr('hipErrHours',true);bad=true}else hvaIpErr('hipErrHours',false);
   if(!(interval>=1&&interval<=1440)){hvaIpErr('hipErrInterval',true);bad=true}else hvaIpErr('hipErrInterval',false);
   if(range==='自定义日期区间'){
     if(!from||!to||to<from){hvaIpErr('hipErrRange',true);bad=true}else hvaIpErr('hipErrRange',false);
   }else hvaIpErr('hipErrRange',false);
   if(bad)return;
-  HVA_IP_CFG={start:start,end:end,interval:interval,range:range,
+  HVA_IP_CFG={interval:interval,range:range,
     from:range==='自定义日期区间'?from:'',to:range==='自定义日期区间'?to:''};
   toast('已保存');
   back();
@@ -21870,7 +21857,7 @@ render();
 </aside>
 </script>
 
-<!-- 载体③·企业微信任务「企微任务巡检」（2026-12-10）：托管在企微里按工作时间和间隔
+<!-- 载体③·企业微信任务「企微任务巡检」（2026-12-10）：托管在企微里按设定的间隔
      打开微信巡检待办，只执行发布时间落在所选范围内的任务。壳由 reaSynthPages() 从
      「企业微信看板」克隆、reaWecomRest 换成企业微信任务组；正文来自 srcInspect。
      一页配置，不计入 37 页。 -->
@@ -21882,17 +21869,10 @@ render();
     <h2>巡检设置</h2>
   </div>
   <div class="rea-ip-card-b">
-    <div class="rea-ip-grid">
-      <div class="rea-ip-field">
-        <span class="rea-ip-label">工作时间</span>
-        <div class="rea-ip-time"><input type="time" data-ip-start aria-label="开始时间"><span>至</span><input type="time" data-ip-end aria-label="结束时间"></div>
-        <p class="rea-dy-err" data-ip-err="hours" hidden></p>
-      </div>
-      <div class="rea-ip-field">
-        <span class="rea-ip-label">间隔时间<span class="rea-dy-help" tabindex="0" role="img" aria-label="间隔时间口径">?<span class="rea-dy-tip">托管时每隔多久打开微信查看有无待办并执行。</span></span></span>
-        <div class="rea-ip-inline"><input class="rea-ip-num" inputmode="numeric" data-ip-interval aria-label="间隔时间（分钟）"><span>分钟</span></div>
-        <p class="rea-dy-err" data-ip-err="interval" hidden></p>
-      </div>
+    <div class="rea-ip-field">
+      <span class="rea-ip-label">间隔时间<span class="rea-dy-help" tabindex="0" role="img" aria-label="间隔时间口径">?<span class="rea-dy-tip">托管时每隔多久打开微信查看有无待办并执行。</span></span></span>
+      <div class="rea-ip-inline"><input class="rea-ip-num" inputmode="numeric" data-ip-interval aria-label="间隔时间（分钟）"><span>分钟</span></div>
+      <p class="rea-dy-err" data-ip-err="interval" hidden></p>
     </div>
     <div class="rea-ip-field">
       <span class="rea-ip-label">任务范围<span class="rea-dy-help" tabindex="0" role="img" aria-label="任务范围口径">?<span class="rea-dy-tip">只执行发布时间在任务范围内的任务。</span></span></span>
@@ -32111,21 +32091,18 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
 .rea-ip-form.is-inherit .rea-ip-card-b{opacity:.55;pointer-events:none}
 .rea-ip-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .rea-ip-field+.rea-ip-field{margin-top:20px}
-.rea-ip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
-.rea-ip-grid .rea-ip-field+.rea-ip-field{margin-top:0}
-.rea-ip-grid+.rea-ip-field{margin-top:24px}
 .rea-ip-label{display:inline-flex;align-items:center;gap:6px;color:#1F2329;font-size:14px;
   line-height:22px;font-weight:500}
-/* 这张卡的提示从 ? 右侧展开，别往上盖住工作时间那一行 */
+/* 这张卡的提示从 ? 右侧展开，别往上盖住上面那一行 */
 .rea-ip-label .rea-dy-tip{left:24px;top:50%;bottom:auto;transform:translateY(-50%)}
-.rea-ip-time,.rea-ip-range,.rea-ip-inline{display:inline-flex;align-items:center;gap:8px;
+.rea-ip-range,.rea-ip-inline{display:inline-flex;align-items:center;gap:8px;
   color:#646A73;font-size:13px;white-space:nowrap}
-.rea-ip-time input,.rea-ip-range input,.rea-ip-num{height:36px;padding:0 12px;border:1px solid #E5E8EF;
+.rea-ip-range input,.rea-ip-num{height:36px;padding:0 12px;border:1px solid #E5E8EF;
   border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-size:14px;outline:none;
   box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
-.rea-ip-time input,.rea-ip-range input{width:160px}
+.rea-ip-range input{width:160px}
 .rea-ip-num{width:120px}
-.rea-ip-time input:focus,.rea-ip-range input:focus,.rea-ip-num:focus{
+.rea-ip-range input:focus,.rea-ip-num:focus{
   border-color:#1677FF;box-shadow:0 0 0 3px rgba(22,119,255,.12)}
 .rea-ip-range[hidden]{display:none}
 .rea-ip-field .rea-dy-err{margin:0}
@@ -41333,8 +41310,8 @@ if(PAGE==="detail"){
 })();`;
   }
 
-  /* 企业微信任务 · 企微任务巡检（2026-12-10）：一页配置的交互——启用开关、工作时间、
-     间隔分钟数、任务范围与自定义日期区间；保存时校验并把配置交给外壳记住（会话内有效）。 */
+  /* 企业微信任务 · 企微任务巡检（2026-12-10）：一页配置的交互——间隔分钟数、
+     任务范围与自定义日期区间；保存时校验并把配置交给外壳记住（会话内有效）。 */
   function reaIpJs(){
     return String.raw`(function(){
 var CFG=window.__REA_IP_CFG||{};
@@ -41344,12 +41321,11 @@ function toast(t){var d=$(".rea-dy-toast");if(!d){d=document.createElement("div"
   d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on")},1800)}
 function pad(n){return n<10?"0"+n:""+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-var form=$("[data-ip-form]"),start=$("[data-ip-start]"),end=$("[data-ip-end]"),
-    num=$("[data-ip-interval]"),from=$("[data-ip-from]"),to=$("[data-ip-to]"),
-    custom=$("[data-ip-custom]"),scope=$("[data-ip-scope]"),scopeSw=$("[data-ip-scope-switch]"),
-    scopeLab=$("[data-ip-scope-label]");
+var form=$("[data-ip-form]"),num=$("[data-ip-interval]"),from=$("[data-ip-from]"),
+    to=$("[data-ip-to]"),custom=$("[data-ip-custom]"),scope=$("[data-ip-scope]"),
+    scopeSw=$("[data-ip-scope-switch]"),scopeLab=$("[data-ip-scope-label]");
 var today=ymd(new Date());
-function blank(){return {company:false,inherit:false,start:"09:00",end:"18:00",interval:10,range:"当日",from:"",to:""}}
+function blank(){return {company:false,inherit:false,interval:10,range:"当日",from:"",to:""}}
 function cfgOf(name){
   var c=CFG[name],d=blank(),k;
   if(c){for(k in c){if(c[k]!==undefined)d[k]=c[k]}}
@@ -41373,13 +41349,13 @@ function err(k,show,msg){
   var p=$('[data-ip-err="'+k+'"]');
   if(p){p.hidden=!show;if(show&&msg)p.textContent=msg}
 }
-function clearErr(){err("hours",false);err("interval",false);err("range",false)}
+function clearErr(){err("interval",false);err("range",false)}
 function setDisabled(on){
-  [start,end,num,from,to].forEach(function(el){el.disabled=on});
+  [num,from,to].forEach(function(el){el.disabled=on});
   $$("[data-ip-range] .rea-dy-opt").forEach(function(b){b.disabled=on});
 }
 function applyCfg(c){
-  start.value=c.start||"09:00";end.value=c.end||"18:00";num.value=c.interval||10;
+  num.value=c.interval||10;
   selectRange(c.range||"当日");
   from.value=c.from||today;to.value=c.to||today;
   syncCustom();clearErr();
@@ -41488,7 +41464,6 @@ scopeSw.addEventListener("click",function(){
 $$("[data-ip-range] .rea-dy-opt").forEach(function(b){
   b.addEventListener("click",function(){selectRange(b.getAttribute("data-v"));syncCustom();err("range",false)});
 });
-[start,end].forEach(function(el){el.addEventListener("input",function(){err("hours",false)})});
 num.addEventListener("input",function(){err("interval",false)});
 [from,to].forEach(function(el){el.addEventListener("input",function(){err("range",false)})});
 form.addEventListener("submit",function(e){
@@ -41502,10 +41477,7 @@ form.addEventListener("submit",function(e){
   }
   var inherited=!top&&(forced||cfg.inherit);
   if(!inherited){
-    var bad=false,sv=start.value,ev=end.value;
-    if(!sv||!ev){err("hours",true,"请选择工作时间");bad=true}
-    else if(ev<=sv){err("hours",true,"结束时间需晚于开始时间");bad=true}
-    else err("hours",false);
+    var bad=false;
     var n=Number(num.value);
     if(!(n>=1&&n<=1440&&Math.floor(n)===n)){err("interval",true,"请填写 1–1440 之间的整数");bad=true}
     else err("interval",false);
@@ -41516,7 +41488,7 @@ form.addEventListener("submit",function(e){
       else err("range",false);
     } else err("range",false);
     if(bad)return;
-    cfg.start=sv;cfg.end=ev;cfg.interval=n;cfg.range=rg;
+    cfg.interval=n;cfg.range=rg;
     cfg.from=rg==="自定义日期区间"?from.value:"";
     cfg.to=rg==="自定义日期区间"?to.value:"";
   }
