@@ -2539,7 +2539,7 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
    图标 40 → 22、标题 30 → 16.5、说明 24 → 13.2（行高 36 → 19.8）、页签 90×42 → 49.5×23。
    背景与 AI托管其它二级页同一条浅蓝渐变；稿子顶上那两团柔光用径向渐变近似——本仓零位图（ADR-0042），
    不把稿子的蒙版位图搬进来。 */
-#host-ai-tasks{background:linear-gradient(180deg,#EDF4FF 0%,#F7F8FE 100%)}
+#host-ai-tasks,#host-ai-ip{background:linear-gradient(180deg,#EDF4FF 0%,#F7F8FE 100%)}
 .htt-glow{position:absolute;left:0;right:0;top:0;height:220px;pointer-events:none;
   background:
     radial-gradient(58% 42% at 18% 0%,rgba(120,166,255,.20),rgba(120,166,255,0) 70%),
@@ -2578,6 +2578,7 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .htt-ic.i7{background:linear-gradient(145deg,#FFCE8A,#A08BFF)}
 .htt-ic.i8{background:linear-gradient(145deg,#7FDCD6,#5A8BFF)}
 .htt-ic.i9{background:linear-gradient(145deg,#A5C8FF,#6B7BFF)}
+.htt-ic.i10{background:linear-gradient(145deg,#6BC5FF,#4A6BFF)}
 .htt-tt{position:absolute;left:41px;top:19px;font-size:16.5px;font-weight:600;line-height:22px;color:#333}
 .htt-ds{position:absolute;left:16.5px;top:44px;width:264px;font-size:13.2px;line-height:19.8px;
   color:#6D85AB;word-break:break-word}
@@ -2586,6 +2587,27 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .htt-act.add{color:#1677FF}
 .htt-act.rm{color:#FF6363}
 .htt-act svg{flex:none}
+/* 企微任务巡检 · 设置页（2026-12-10）：沿用 AI托管设置卡（.hva-form）与选择任务页的浅蓝底，
+   只补时间／分钟／范围选项与自定义日期这几件控件。深蓝字＋紫蓝强调，与旁边 AI托管页同一套。 */
+.hip-row{display:flex;align-items:center;padding:0 15px 15px}
+.hip-time{display:flex;align-items:center;gap:8px;width:100%;color:#5B7099;font-size:13.5px}
+.hip-time input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #E3EAF5;border-radius:10px;
+  background:#fff;color:#2A4A7E;font:inherit;font-size:14px;outline:none;box-sizing:border-box}
+.hip-time input:focus,.hip-num input:focus,.hip-dates input:focus{border-color:#7B5BFF;
+  box-shadow:0 0 0 3px rgba(123,91,255,.12)}
+.hip-num{display:flex;align-items:center;gap:6px;color:#5B7099;font-size:13.5px}
+.hip-num input{width:96px;height:38px;padding:0 10px;border:1px solid #E3EAF5;border-radius:10px;
+  background:#fff;color:#2A4A7E;font:inherit;font-size:14px;outline:none;box-sizing:border-box}
+.hip-opts{display:flex;flex-wrap:wrap;gap:8px;padding:0 15px 15px}
+.hip-opt{height:34px;padding:0 12px;border:1px solid #E3EAF5;border-radius:17px;background:#fff;
+  color:#5B7099;font:inherit;font-size:13px}
+.hip-opt.on{background:#EFEBFF;border-color:#EFEBFF;color:#7B5BFF;font-weight:700}
+.hip-dates{display:flex;align-items:center;gap:8px;padding:0 15px 15px;color:#5B7099;font-size:13.5px}
+.hip-dates[hidden]{display:none}
+.hip-dates input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #E3EAF5;border-radius:10px;
+  background:#fff;color:#2A4A7E;font:inherit;font-size:13.5px;outline:none;box-sizing:border-box}
+.hip-err{display:none;padding:0 15px 15px;color:#FF6363;font-size:12px;line-height:1.5}
+.hip-err.on{display:block}
 /* 范围那层里的行：左边一枚圆勾（勾上＝这项交给托管），右边是名字。
    不做「已加入」绿标签、也不把已勾的禁掉——这一层是**勾选表**，点一下就是个开关；
    摆成禁用态会让人以为「勾上了就再也取消不了」，而取消恰恰是这层要做的事之一。
@@ -4624,6 +4646,20 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
           <div class="scroll htt-list" id="hvaTasksBody"></div>
         </section>
 
+        <!-- 宿主App AI托管 · 企微任务巡检设置（2026-12-10）
+             入口＝「选择托管任务」里「企微任务巡检」卡右上角的「设置」。
+             工作时间／间隔时间／任务范围与后台同口径；企业开启「全公司统一执行」时整页只读，
+             顶部给「由企业统一设置」说明卡，值照常读得清。 -->
+        <section class="screen" id="host-ai-ip">
+          <div class="htt-glow"></div>
+          <div class="htt-head">
+            <button class="iconbtn htt-back" onclick="hvaIpBack()" id="hvaIpBack" title="返回"></button>
+            <h3 class="htt-title">企微任务巡检</h3>
+            <button class="htt-save" onclick="hvaIpSave()" id="hvaIpSave">保存</button>
+          </div>
+          <div class="scroll htt-list" id="hvaIpBody"></div>
+        </section>
+
         <!-- 这里曾是「托管动作 · 查看全部」二级页（照参考原型 APP-AI-001 的「查看全部」跳转）。
              删掉的原因：它存在的前提是主页按来源分段、每段只铺前几项，于是需要一屏装「族里剩下的」。
              清单并成一份、不再折叠之后（ADR-0037 之后的那轮定案），主页铺的就是全部，
@@ -5460,7 +5496,7 @@ function hasPub(){ return VER!=='std' }
    **只在 go() 里拦一处**：切屏的唯一出口就是它——底栏五枚 Tab、侧栏目录、各屏内部的跳转
    （含侧栏那枚 fn 直调的「新建数智员工」，它最后也是 go('host-ai-agent')）全都经过它。
    另在 hvaNew 里再判一次是白判：两处写同一件事，改口径时必漏一处。 */
-var VIP_ONLY={'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1,'host-ai-tasks':1};
+var VIP_ONLY={'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1,'host-ai-tasks':1,'host-ai-ip':1};
 /* ---------- 路由（M3 fade-through 转场） ---------- */
 var stack=[]; var cur=null;
 function render(id,params){ if(REND[id]) REND[id](params||{}); }
@@ -5566,7 +5602,7 @@ var NAV=[
      vip:1＝这一组是旗舰版能力，**非旗舰版**（标准版＋高级版）下组名带一枚「旗舰版」角标，
      且组内各条点下去都落到升级提示页（拦在 go() 里，见 VIP_ONLY）——角标与行为说的是同一件事，别只做一件。
      版本开关收成三档后**角标口径一字未改**：高级版有公域、没有托管，所以它和标准版一样整组进不去。 */
-  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
+  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{id:'host-ai-ip',n:'企微任务巡检设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
   {g:'素材库',items:[{id:'library',n:'库首页'},{fn:'navPs()',n:'库首页 · 个人素材'},{fn:'navPyq()',n:'库首页 · 朋友圈'},{fn:'navSearch()',n:'库首页 · 搜索态'}]},
   {g:'微信场景',items:[{id:'wechat',n:'聊天 · 悬浮窗 · 触发引擎'}]}
 ];
@@ -9482,6 +9518,7 @@ function hvaLockToggle(){
   HVA_ADMIN_LOCKED=!HVA_ADMIN_LOCKED;
   if(cur==='host-ai-set')REND['host-ai-set']();
   if(cur==='host-ai-act'&&HVA_ACT==='AI智能回复')REND['host-ai-act']();
+  if(cur==='host-ai-ip')REND['host-ai-ip']();
   toast('企业锁定态：'+(HVA_ADMIN_LOCKED?'开':'关'));
 }
 /* pick＝选择模式（ADR-0053）：整卡的动作由「看这位的详情」换成「就要这一位」，当前那一位挂一枚对勾。
@@ -9839,7 +9876,9 @@ function hvaIdle(v){ HVA_IDLE=v; REND['host-ai-set'](); REND['host-ai'](); }
      其余三张与旧类型一一对应；旧类型里剩下的 4 类补成同款卡接在后面。
    卡片状态直接读写 HVA_SCOPE：本屏改草稿，点「保存」才写回，设置页那张范围卡跟着一起变。
    AI抖音拓客／同城拓客不在这 9 类里（后台没有对应任务类型），单独存 HVA_TASKS_EXTRA。 */
-var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false};
+var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false,'企微任务巡检':false};
+/* 企微任务巡检 · 员工这一侧的设置（企业没开「全公司统一执行」时才可改）。 */
+var HVA_IP_CFG={start:'09:00',end:'18:00',interval:10,range:'当日',from:'',to:''};
 var HVA_CARDS=[
   {n:'SCRM群发消息任务', d:'通过企微后台创建的群发消息任务，客户和客户群都支持；开启托管后，会在托管时间内代你点击企微群发助手中的「待发送消息」', t:['企业微信群发客户任务','企业微信群发客户群任务']},
   {n:'SCRM朋友圈群发任务', d:'通过企微后台创建的朋友圈群发任务；开启托管后，会在托管时间内逐条代你点击企微中的「待发表朋友圈」。', t:['发朋友圈任务']},
@@ -9850,13 +9889,15 @@ var HVA_CARDS=[
   {n:'微信加好友任务', d:'通过任务频道创建的微信加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['微信加好友任务']},
   {n:'客户唤醒任务', d:'通过任务频道创建的客户唤醒任务，开启托管后将在托管时间内自动唤醒沉默客户', t:['客户唤醒任务']},
   {n:'WhatsApp加好友任务', d:'通过任务频道创建的 WhatsApp 加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['WhatsApp加好友任务']},
-  {n:'企业微信添加好友任务', d:'通过任务频道创建的企业微信添加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['企业微信添加好友任务']}
+  {n:'企业微信添加好友任务', d:'通过任务频道创建的企业微信添加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['企业微信添加好友任务']},
+  {n:'企微任务巡检', d:'按设定的工作时间和间隔，自动巡检企微里的待办任务，只执行发布时间在范围内的任务', x:'企微任务巡检', ip:1}
 ];
 var HVA_TASKS_W=null;   /* 本屏草稿：{scope:[类型名], extra:{AI抖音…:bool}}；保存才写回，返回＝丢弃 */
 function hvaTasksOpen(){ go('host-ai-tasks') }
 function hvaTasksDraft(){
   return {scope:HVA_SCOPE.slice(),
-          extra:{'AI抖音拓客':!!HVA_TASKS_EXTRA['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_EXTRA['AI抖音同城拓客']}};
+          extra:{'AI抖音拓客':!!HVA_TASKS_EXTRA['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_EXTRA['AI抖音同城拓客'],
+                 '企微任务巡检':!!HVA_TASKS_EXTRA['企微任务巡检']}};
 }
 function hvaCardOn(c){
   if(c.x)return !!HVA_TASKS_W.extra[c.x];
@@ -9871,9 +9912,10 @@ function hvaTaskIc(i){
     +'<svg width="22" height="22" viewBox="0 0 24 24">'
     +'<path d="M12 21.4c4-4.4 6-7.6 6-10.2a6 6 0 1 0-12 0c0 2.6 2 5.8 6 10.2z" fill="#FF5BB0"/>'
     +'<circle cx="12" cy="11" r="2.3" fill="#fff"/></svg></span>';
-  var shape=['c','c','s','s','c','','c','c','c','c'][i];
+  var shape=['c','c','s','s','c','','c','c','c','c','c'][i];
   var glyph=[I('megaphone',12,2.2),I('refresh',12,2.4),I('message',12,2.4),I('users',12,2.2),I('play',10,0),'',
-             I('userplus',12,2.2),I('bell',12,2.2),I('chat2',12,2.2),I('building',12,1.9)][i];
+             I('userplus',12,2.2),I('bell',12,2.2),I('chat2',12,2.2),I('building',12,1.9),
+             I('clock',12,2.2)][i];
   return '<span class="htt-ic '+shape+' i'+i+'" aria-hidden="true">'+glyph+'</span>';
 }
 /* 移除那枚：稿子是红底圆＋白横杠，不是描边减号 */
@@ -9917,12 +9959,16 @@ function hvaTaskToggle(i){
   }
   hvaTasksPaint();
 }
-function hvaTaskSet(i){ toast(HVA_CARDS[i].n+' · 设置（演示范围外）') }
+function hvaTaskSet(i){
+  if(HVA_CARDS[i].ip){hvaIpOpen();return}
+  toast(HVA_CARDS[i].n+' · 设置（演示范围外）')
+}
 function hvaTasksDirty(){
   if(!HVA_TASKS_W)return false;
   if(HVA_TASKS_W.scope.slice().sort().join('|')!==HVA_SCOPE.slice().sort().join('|'))return true;
   return (!!HVA_TASKS_W.extra['AI抖音拓客']!==!!HVA_TASKS_EXTRA['AI抖音拓客'])
-    || (!!HVA_TASKS_W.extra['AI抖音同城拓客']!==!!HVA_TASKS_EXTRA['AI抖音同城拓客']);
+    || (!!HVA_TASKS_W.extra['AI抖音同城拓客']!==!!HVA_TASKS_EXTRA['AI抖音同城拓客'])
+    || (!!HVA_TASKS_W.extra['企微任务巡检']!==!!HVA_TASKS_EXTRA['企微任务巡检']);
 }
 function hvaTasksSave(){
   if(!HVA_TASKS_W)return;
@@ -9930,7 +9976,8 @@ function hvaTasksSave(){
   var order=HVA_SCOPE_TYPES.map(function(t){return t.n}),next=[],i;
   for(i=0;i<order.length;i++)if(HVA_TASKS_W.scope.indexOf(order[i])>=0)next.push(order[i]);
   HVA_SCOPE=next;
-  HVA_TASKS_EXTRA={'AI抖音拓客':!!HVA_TASKS_W.extra['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_W.extra['AI抖音同城拓客']};
+  HVA_TASKS_EXTRA={'AI抖音拓客':!!HVA_TASKS_W.extra['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_W.extra['AI抖音同城拓客'],
+    '企微任务巡检':!!HVA_TASKS_W.extra['企微任务巡检']};
   HVA_TASKS_W=null;
   toast('已保存');
   back();
@@ -9943,6 +9990,121 @@ function hvaTasksBack(){
     +'<p style="font-size:13.5px;color:var(--on-surface-variant);line-height:1.7;padding-bottom:20px">托管任务的添加与移除已经改过了，返回将丢弃这些改动。</p>'
     +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-text" onclick="dlgClose(this)">继续编辑</button>'
     +'<button class="btn btn-danger" onclick="dlgClose(this);HVA_TASKS_W=null;back()">放弃修改</button></div>');
+}
+
+/* ---------- 企微任务巡检设置（2026-12-10）----------
+   入口＝「选择托管任务」里那张卡右上角的「设置」。员工可改工作时间／间隔／任务范围；
+   企业开了「全公司统一执行」（后台顶层部门那枚开关）时整页只读，值取企业那份，
+   顶部照企业锁定态给「由企业统一设置」说明卡。侧栏「切换企业锁定态（演示）」也能切到只读态。 */
+function hvaIpOpen(){ go('host-ai-ip') }
+function hvaIpLocked(){
+  if(HVA_ADMIN_LOCKED)return true;
+  try{return !!(window.parent&&window.parent.__REA_IP_COMPANY===true)}catch(e){return false}
+}
+function hvaIpCompanyCfg(){
+  try{
+    var c=window.parent&&window.parent.__REA_IP_COMPANY_CFG;
+    if(c)return {start:c.start||'09:00',end:c.end||'18:00',interval:c.interval||10,
+      range:c.range||'当日',from:c.from||'',to:c.to||''};
+  }catch(e){}
+  return null;
+}
+function hvaIpToday(){
+  var d=new Date(),p=function(n){return n<10?'0'+n:''+n};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function hvaIpRangeText(c){
+  if(c.range==='自定义日期区间')return c.from&&c.to?(c.from+' 至 '+c.to):'自定义日期区间';
+  return c.range||'当日';
+}
+function hvaIpRange(){
+  var b=document.querySelector('#hipRange .hip-opt.on');
+  return b?b.getAttribute('data-v'):'当日';
+}
+function hvaIpErr(id,on){var e=$(id);if(e)e.classList.toggle('on',!!on)}
+function hvaIpSyncDates(){
+  var c=$('hipDates');if(!c)return;
+  var custom=hvaIpRange()==='自定义日期区间';
+  c.hidden=!custom;
+  if(custom){
+    var f=$('hipFrom'),t=$('hipTo'),td=hvaIpToday();
+    if(!f.value)f.value=td;if(!t.value)t.value=td;
+  }
+}
+function hvaIpDirty(){
+  var start=$('hipStart'),end=$('hipEnd'),num=$('hipInterval'),from=$('hipFrom'),to=$('hipTo');
+  if(!start||!end||!num)return false;
+  var b=HVA_IP_CFG,custom=hvaIpRange()==='自定义日期区间';
+  return start.value!==b.start||end.value!==b.end||String(num.value)!==String(b.interval)
+    ||hvaIpRange()!==b.range
+    ||(custom&&((from?from.value:'')!==(b.from||'')||(to?to.value:'')!==(b.to||'')));
+}
+REND['host-ai-ip']=function(){
+  $('hvaIpBack').innerHTML=I('back',22,2);
+  var lk=hvaIpLocked(),pub=lk?hvaIpCompanyCfg():null;
+  var c=lk?(pub||HVA_IP_CFG):HVA_IP_CFG;
+  var h='',RANGES=['当日','近三天','近一周','自定义日期区间'],i;
+  $('hvaIpSave').style.display=lk?'none':'';
+  if(lk)h+=hvaLockNoteHtml();
+  if(lk){
+    h+='<div class="hva-form">'
+      +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">工作时间</span><span class="vl">'+esc(c.start+' 至 '+c.end)+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
+      +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">间隔时间</span><span class="vl">'+esc(c.interval+' 分钟')+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
+      +'<button class="hva-cell" onclick="hvaLockNote()"><span class="lb">任务范围</span><span class="vl">'+esc(hvaIpRangeText(c))+'</span><span class="hva-lock">'+I('lock',14,2.2)+'</span></button>'
+    +'</div>';
+  }else{
+    h+='<div class="hva-form"><div class="hva-form-h">工作时间</div>'
+      +'<div class="hip-row"><div class="hip-time">'
+        +'<input type="time" id="hipStart" value="'+esc(c.start)+'" aria-label="开始时间"><span>至</span>'
+        +'<input type="time" id="hipEnd" value="'+esc(c.end)+'" aria-label="结束时间"></div></div>'
+      +'<div class="hip-err" id="hipErrHours">结束时间需晚于开始时间</div>'
+    +'</div>';
+    h+='<div class="hva-form"><div class="hva-form-h">间隔时间</div>'
+      +'<div class="hip-row"><div class="hip-num"><input type="number" inputmode="numeric" min="1" max="1440" id="hipInterval" value="'+esc(c.interval)+'" aria-label="间隔时间（分钟）"><span>分钟</span></div></div>'
+      +'<div class="hip-err" id="hipErrInterval">请填写 1–1440 之间的整数</div>'
+    +'</div>';
+    h+='<div class="hva-form"><div class="hva-form-h">任务范围</div><div class="hip-opts" id="hipRange">';
+    for(i=0;i<RANGES.length;i++){
+      h+='<button type="button" class="hip-opt'+(c.range===RANGES[i]?' on':'')+'" data-v="'+RANGES[i]+'">'+RANGES[i]+'</button>';
+    }
+    h+='</div><div class="hip-dates" id="hipDates"'+(c.range==='自定义日期区间'?'':' hidden')+'>'
+      +'<input type="date" id="hipFrom" value="'+esc(c.from||hvaIpToday())+'" aria-label="开始日期"><span>至</span>'
+      +'<input type="date" id="hipTo" value="'+esc(c.to||hvaIpToday())+'" aria-label="结束日期"></div>'
+      +'<div class="hip-err" id="hipErrRange">请选择完整的日期区间</div>'
+    +'</div>';
+  }
+  $('hvaIpBody').innerHTML=h;
+  if(!lk){
+    var opts=document.querySelectorAll('#hipRange .hip-opt');
+    for(i=0;i<opts.length;i++){opts[i].addEventListener('click',function(){
+      var all=document.querySelectorAll('#hipRange .hip-opt'),j;
+      for(j=0;j<all.length;j++)all[j].classList.remove('on');
+      this.classList.add('on');
+      hvaIpSyncDates();hvaIpErr('hipErrRange',false);
+    })}
+  }
+};
+function hvaIpSave(){
+  if(hvaIpLocked())return;
+  var start=$('hipStart').value,end=$('hipEnd').value,interval=parseInt($('hipInterval').value,10),
+      range=hvaIpRange(),from=$('hipFrom').value,to=$('hipTo').value,bad=false;
+  if(!start||!end||end<=start){hvaIpErr('hipErrHours',true);bad=true}else hvaIpErr('hipErrHours',false);
+  if(!(interval>=1&&interval<=1440)){hvaIpErr('hipErrInterval',true);bad=true}else hvaIpErr('hipErrInterval',false);
+  if(range==='自定义日期区间'){
+    if(!from||!to||to<from){hvaIpErr('hipErrRange',true);bad=true}else hvaIpErr('hipErrRange',false);
+  }else hvaIpErr('hipErrRange',false);
+  if(bad)return;
+  HVA_IP_CFG={start:start,end:end,interval:interval,range:range,
+    from:range==='自定义日期区间'?from:'',to:range==='自定义日期区间'?to:''};
+  toast('已保存');
+  back();
+}
+function hvaIpBack(){
+  if(hvaIpLocked()||!hvaIpDirty()){back();return}
+  openDlg('<h4 style="font-size:22px;font-weight:400;padding-bottom:10px">放弃未保存的修改？</h4>'
+    +'<p style="font-size:13.5px;color:var(--on-surface-variant);line-height:1.7;padding-bottom:20px">巡检设置已经改过了，返回将丢弃这些改动。</p>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-text" onclick="dlgClose(this)">继续编辑</button>'
+    +'<button class="btn btn-danger" onclick="dlgClose(this);back()">放弃修改</button></div>');
 }
 
 /* ---------- 托管动作配置（二级页）· 照现网设置截图 ----------
@@ -41359,7 +41521,7 @@ form.addEventListener("submit",function(e){
     cfg.to=rg==="自定义日期区间"?to.value:"";
   }
   CFG[name]=cfg;
-  parent.postMessage({reaIpSave:{node:name,cfg:cfg}},"*");
+  parent.postMessage({reaIpSave:{node:name,top:top,cfg:cfg}},"*");
   toast("配置已保存");
 });
 })();`;
@@ -49005,8 +49167,15 @@ document.addEventListener('click',function(event){
     /* 修改账号信息：新建保存回列表、列表点详情把那条带过去，口径同上。 */
     if (d.reaAcSave) reaAcSaved.unshift(d.reaAcSave);
     if (d.reaAcRow) reaAcRow = d.reaAcRow;
-    /* 企微任务巡检：保存只记住当前部门的配置，不换页；下次进这页按它回显。 */
-    if (d.reaIpSave && d.reaIpSave.node) reaIpCfg[d.reaIpSave.node] = d.reaIpSave.cfg;
+    /* 企微任务巡检：保存只记住当前部门的配置，不换页；下次进这页按它回显。
+       顶层那枚「全公司统一执行」还要交给 App 那份设置页：开了就整页只读，值取这一份。 */
+    if (d.reaIpSave && d.reaIpSave.node){
+      reaIpCfg[d.reaIpSave.node] = d.reaIpSave.cfg;
+      if (d.reaIpSave.top){
+        window.__REA_IP_COMPANY = !!d.reaIpSave.cfg.company;
+        if (d.reaIpSave.cfg.company) window.__REA_IP_COMPANY_CFG = d.reaIpSave.cfg;
+      }
+    }
     /* 抖音运营 · 新建保存 → 落进会话任务集，列表页排在第一条（不落盘，刷新回原样）；
        列表点「详情」→ 先收下那一条，详情页用它回显。 */
     if (d.reaDyOpSave) reaDyOpSaved.unshift(d.reaDyOpSave);
