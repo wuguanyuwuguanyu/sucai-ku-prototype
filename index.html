@@ -21531,7 +21531,7 @@ render();
      「企业微信看板」克隆、reaWecomRest 换成企业微信任务组；正文来自 srcInspect。
      一页配置，不计入 37 页。 -->
 <script type="text/plain" id="srcInspect"><form class="rea-ip-form" data-ip-form novalidate>
-<div class="rea-dy-head"><h1>企微任务巡检</h1><button type="submit" class="rea-dy-btn rea-dy-primary" data-ip-save>保存配置</button></div>
+<div class="rea-dy-head"><h1>企微任务巡检</h1><div class="rea-ip-head-actions"><span class="rea-ip-scope" data-ip-scope><button type="button" class="rea-dy-switch" role="switch" aria-checked="false" aria-label="全公司统一执行" data-ip-scope-switch><i></i></button><span class="rea-ip-scope-label" data-ip-scope-label>全公司统一执行</span></span><button type="submit" class="rea-dy-btn rea-dy-primary" data-ip-save>保存配置</button></div></div>
 <section class="rea-ip-card">
   <div class="rea-ip-card-h">
     <svg class="rea-ip-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
@@ -21861,7 +21861,7 @@ render();
      巡检待办，以及只看哪个发布时间范围内的任务。与清理单向用户同一张页壳，正文来自
      srcInspect；不计入 37 页。 */
   var REA_IP_PAGE = '企微任务巡检';
-  var reaIpCfg = null;   // 本次会话保存的巡检配置（切页回来还按它回显，不落盘）
+  var reaIpCfg = {};     // 本次会话按部门保存的巡检配置（切页回来还按它回显，不落盘）
   /* 微信营销任务 · 视频号发布任务 · 详情（2026-11-23）：快照里只抓到模块页与新建页，
      详情没有源目录、不在 37 页内。壳由 reaSynthPages() 克隆「视频号发布任务」模块页
      （侧栏组与选中项都跟着来），正文来自载体块 srcWxVideoDetail；版式沿用快照的 AntD 类
@@ -31759,6 +31759,12 @@ dl.rea-dy-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12
 .rea-ip-card-h h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
 .rea-ip-ic{flex:none;color:#1677FF}
 .rea-ip-card-b{padding:20px 20px 24px}
+.rea-ip-head-actions{display:flex;align-items:center;gap:16px}
+.rea-ip-scope{display:inline-flex;align-items:center;gap:8px;color:#646A73;font-size:13px;white-space:nowrap}
+.rea-ip-scope .rea-dy-switch{margin-top:0}
+.rea-ip-scope .rea-dy-switch:disabled{opacity:.5;cursor:not-allowed}
+.rea-ip-scope[hidden]{display:none}
+.rea-ip-form.is-inherit .rea-ip-card-b{opacity:.55;pointer-events:none}
 .rea-ip-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .rea-ip-field+.rea-ip-field{margin-top:20px}
 .rea-ip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
@@ -40987,17 +40993,24 @@ if(PAGE==="detail"){
      间隔分钟数、任务范围与自定义日期区间；保存时校验并把配置交给外壳记住（会话内有效）。 */
   function reaIpJs(){
     return String.raw`(function(){
-var CFG=window.__REA_IP_CFG||null;
+var CFG=window.__REA_IP_CFG||{};
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function toast(t){var d=$(".rea-dy-toast");if(!d){d=document.createElement("div");d.className="rea-dy-toast";document.body.appendChild(d)}
   d.textContent=t;d.classList.add("on");clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove("on")},1800)}
 function pad(n){return n<10?"0"+n:""+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-var start=$("[data-ip-start]"),end=$("[data-ip-end]"),
+var form=$("[data-ip-form]"),start=$("[data-ip-start]"),end=$("[data-ip-end]"),
     num=$("[data-ip-interval]"),from=$("[data-ip-from]"),to=$("[data-ip-to]"),
-    custom=$("[data-ip-custom]");
+    custom=$("[data-ip-custom]"),scope=$("[data-ip-scope]"),scopeSw=$("[data-ip-scope-switch]"),
+    scopeLab=$("[data-ip-scope-label]");
 var today=ymd(new Date());
+function blank(){return {company:false,inherit:false,start:"09:00",end:"18:00",interval:10,range:"当日",from:"",to:""}}
+function cfgOf(name){
+  var c=CFG[name],d=blank(),k;
+  if(c){for(k in c){if(c[k]!==undefined)d[k]=c[k]}}
+  return d;
+}
 function chosen(){var b=$("[data-ip-range] .rea-dy-opt.on");return b?b.getAttribute("data-v"):"当日"}
 function selectRange(v){
   var hit=null;
@@ -41016,41 +41029,155 @@ function err(k,show,msg){
   var p=$('[data-ip-err="'+k+'"]');
   if(p){p.hidden=!show;if(show&&msg)p.textContent=msg}
 }
-/* 默认值：09:00–18:00、10 分钟、当日；外壳里存过配置就按它回显 */
-start.value="09:00";end.value="18:00";num.value="10";from.value=today;to.value=today;
-if(CFG){
-  if(CFG.start)start.value=CFG.start;
-  if(CFG.end)end.value=CFG.end;
-  if(CFG.interval)num.value=CFG.interval;
-  selectRange(CFG.range||"当日");
-  if(CFG.from)from.value=CFG.from;
-  if(CFG.to)to.value=CFG.to;
+function clearErr(){err("hours",false);err("interval",false);err("range",false)}
+function setDisabled(on){
+  [start,end,num,from,to].forEach(function(el){el.disabled=on});
+  $$("[data-ip-range] .rea-dy-opt").forEach(function(b){b.disabled=on});
 }
-syncCustom();
+function applyCfg(c){
+  start.value=c.start||"09:00";end.value=c.end||"18:00";num.value=c.interval||10;
+  selectRange(c.range||"当日");
+  from.value=c.from||today;to.value=c.to||today;
+  syncCustom();clearErr();
+}
+/* ---- 组织架构树：只认部门节点；员工点下去落到它所属的部门 ---- */
+function deptOf(n){return !!(n&&n.querySelector&&!n.querySelector(".ant-tree-switcher-noop"))}
+function deptName(n){var t=n&&n.querySelector(".ant-tree-title");return t?(t.textContent||"").replace(/\s+/g,""):""}
+function deptLevel(n){return n?n.querySelectorAll(".ant-tree-indent-unit").length:0}
+function treeItems(){return $$(".ant-tree-treenode")}
+function parentDept(n){
+  var all=treeItems(),i=all.indexOf(n),lv=deptLevel(n);
+  for(i=i-1;i>=0;i--){if(deptOf(all[i])&&deptLevel(all[i])<lv)return all[i]}
+  return null;
+}
+function topDeptOf(n){
+  var p=parentDept(n);
+  while(p){n=p;p=parentDept(n)}
+  return n;
+}
+function deptByName(name){
+  var all=treeItems(),i;
+  for(i=0;i<all.length;i++){if(deptOf(all[i])&&deptName(all[i])===name)return all[i]}
+  return null;
+}
+function effectiveCfg(name,seen){
+  seen=seen||{};
+  if(seen[name])return cfgOf(name);
+  seen[name]=1;
+  var node=deptByName(name),cfg=cfgOf(name),p,t,tcfg;
+  if(!node)return cfg;
+  if(deptLevel(node)>0){
+    /* 顶层部门勾了「全公司统一执行」，下级一律按顶层这份跑 */
+    t=topDeptOf(node);
+    tcfg=t?cfgOf(deptName(t)):null;
+    if(t&&t!==node&&tcfg&&tcfg.company)return tcfg;
+    if(cfg.inherit){
+      p=parentDept(node);
+      if(p)return effectiveCfg(deptName(p),seen);
+    }
+  }
+  return cfg;
+}
+var current=null;
+function syncScope(keepFields){
+  if(!current){scope.hidden=true;return}
+  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
+  var forced=false,t,tcfg;
+  if(!top){
+    t=topDeptOf(current);tcfg=t?cfgOf(deptName(t)):null;
+    forced=!!(t&&t!==current&&tcfg&&tcfg.company);
+  }
+  var flag=top?cfg.company:(forced?true:cfg.inherit);
+  var inherited=!top&&(forced||cfg.inherit);
+  scope.hidden=false;
+  scopeLab.textContent=top?"全公司统一执行":"继承上一级";
+  scopeSw.setAttribute("aria-label",scopeLab.textContent);
+  scopeSw.setAttribute("aria-checked",flag?"true":"false");
+  scopeSw.disabled=forced;
+  form.classList.toggle("is-inherit",inherited);
+  setDisabled(inherited);
+  if(keepFields)return;
+  if(inherited)applyCfg(effectiveCfg(name)); else applyCfg(cfg);
+}
+function selectNode(n){
+  if(!n)return;
+  treeItems().forEach(function(it){
+    it.classList.remove("ant-tree-treenode-selected");
+    var w=it.querySelector(".ant-tree-node-content-wrapper");
+    if(w)w.classList.remove("ant-tree-node-selected");
+  });
+  n.classList.add("ant-tree-treenode-selected");
+  var w=n.querySelector(".ant-tree-node-content-wrapper");
+  if(w)w.classList.add("ant-tree-node-selected");
+  current=n;
+  syncScope();
+}
+var tree=$(".yk-lefttree");
+if(tree){
+  tree.addEventListener("click",function(e){
+    var w=e.target.closest?e.target.closest(".ant-tree-node-content-wrapper"):null;
+    if(!w)return;
+    var n=w.closest(".ant-tree-treenode");
+    if(!n)return;
+    if(!deptOf(n)){
+      n=parentDept(n);
+      if(!n)return;
+    }
+    e.preventDefault();
+    selectNode(n);
+  });
+}
+var initial=$(".ant-tree-treenode-selected");
+if(!initial||!deptOf(initial)){
+  initial=null;
+  var all=treeItems(),i;
+  for(i=0;i<all.length;i++){if(deptOf(all[i])){initial=all[i];break}}
+}
+if(initial)selectNode(initial); else applyCfg(blank());
+scopeSw.addEventListener("click",function(){
+  if(!current)return;
+  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
+  if(top)cfg.company=!cfg.company; else cfg.inherit=!cfg.inherit;
+  CFG[name]=cfg;
+  syncScope(top);
+});
 $$("[data-ip-range] .rea-dy-opt").forEach(function(b){
   b.addEventListener("click",function(){selectRange(b.getAttribute("data-v"));syncCustom();err("range",false)});
 });
 [start,end].forEach(function(el){el.addEventListener("input",function(){err("hours",false)})});
 num.addEventListener("input",function(){err("interval",false)});
 [from,to].forEach(function(el){el.addEventListener("input",function(){err("range",false)})});
-$("[data-ip-form]").addEventListener("submit",function(e){
+form.addEventListener("submit",function(e){
   e.preventDefault();
-  var bad=false,sv=start.value,ev=end.value;
-  if(!sv||!ev){err("hours",true,"请选择工作时间");bad=true}
-  else if(ev<=sv){err("hours",true,"结束时间需晚于开始时间");bad=true}
-  else err("hours",false);
-  var n=Number(num.value);
-  if(!(n>=1&&n<=1440&&Math.floor(n)===n)){err("interval",true,"请填写 1–1440 之间的整数");bad=true}
-  else err("interval",false);
-  var rg=chosen();
-  if(rg==="自定义日期区间"){
-    if(!from.value||!to.value){err("range",true,"请选择完整的日期区间");bad=true}
-    else if(to.value<from.value){err("range",true,"结束日期不能早于开始日期");bad=true}
-    else err("range",false);
-  } else err("range",false);
-  if(bad)return;
-  parent.postMessage({reaIpSave:{start:sv,end:ev,interval:n,range:rg,
-    from:rg==="自定义日期区间"?from.value:"",to:rg==="自定义日期区间"?to.value:""}},"*");
+  if(!current)return;
+  var name=deptName(current),top=deptLevel(current)===0,cfg=cfgOf(name);
+  var forced=false;
+  if(!top){
+    var t=topDeptOf(current),tcfg=t?cfgOf(deptName(t)):null;
+    forced=!!(t&&t!==current&&tcfg&&tcfg.company);
+  }
+  var inherited=!top&&(forced||cfg.inherit);
+  if(!inherited){
+    var bad=false,sv=start.value,ev=end.value;
+    if(!sv||!ev){err("hours",true,"请选择工作时间");bad=true}
+    else if(ev<=sv){err("hours",true,"结束时间需晚于开始时间");bad=true}
+    else err("hours",false);
+    var n=Number(num.value);
+    if(!(n>=1&&n<=1440&&Math.floor(n)===n)){err("interval",true,"请填写 1–1440 之间的整数");bad=true}
+    else err("interval",false);
+    var rg=chosen();
+    if(rg==="自定义日期区间"){
+      if(!from.value||!to.value){err("range",true,"请选择完整的日期区间");bad=true}
+      else if(to.value<from.value){err("range",true,"结束日期不能早于开始日期");bad=true}
+      else err("range",false);
+    } else err("range",false);
+    if(bad)return;
+    cfg.start=sv;cfg.end=ev;cfg.interval=n;cfg.range=rg;
+    cfg.from=rg==="自定义日期区间"?from.value:"";
+    cfg.to=rg==="自定义日期区间"?to.value:"";
+  }
+  CFG[name]=cfg;
+  parent.postMessage({reaIpSave:{node:name,cfg:cfg}},"*");
   toast("配置已保存");
 });
 })();`;
@@ -48696,8 +48823,8 @@ document.addEventListener('click',function(event){
     /* 修改账号信息：新建保存回列表、列表点详情把那条带过去，口径同上。 */
     if (d.reaAcSave) reaAcSaved.unshift(d.reaAcSave);
     if (d.reaAcRow) reaAcRow = d.reaAcRow;
-    /* 企微任务巡检：保存只记住配置，不换页；下次进这页按它回显。 */
-    if (d.reaIpSave) reaIpCfg = d.reaIpSave;
+    /* 企微任务巡检：保存只记住当前部门的配置，不换页；下次进这页按它回显。 */
+    if (d.reaIpSave && d.reaIpSave.node) reaIpCfg[d.reaIpSave.node] = d.reaIpSave.cfg;
     /* 抖音运营 · 新建保存 → 落进会话任务集，列表页排在第一条（不落盘，刷新回原样）；
        列表点「详情」→ 先收下那一条，详情页用它回显。 */
     if (d.reaDyOpSave) reaDyOpSaved.unshift(d.reaDyOpSave);
