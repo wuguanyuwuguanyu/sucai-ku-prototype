@@ -45478,7 +45478,7 @@ draw();
       + '})();';
   }
 
-  /* 智能体 · 创建：在角色设定之后补转人工和技能，配置仍写进 AgentDemo。 */
+  /* 智能体 · 创建：技能随角色设定展示，规则和技能配置写进 AgentDemo。 */
   var REA_AGENT_CREATE_CSS = `
 .rea-ac-err{color:#FF4D4F;font-size:12px;line-height:18px;margin-top:4px}
 .rea-ac-bad .ant-input-affix-wrapper,.rea-ac-bad .ant-input{border-color:#FF4D4F!important}
@@ -45565,7 +45565,17 @@ draw();
 .rea-ac-template{display:grid;gap:2px;padding:10px 12px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;text-align:start;font:inherit;color:inherit;cursor:pointer}
 .rea-ac-template:hover,.rea-ac-template:focus-visible{border-color:#1677FF;background:#F7FBFF}
 .rea-ac-template small{color:#646A73;font-size:12px}
-.rea-ac-skill-actions{display:flex;align-items:center;gap:0}
+.rea-ac-role-skills,.rea-ac-skill-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rea-ac-role-skills{margin-top:16px;padding-top:12px;border-top:1px solid #E5E8EF}
+.rea-ac-role-skills [hidden]{display:none!important}
+.rea-ac-skill-label{color:#646A73;font-size:13px}
+.rea-ac-skill-list{min-width:0;max-width:100%}
+.rea-ac-skill-pill{display:flex;align-items:center;min-width:0;max-width:100%;border:1px solid #E5E8EF;border-radius:6px;background:#F2F7FF}
+.rea-ac-skill-pill button.ant-btn{height:28px;padding:0 8px;font-size:13px}
+.rea-ac-skill-pill .rea-ac-skill-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rea-ac-skill-pill .rea-ac-skill-remove{flex:none;color:#646A73}
+.rea-ac-skill-pill .rea-ac-skill-remove:hover{color:#FF4D4F}
+.rea-ac-role-skills>.rea-ac-add{height:28px;padding:0 8px}
 .rea-ac-skill-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(600px,100%);height:100%;max-height:none;max-width:none;padding:0;border:0;background:#fff;color:#1F2329;box-shadow:0 6px 16px rgba(0,0,0,.08)}
 .rea-ac-skill-drawer[open]{display:flex;flex-direction:column}
 .rea-ac-skill-drawer::backdrop{background:rgba(0,0,0,.35)}
@@ -45938,13 +45948,8 @@ draw();
       basicCard.parentElement.insertBefore(row,basicCard);
       left.append(basicCard); right.append(modelCard);
     }
-    /* 角色设定与关联知识库并排一行，转人工和技能顺延到这一行下面。 */
+    /* 技能位于角色文本框下方，转人工规则独立成行。 */
     function setupRoleKnowledgeRow(){
-      const roleTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='角色设定');
-      const roleCard=roleTitle?.closest('.ant-card');
-      const kbTitle=[...form.querySelectorAll('.ant-card-head-title')].find(x=>x.textContent.trim()==='关联知识库');
-      const kbCard=kbTitle?.closest('.ant-card');
-      if(!roleCard||!kbCard) return;
       const oldRow=kbCard.closest('.ant-row');
       const row=el('div','rea-two-col rea-equal-row');
       const left=el('div','rea-two-col-cell'), right=el('div','rea-two-col-cell');
@@ -45952,7 +45957,9 @@ draw();
       roleCard.parentElement.insertBefore(row,roleCard);
       left.append(roleCard); right.append(kbCard);
       if(oldRow&&oldRow!==row&&oldRow.classList.contains('ant-row')) oldRow.remove();
-      row.after(makeSection('转人工规则','rule',rules),makeSection('技能','skill',skills));
+      const roleField=prompt.closest('.ant-form-item');
+      (roleCard.contains(roleField)?roleField:prompt).after(makeSkillControls());
+      row.after(makeRuleSection());
     }
     setupBasicCard();
     setupModelReply();
@@ -45981,21 +45988,52 @@ draw();
       return row;
     }
 
-    function makeSection(title,kind,items){
-      const rule=kind==='rule';
-      const source=[...form.querySelectorAll('.ant-card')].find(c=>c.querySelector('.ant-card-head-title')?.textContent.trim()==='关联知识库')||roleCard;
-      const section=source.cloneNode(true);
+    function makeSkillControls(){
+      const group=el('div','rea-ac-role-skills');
+      group.id='rea-ac-skills';
+      const label=el('span','rea-ac-skill-label','已添加技能');
+      const list=el('div','rea-ac-skill-list');
+      list.setAttribute('role','group');
+      list.setAttribute('aria-label','已添加技能');
+      const add=button('＋ 添加技能',()=>editSkill(-1,add,render),'rea-ac-add');
+      add.setAttribute('aria-label','添加技能');
+      group.append(label,list,add);
+      function render(){
+        label.hidden=list.hidden=!skills.length;
+        list.replaceChildren();
+        skills.forEach((skill,index)=>{
+          const pill=el('div','rea-ac-skill-pill');
+          const edit=button(skill.name,()=>editSkill(index,edit,render),'rea-ac-skill-edit');
+          edit.setAttribute('aria-label','编辑技能 '+skill.name);
+          edit.title=skill.name;
+          const remove=button('×',()=>{
+            if(!window.confirm('移除「'+skill.name+'」？')) return;
+            skills.splice(index,1);
+            render();
+            add.focus();
+          },'rea-ac-skill-remove');
+          remove.setAttribute('aria-label','移除技能 '+skill.name);
+          pill.append(edit,remove);
+          list.append(pill);
+        });
+      }
+      render();
+      return group;
+    }
+
+    function makeRuleSection(){
+      const section=kbCard.cloneNode(true);
       section.classList.add('rea-ac-card');
       const head=section.querySelector('.ant-card-head');
       const titleEl=head?.querySelector('[class*="_sectionTitle_"]')||head?.querySelector('.ant-card-head-title');
-      if(titleEl) titleEl.textContent=title;
+      if(titleEl) titleEl.textContent='转人工规则';
       const extra=head?.querySelector('.ant-card-extra');
       if(extra) extra.replaceChildren();
       const body=section.querySelector('.ant-card-body');
       if(body){body.replaceChildren();body.style.height='';body.style.overflow='';}
       const list=el('div','rea-ac-list');
-      section.id=rule?'rea-ac-rules':'rea-ac-skills';
-      const add=button(rule?'＋ 添加规则':'＋ 添加技能',()=>rule?chooseRuleTemplate(add):editSkill(-1,add,render),'rea-ac-add');
+      section.id='rea-ac-rules';
+      const add=button('＋ 添加规则',()=>chooseRuleTemplate(add),'rea-ac-add');
       if(extra) extra.append(add);
       else if(head?.querySelector('.ant-card-head-wrapper')) head.querySelector('.ant-card-head-wrapper').append(add);
       (body||section).append(list);
@@ -46021,40 +46059,27 @@ draw();
       }
       function render(){
         list.replaceChildren();
-        if(rule&&!items.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
-        if(!items.length){list.append(el('p','rea-ac-empty',rule?'暂无转人工规则':'暂无技能'));return;}
-        const columns=el('div','rea-ac-row rea-ac-columns'+(rule?' rea-ac-numered':''));
-        if(rule) columns.append(el('span','rea-ac-num','序号'));
-        columns.append(el('span','',rule?'触发条件':'技能名称'),el('span','',rule?'判断依据':'触发条件'));
+        if(!rules.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
+        if(!rules.length){list.append(el('p','rea-ac-empty','暂无转人工规则'));return;}
+        const columns=el('div','rea-ac-row rea-ac-columns rea-ac-numered');
+        columns.append(el('span','rea-ac-num','序号'),el('span','','触发条件'),el('span','','判断依据'));
         list.append(columns);
-        items.forEach((item,index)=>{
-          const row=el('div','rea-ac-row'+(rule?' rea-ac-numered':''));
-          if(rule) row.append(el('span','rea-ac-num',String(index+1)));
-          const title=rule?(item.kind==='scene'?item.name:ruleNames[item.kind]):item.name;
+        rules.forEach((item,index)=>{
+          const row=el('div','rea-ac-row rea-ac-numered');
+          row.append(el('span','rea-ac-num',String(index+1)));
+          const title=item.kind==='scene'?item.name:ruleNames[item.kind];
           const identity=el('div');
           identity.append(el('strong','',title));
-          const summary=el('div','rea-ac-summary',rule?(item.kind==='knowledge'?knowledgeCriteria:item.criteria):item.trigger);
-          const trigger=button(rule?'编辑规则':'编辑',()=>rule?edit(index,trigger):editSkill(index,trigger,render));
-          trigger.setAttribute('aria-label',(rule?'编辑规则 ':'编辑技能 ')+title);
-          const actions=el('div','rea-ac-skill-actions');
-          actions.append(trigger);
-          if(!rule){
-            const remove=button('移除',()=>{
-              if(!window.confirm('移除「'+title+'」？')) return;
-              items.splice(index,1);
-              render();
-              add.focus();
-            });
-            remove.setAttribute('aria-label','移除技能 '+title);
-            actions.append(remove);
-          }
-          row.append(identity,summary,actions);
+          const summary=el('div','rea-ac-summary',item.kind==='knowledge'?knowledgeCriteria:item.criteria);
+          const trigger=button('编辑规则',()=>edit(index,trigger));
+          trigger.setAttribute('aria-label','编辑规则 '+title);
+          row.append(identity,summary,trigger);
           list.append(row);
         });
       }
       function edit(index,opener,template){
         if(active){active.problem('请先保存或取消正在编辑的配置');return;}
-        const item=items[index];
+        const item=rules[index];
         const editor=el('div','rea-ac-editor'), grid=el('div','rea-ac-grid'), error=el('div','rea-ac-err'), actions=el('div','rea-ac-actions');
         error.setAttribute('role','alert');
         function problem(message,control){
@@ -46070,11 +46095,11 @@ draw();
         }
         const seed=item||template||null;
         const read=ruleFields(grid,seed,problem);
-        if(index>=0) actions.append(button('删除规则',()=>{items.splice(index,1);close(true);},'rea-ac-remove'));
+        if(index>=0) actions.append(button('删除规则',()=>{rules.splice(index,1);close(true);},'rea-ac-remove'));
         actions.append(button('取消',()=>close(false)),button('保存规则',()=>{
           const next=read();
           if(!next) return;
-          if(index===-1) items.push(next);else items[index]=next;
+          if(index===-1) rules.push(next);else rules[index]=next;
           close(true);
         },'rea-ac-add'));
         const caption=index>=0?'编辑转人工规则':'添加转人工规则';
