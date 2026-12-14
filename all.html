@@ -24833,7 +24833,10 @@ function taskScope(rs,metric,range){
     + '.rea-mn-txt{white-space:pre-wrap;word-break:break-all}'
     /* 弹窗里的两个小件 */
     + '.rea-mn-ta{min-height:88px;resize:vertical}'
-    + '.rea-mn-file{margin-top:8px;color:#9295a5;font-size:12px;line-height:1.6}'
+    + '.rea-mn-file{margin-top:8px;color:#333333;font-size:12px;line-height:1.6}'
+    /* 上传限制常驻提示与超限红字：文案跟着前端 accept 的窄口径走 */
+    + '.rea-mn-rule{margin-top:4px;color:#9295a5;font-size:12px;line-height:1.6}'
+    + '.rea-mn-err{margin-top:4px;color:#ff4d4f;font-size:12px;line-height:1.6}'
     /* 手机预览：头像与气泡。_textCon2_11fwl_56 自己有尺寸没底色，底色补在这里 */
     + '.rea-mn-av{background:#4b5c76;color:#ffffff;display:flex;align-items:center;'
     +   'justify-content:center;font-size:15px;flex:none}'
@@ -24850,13 +24853,21 @@ function taskScope(rs,metric,range){
     + '.rea-mn-form ::-webkit-input-placeholder{font-size:13px}';
 
   /* 消息类型五档：文本/图片/视频/语音/文件——线上这一页的类型列就是这五种（比手机端多一档「语音」）。
-     例文件名池是演示用的：演示环境不真读本地文件，点一下「选择文件」就填个示例名。 */
+     上传限制按**前端 accept 的口径**写：图片只放行 png/jpg/jpeg、视频只放行 mp4，比后端白名单窄，
+     所以提示话术跟着 accept 走；答疑口径以后端为准（后端认 bmp/gif/mp3，前端入口选不到）。
+     老版素材页 materialgroup 的「文件不超过 100M」是另一套旧校验，别混进来。 */
   var REA_MN_TYPES = [['text', '文本'], ['image', '图片'], ['video', '视频'], ['voice', '语音'], ['file', '文件']];
-  var REA_MN_PICK = {
-    image: ['折扣图.png', '客户案例图.jpg', '产品对比.png'],
-    video: ['演示视频.mp4', '案例实拍.mov'],
-    voice: ['客户回访.amr', '产品讲解.amr'],
-    file:  ['报价单.pdf', '产品手册.pdf', '合作方案.docx']
+  var REA_MN_UP = {
+    image: { accept: '.png,.jpg,.jpeg', max: 10 * 1024 * 1024,
+             hint: '图片不超过 10M，支持 jpg/jpeg/png 格式',
+             over: '图片过大，超过10M' },
+    video: { accept: '.mp4', max: 500 * 1024 * 1024,
+             hint: '视频不超过 500M，支持 mp4 格式',
+             over: '视频过大，超过500M' },
+    file:  { accept: '.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf', max: 50 * 1024 * 1024,
+             hint: '文件不超过 50M，仅支持 txt/doc/docx/xls/xlsx/ppt/pptx/pdf 格式，一次 1 个',
+             over: '文件过大，超过50M' },
+    voice: { accept: 'audio/*', hint: '支持从本地选择语音文件' }
   };
 
   /* 运行时造的 AntD DOM 得**自己带上快照那枚 hash 类**。快照的样式一律写成
@@ -24912,7 +24923,7 @@ function taskScope(rs,metric,range){
    return [
     '(function(){',
     'var GROUPS=' + reaJson(reaGroupNames) + ',LIST=' + reaJson(REA_MAT_LIST) + ',',
-    '    TYPES=' + reaJson(REA_MN_TYPES) + ',PICK=' + reaJson(REA_MN_PICK) + ',',
+    '    TYPES=' + reaJson(REA_MN_TYPES) + ',UP=' + reaJson(REA_MN_UP) + ',',
     '    IMG=' + reaJson(REA_MN_IMG) + ',VIMG=' + reaJson(REA_MN_VIMG) + ',DOC=' + reaJson(REA_MN_DOC) + ',',
     '    ICON=' + reaJson(REA_MN_ICON) + ',',
     '    HASH="' + REA_MN_HASH + '",MSGHASH="' + REA_MN_MSG_HASH + '";',
@@ -25037,9 +25048,9 @@ function taskScope(rs,metric,range){
     'var ML=null,E=null;',
     'function openMsg(){',
     '  if(ST.msgs.length>=10){msg("最多编排 10 条消息");return}',
-    '  E={i:-1,t:"text",c:"",d:0};paintMsg(true);',
+    '  E={i:-1,t:"text",c:"",d:0,err:""};paintMsg(true);',
     '}',
-    'function editMsg(i){E={i:i,t:ST.msgs[i].t,c:ST.msgs[i].c,d:ST.msgs[i].d||0};paintMsg(true)}',
+    'function editMsg(i){E={i:i,t:ST.msgs[i].t,c:ST.msgs[i].c,d:ST.msgs[i].d||0,err:""};paintMsg(true)}',
     'function closeMsg(){if(ML&&ML.parentNode)ML.parentNode.removeChild(ML);ML=null;E=null}',
     'function paintMsg(fresh){',
     '  if(!E)return;',
@@ -25074,13 +25085,16 @@ function taskScope(rs,metric,range){
     '      +\'<input class="ant-segmented-item-input" type="radio"\'+(on?\' checked="checked"\':"")+\'>\'',
     '      +\'<div class="ant-segmented-item-label" title="\'+TYPES[i][1]+\'">\'+TYPES[i][1]+"</div></label>"}',
     '  seg+="</div></div>";',
-    '  var body=E.t==="text"',
+    '  var U=UP[E.t]||{},body=E.t==="text"',
     '    ?\'<textarea id="rea-mn-ta" class="ant-input css-vgijab ant-input-outlined rea-mn-ta" maxlength="600"\'',
     '      +\' placeholder="请输入回复文本">\'+esc(E.c)+"</textarea>"',
     '    :\'<button type="button" class="ant-btn css-vgijab ant-btn-default\'',
     '      +\' ant-btn-color-default ant-btn-variant-outlined" data-mn-pick><span>选择\'',
     '      +nameOf(E.t)+"</span></button>"',
-    '      +\'<div class="rea-mn-file">\'+(E.c?esc(E.c):"支持从本地选择文件（演示环境自动填入示例文件名）")+"</div>";',
+    '      +\'<input type="file" id="rea-mn-file"\'+(U.accept?\' accept="\'+U.accept+\'"\':"")+\' style="display:none">\'',
+    '      +(E.c?\'<div class="rea-mn-file">\'+esc(E.c)+"</div>":"")',
+    '      +\'<div class="rea-mn-rule">\'+esc(U.hint||"")+"</div>"',
+    '      +(E.err?\'<div class="rea-mn-err" role="alert">\'+esc(E.err)+"</div>":"");',
     '  var row=function(lab,inner){return \'<div class="ant-form-item css-vgijab"><div class="ant-row ant-form-item-row css-vgijab">\'',
     '    +\'<div class="ant-col ant-col-4 ant-form-item-label css-vgijab"><label class="ant-form-item-required" title="\'',
     '    +lab+\'">\'+lab+"</label></div>"',
@@ -25090,21 +25104,25 @@ function taskScope(rs,metric,range){
     '  var its=ML.querySelectorAll(".ant-segmented-item");',
     '  for(var j=0;j<its.length;j++)(function(it){',
     '    it.addEventListener("click",function(e){e.preventDefault();readMsg();',
-    '      var lb=q(".ant-segmented-item-label",it);E.t=tyOf(txt(lb));E.c="";paintMsg()})})(its[j]);',
+    '      var lb=q(".ant-segmented-item-label",it);E.t=tyOf(txt(lb));E.c="";E.err="";paintMsg()})})(its[j]);',
     '  var ta=q("#rea-mn-ta");if(ta){ta.value=E.c;ta.addEventListener("input",function(){E.c=ta.value})}',
     '  var pk=q("[data-mn-pick]",ML);if(pk)pk.addEventListener("click",pick);',
+    '  var fi=q("#rea-mn-file",ML);if(fi)fi.addEventListener("change",onFile);',
     '}',
     'function tyOf(name){for(var i=0;i<TYPES.length;i++)if(TYPES[i][1]===name)return TYPES[i][0];return "text"}',
     'function readMsg(){var ta=q("#rea-mn-ta");if(ta&&E)E.c=ta.value}',
-    'function pick(){',
-    '  var pool=PICK[E.t]||PICK.file,used=[],i;',
-    '  for(i=0;i<ST.msgs.length;i++)if(ST.msgs[i].t===E.t)used.push(ST.msgs[i].c);',
-    '  var f=null;for(i=0;i<pool.length;i++)if(used.indexOf(pool[i])<0){f=pool[i];break}',
-    '  E.c=f||pool[used.length%pool.length];paintMsg();',
+    'function pick(){var inp=q("#rea-mn-file",ML);if(inp)inp.click()}',
+    '/* 选完当场判大小：超限不收，行下红字对齐后端口径（文件那条文案与后端返回一致）。',
+    '   取消选择不回调，原来的文件保持不变。 */',
+    'function onFile(){',
+    '  var inp=q("#rea-mn-file",ML);if(!inp||!inp.files||!inp.files.length)return;',
+    '  var f=inp.files[0],U=UP[E.t]||{};',
+    '  if(U.max&&f.size>U.max){E.err=U.over||"文件过大";paintMsg();return}',
+    '  E.c=f.name;E.err="";paintMsg();',
     '}',
     'function saveMsg(){',
     '  readMsg();if(!E)return;',
-    '  if(!E.c.trim()){msg(E.t==="text"?"请填写文本内容":"请先选择文件");return}',
+    '  if(!E.c.trim()){msg(E.err||(E.t==="text"?"请填写文本内容":"请先选择文件"));return}',
     '  var it={t:E.t,c:E.c.trim(),d:E.d||0};',
     '  if(E.i>=0)ST.msgs.splice(E.i,1,it);else ST.msgs.push(it);',
     '  closeMsg();drawMsgs();drawKws();drawPreview();',
