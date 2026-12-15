@@ -4162,6 +4162,15 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .hvp-card{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;margin-bottom:10px;
   background:#fff;box-shadow:0 10px 24px -22px rgba(60,70,120,.6),inset 0 0 0 1px #ECEAF4}
 .hvp-card .hva-pend-main{flex:1;min-width:0}
+.hvp-clear{flex:none;height:32px;margin-right:8px;padding:0 10px;border:0;border-radius:16px;background:none;
+  font-family:var(--f);font-size:13px;font-weight:600;color:#5A54F9;position:relative;overflow:hidden;cursor:pointer}
+.hvp-dlg-t{font-size:18px;font-weight:500;color:var(--on-surface);margin:0 0 10px}
+.hvp-dlg-b{font-size:14px;line-height:1.6;color:var(--on-surface-variant);margin:0 0 20px}
+.hvp-dlg-a{display:flex;justify-content:flex-end;gap:8px}
+.hvp-dlg-a button{height:40px;padding:0 16px;border:0;border-radius:20px;font-family:var(--f);font-size:14px;
+  font-weight:500;cursor:pointer;position:relative;overflow:hidden}
+.hvp-dlg-no{background:none;color:#5A54F9}
+.hvp-dlg-ok{background:#5A54F9;color:#fff}
 </style>
 </head>
 <body>
@@ -4593,14 +4602,16 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
           <div class="hvr-stage" id="hvrStage"></div>
         </section>
 
-        <!-- 待人工会话（二级页）· 2026-12-15。
+        <!-- 需人工回复（二级页）· 2026-12-15。
              主页只留摘要卡与数量，全部未确认项住这一页：转人工上百个也只在这页里滚动，不占主页。
-             每条写明账号、客户、原因、等待时间和最新消息；「已处理」移出清单、下次托管恢复跳转。 -->
+             每条写明客户微信昵称、微信账号、原因和转人工时间；「已处理」移出清单、下次托管恢复自动回复。
+             右上「全部已处理」＝批量确认已处理，先弹确认框说明会移出多少会话。 -->
         <section class="screen" id="host-ai-pending">
           <div class="appbar-back hvp-bar">
             <button class="iconbtn" onclick="back()" id="hvpBack" title="返回"></button>
-            <h3>待人工会话</h3>
+            <h3>需人工回复</h3>
             <span class="hvp-count" id="hvpCount"></span>
+            <button class="hvp-clear" id="hvpClear" onclick="hvaPendClearAll()">全部已处理</button>
           </div>
           <div class="scroll hvp-scroll" id="hvpBody"></div>
         </section>
@@ -5707,7 +5718,7 @@ function syncNav(id,params){
 }
 
 /* ---------- Material ripple（统一按压反馈，替代缩放） ---------- */
-var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvr-act,.hvr-fab';
+var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvp-clear,.hvp-dlg-a button,.hvr-act,.hvr-fab';
 function ripInit(){
   document.addEventListener('pointerdown',function(e){
     var t=e.target.closest ? e.target.closest(RIP_SEL) : null;
@@ -5742,7 +5753,7 @@ var NAV=[
      vip:1＝这一组是旗舰版能力，**非旗舰版**（标准版＋高级版）下组名带一枚「旗舰版」角标，
      且组内各条点下去都落到升级提示页（拦在 go() 里，见 VIP_ONLY）——角标与行为说的是同一件事，别只做一件。
      版本开关收成三档后**角标口径一字未改**：高级版有公域、没有托管，所以它和标准版一样整组进不去。 */
-  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-pending',n:'待人工会话列表'},{id:'host-ai-run',n:'托管执行浮屏 · 转人工提示'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{id:'host-ai-ip',n:'企微任务巡检设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
+  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-pending',n:'需人工回复列表'},{id:'host-ai-run',n:'托管执行浮屏 · 转人工提示'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{id:'host-ai-ip',n:'企微任务巡检设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
   {g:'素材库',items:[{id:'library',n:'库首页'},{fn:'navPs()',n:'库首页 · 个人素材'},{fn:'navPyq()',n:'库首页 · 朋友圈'},{fn:'navSearch()',n:'库首页 · 搜索态'}]},
   {g:'微信场景',items:[{id:'wechat',n:'聊天 · 悬浮窗 · 触发引擎'}]}
 ];
@@ -9148,7 +9159,7 @@ function hvaPendHtml(){
   if(!HVA_PENDING.length)return '';
   var p=HVA_PENDING[0];
   return '<button class="hva-pendsum" id="hvaPendCard" onclick="go(\'host-ai-pending\')">'
-    +'<div class="hva-pend-hd"><span>待人工会话</span>'
+    +'<div class="hva-pend-hd"><span>需人工回复</span>'
       +'<span class="hva-pend-go">查看全部 '+HVA_PENDING.length+' 个'
         +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
       +'</span></div>'
@@ -9161,7 +9172,8 @@ function hvaPendHtml(){
 REND['host-ai-pending']=function(){
   $('hvpBack').innerHTML=I('back',24,2);
   $('hvpCount').textContent=HVA_PENDING.length?HVA_PENDING.length+' 个':'';
-  if(!HVA_PENDING.length){$('hvpBody').innerHTML='<div class="hv-empty">没有待人工会话</div>';return}
+  $('hvpClear').style.display=HVA_PENDING.length?'':'none';
+  if(!HVA_PENDING.length){$('hvpBody').innerHTML='<div class="hv-empty">没有需人工回复的会话</div>';return}
   var h='';
   for(var i=0;i<HVA_PENDING.length;i++){
     var p=HVA_PENDING[i];
@@ -9179,7 +9191,25 @@ function hvaPendDone(i){
   if(cur==='host-ai')REND['host-ai']();
   else if(cur==='host-ai-run')REND['host-ai-run']();
   else if(cur==='host-ai-pending')REND['host-ai-pending']();
-  toast('「'+p.nick+'」已移出待人工，下次托管恢复 AI 回复');
+  toast('「'+p.nick+'」已处理，下次托管恢复 AI 回复');
+}
+function hvaPendClearAll(){
+  if(!HVA_PENDING.length)return;
+  var n=HVA_PENDING.length;
+  var w=openDlg('<h4 class="hvp-dlg-t">全部已处理？</h4>'
+    +'<p class="hvp-dlg-b">将移出 '+n+' 个会话，下次托管这些会话恢复 AI 自动回复。</p>'
+    +'<div class="hvp-dlg-a"><button class="hvp-dlg-no" onclick="dlgClose(this)">取消</button>'
+    +'<button class="hvp-dlg-ok" onclick="hvaPendClearAllYes(this)">全部已处理</button></div>');
+  return w;
+}
+function hvaPendClearAllYes(el){
+  var n=HVA_PENDING.length;
+  HVA_PENDING.length=0;
+  dlgClose(el);
+  if(cur==='host-ai')REND['host-ai']();
+  else if(cur==='host-ai-run')REND['host-ai-run']();
+  else if(cur==='host-ai-pending')REND['host-ai-pending']();
+  toast(n+' 个会话已处理，下次托管恢复 AI 回复');
 }
 /* 副屏：托管执行浮屏。转人工后出现常驻提示，点「暂停去处理」＝先暂停脚本、收起遮罩，再进该会话。 */
 function hvaRunSet(paused){ HVA_RUN.paused=!!paused; REND['host-ai-run'](); }
