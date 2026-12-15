@@ -4144,6 +4144,24 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .hvr-fab.off{background:rgba(30,155,255,.55)}
 .hvr-fab.stop{background:#fff;color:#1E6FD9}
 .hvr-fab.stop i{background:#1E9BFF;color:#fff}
+/* AI托管主页只留一张待人工摘要卡：转人工再多也不撑开主页、不挤走托管清单和工作日志。
+   全部未确认项进「待人工会话」二级页看。 */
+.hva-pendsum{display:block;width:100%;text-align:left;border:0;cursor:pointer;font-family:var(--f);
+  border-radius:18.7px;padding:12px 16px 12px 17.6px;margin-bottom:12px;
+  background:linear-gradient(180deg,#FFF8EC,#FFFDF8);
+  box-shadow:0 12px 26px -24px rgba(150,100,20,.45),inset 0 0 0 1px rgba(242,214,158,.95);
+  position:relative;overflow:hidden}
+.hva-pendsum .hva-pend-hd{margin-bottom:4px}
+.hva-pendsum-row{display:flex;align-items:center;gap:10px}
+.hva-pendsum-main{flex:1;min-width:0}
+.hva-pend-go{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:#8A5300}
+/* 待人工会话（二级页） */
+#host-ai-pending{background:var(--surface)}
+.hvp-scroll{padding:0 16px 24px}
+.hvp-count{flex:none;padding-right:12px;font-size:13px;font-weight:500;color:#8C9BB8}
+.hvp-card{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;margin-bottom:10px;
+  background:#fff;box-shadow:0 10px 24px -22px rgba(60,70,120,.6),inset 0 0 0 1px #ECEAF4}
+.hvp-card .hva-pend-main{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -4573,6 +4591,18 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
              正文整段由 REND['host-ai-run'] 填。 -->
         <section class="screen" id="host-ai-run">
           <div class="hvr-stage" id="hvrStage"></div>
+        </section>
+
+        <!-- 待人工会话（二级页）· 2026-12-15。
+             主页只留摘要卡与数量，全部未确认项住这一页：转人工上百个也只在这页里滚动，不占主页。
+             每条写明账号、客户、原因、等待时间和最新消息；「已处理」移出清单、下次托管恢复跳转。 -->
+        <section class="screen" id="host-ai-pending">
+          <div class="appbar-back hvp-bar">
+            <button class="iconbtn" onclick="back()" id="hvpBack" title="返回"></button>
+            <h3>待人工会话</h3>
+            <span class="hvp-count" id="hvpCount"></span>
+          </div>
+          <div class="scroll hvp-scroll" id="hvpBody"></div>
         </section>
 
         <!-- 宿主App AI托管 · 升级提示页（**非旗舰版**点底栏那枚「AI托管」进的屏）
@@ -5606,7 +5636,7 @@ function hasPub(){ return VER!=='std' }
    **只在 go() 里拦一处**：切屏的唯一出口就是它——底栏五枚 Tab、侧栏目录、各屏内部的跳转
    （含侧栏那枚 fn 直调的「新建数智员工」，它最后也是 go('host-ai-agent')）全都经过它。
    另在 hvaNew 里再判一次是白判：两处写同一件事，改口径时必漏一处。 */
-var VIP_ONLY={'host-ai-run':1,'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1,'host-ai-tasks':1,'host-ai-ip':1};
+var VIP_ONLY={'host-ai-pending':1,'host-ai-run':1,'host-ai':1,'host-ai-cfg':1,'host-ai-agent':1,'host-ai-set':1,'host-ai-act':1,'host-ai-tasks':1,'host-ai-ip':1};
 /* ---------- 路由（M3 fade-through 转场） ---------- */
 var stack=[]; var cur=null;
 function render(id,params){ if(REND[id]) REND[id](params||{}); }
@@ -5677,7 +5707,7 @@ function syncNav(id,params){
 }
 
 /* ---------- Material ripple（统一按压反馈，替代缩放） ---------- */
-var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hvr-act,.hvr-fab';
+var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvr-act,.hvr-fab';
 function ripInit(){
   document.addEventListener('pointerdown',function(e){
     var t=e.target.closest ? e.target.closest(RIP_SEL) : null;
@@ -5712,7 +5742,7 @@ var NAV=[
      vip:1＝这一组是旗舰版能力，**非旗舰版**（标准版＋高级版）下组名带一枚「旗舰版」角标，
      且组内各条点下去都落到升级提示页（拦在 go() 里，见 VIP_ONLY）——角标与行为说的是同一件事，别只做一件。
      版本开关收成三档后**角标口径一字未改**：高级版有公域、没有托管，所以它和标准版一样整组进不去。 */
-  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-run',n:'托管执行浮屏 · 转人工提示'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{id:'host-ai-ip',n:'企微任务巡检设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
+  {g:'AI托管',vip:1,items:[{id:'host-ai',n:'AI托管主页'},{id:'host-ai-pending',n:'待人工会话列表'},{id:'host-ai-run',n:'托管执行浮屏 · 转人工提示'},{id:'host-ai-cfg',n:'AI配置 · 员工列表'},{id:'host-ai-agent',n:'数智员工详情'},{id:'host-ai-set',n:'AI托管全局设置'},{id:'host-ai-tasks',n:'选择托管任务'},{id:'host-ai-ip',n:'企微任务巡检设置'},{n:'托管动作配置',fn:"go('host-ai-act')"},{id:'host-ai-up',n:'升级提示页（非旗舰版）'},{n:'新建数智员工',fn:'hvaNew()'}]},
   {g:'素材库',items:[{id:'library',n:'库首页'},{fn:'navPs()',n:'库首页 · 个人素材'},{fn:'navPyq()',n:'库首页 · 朋友圈'},{fn:'navSearch()',n:'库首页 · 搜索态'}]},
   {g:'微信场景',items:[{id:'wechat',n:'聊天 · 悬浮窗 · 触发引擎'}]}
 ];
@@ -9116,24 +9146,40 @@ var HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{acct:x.acct,name:x.name,
 var HVA_RUN={paused:false,done:26,total:60};
 function hvaPendHtml(){
   if(!HVA_PENDING.length)return '';
-  var h='<div class="hva-pendcard" id="hvaPendCard"><div class="hva-pend-hd"><span>待人工会话</span>'
-    +'<span class="hva-pend-n">'+HVA_PENDING.length+'</span></div>';
+  var p=HVA_PENDING[0];
+  return '<button class="hva-pendsum" id="hvaPendCard" onclick="go(\'host-ai-pending\')">'
+    +'<div class="hva-pend-hd"><span>待人工会话</span><span class="hva-pend-n">'+HVA_PENDING.length+'</span></div>'
+    +'<div class="hva-pendsum-row"><div class="hva-pendsum-main">'
+      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.name)+'</span>'
+      +'<span class="hva-pend-acct">'+esc(p.acct)+'</span><span class="hva-pend-time">'+esc(p.wait)+'</span></div>'
+      +'<div class="hva-pend-why">'+esc(p.reason)+'</div>'
+      +'<div class="hva-pend-last">'+esc(p.last)+'</div></div>'
+    +'<span class="hva-pend-go">查看全部'
+      +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
+    +'</span></div></button>';
+}
+REND['host-ai-pending']=function(){
+  $('hvpBack').innerHTML=I('back',24,2);
+  $('hvpCount').textContent=HVA_PENDING.length?HVA_PENDING.length+' 个':'';
+  if(!HVA_PENDING.length){$('hvpBody').innerHTML='<div class="hv-empty">没有待人工会话</div>';return}
+  var h='';
   for(var i=0;i<HVA_PENDING.length;i++){
     var p=HVA_PENDING[i];
-    h+='<div class="hva-pend-item"><div class="hva-pend-main">'
+    h+='<div class="hvp-card"><div class="hva-pend-main">'
       +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.name)+'</span>'
       +'<span class="hva-pend-acct">'+esc(p.acct)+'</span><span class="hva-pend-time">'+esc(p.wait)+'</span></div>'
       +'<div class="hva-pend-why">'+esc(p.reason)+'</div>'
       +'<div class="hva-pend-last">'+esc(p.last)+'</div></div>'
       +'<button class="hva-pend-done" onclick="hvaPendDone('+i+')">已处理</button></div>';
   }
-  return h+'</div>';
-}
+  $('hvpBody').innerHTML=h;
+};
 function hvaPendDone(i){
   if(!HVA_PENDING[i])return;
   var p=HVA_PENDING.splice(i,1)[0];
   if(cur==='host-ai')REND['host-ai']();
   else if(cur==='host-ai-run')REND['host-ai-run']();
+  else if(cur==='host-ai-pending')REND['host-ai-pending']();
   toast('「'+p.name+'」已移出待人工，下次托管恢复 AI 回复');
 }
 /* 副屏：托管执行浮屏。转人工后出现常驻提示，点「暂停去处理」＝先暂停脚本、收起遮罩，再进该会话。 */
