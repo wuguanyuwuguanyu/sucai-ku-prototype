@@ -4131,8 +4131,6 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .hvr-alert .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#E89A1C}
 .hvr-alert .tx{flex:1;min-width:0;font-size:13px;color:#7A4E00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hvr-alert .tx b{font-weight:700;color:#4F3200}
-.hvr-act{flex:none;height:32px;padding:0 13px;border:0;border-radius:16px;background:#5A54F9;color:#fff;
-  font-family:var(--f);font-size:12px;font-weight:600;position:relative;overflow:hidden;cursor:pointer}
 .hvr-touch{position:absolute;left:0;right:0;top:46%;z-index:3;text-align:center;font-size:21px;font-weight:600;
   color:#fff;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none}
 .hvr-fabs{position:absolute;right:14px;bottom:46px;z-index:4;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
@@ -5727,7 +5725,7 @@ function syncNav(id,params){
 }
 
 /* ---------- Material ripple（统一按压反馈，替代缩放） ---------- */
-var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvp-clear,.hvp-dlg-a button,.hvr-act,.hvr-fab';
+var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvp-clear,.hvp-dlg-a button,.hvr-fab';
 function ripInit(){
   document.addEventListener('pointerdown',function(e){
     var t=e.target.closest ? e.target.closest(RIP_SEL) : null;
@@ -9222,7 +9220,6 @@ function hvaPendClearAllYes(el){
 }
 /* 副屏：托管执行浮屏。转人工后出现常驻提示，点「暂停去处理」＝先暂停脚本、收起遮罩，再进该会话。 */
 function hvaRunSet(paused){ HVA_RUN.paused=!!paused; REND['host-ai-run'](); }
-function hvaRunTakeover(){ HVA_RUN.paused=true; REND['host-ai-run'](); go('wechat'); }
 function hvaRunRowHtml(nm,msg,cls,color){
   return '<div class="hvr-row'+(cls?' '+cls:'')+'"><span class="hvr-wav" style="background:'+color+'">'+esc(nm.charAt(0))+'</span>'
     +'<span class="tx"><b>'+esc(nm)+(cls?'<em class="hvr-tag">待人工</em>':'')+'</b><span>'+esc(msg)+'</span></span></div>';
@@ -9243,8 +9240,7 @@ REND['host-ai-run']=function(){
     +'<div class="hvr-log"><p>已执行：回复私信会话 <b>'+HVA_RUN.done+'</b> 个</p>'
     +'<p>'+(paused?'托管进程已暂停':'正在查看：李经理')+'</p></div>'
     +(p?'<div class="hvr-alert"><span class="dot"></span><span class="tx"><b>'+esc(p.nick)+'</b> 需人工回复'
-      +(HVA_PENDING.length>1?' · 共 '+HVA_PENDING.length+' 个':'')+'</span>'
-      +'<button class="hvr-act" onclick="hvaRunTakeover()">'+(paused?'去回复':'暂停去处理')+'</button></div>':'')
+      +(HVA_PENDING.length>1?' · 共 '+HVA_PENDING.length+' 个':'')+'</span></div>':'')
     +'</div></div>';
   h+='<div class="hvr-touch">'+(paused?'已暂停，可操作手机':'请勿触碰屏幕')+'</div>';
   var play='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
