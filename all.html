@@ -42352,6 +42352,14 @@ draw();
 `;
 
   const REA_AGENT_BOOKS={equipment:'设备选型手册',pricing:'标准报价与活动',service:'安装与售后手册'};
+  const REA_AGENT_SKILLS={
+    'customer-read':{name:'查看客户详情',summary:'读取门店数、行业和所在地区'},
+    'customer-update':{name:'更新客户详情',summary:'按客户明确提供的信息补录或纠正档案'},
+    'equipment-update-profile':{name:'维护客户档案',summary:'读取旧值并按字段规则核对、更新档案'},
+    'equipment-recommend':{name:'推荐设备与版本',summary:'根据门店情况推荐设备和版本',knowledgeBase:REA_AGENT_BOOKS.equipment},
+    'equipment-quote':{name:'查询标准报价和活动',summary:'核实标准价格和公开活动',knowledgeBase:REA_AGENT_BOOKS.pricing},
+    'equipment-support':{name:'安装与售后咨询',summary:'核实上门安装、保修和故障处理',knowledgeBase:REA_AGENT_BOOKS.service}
+  };
 
   /* 智能体列表：新建走标准表单，已有 Agent 与工作流各用原编辑器。 */
   function reaAgentEditor(books){
@@ -42615,14 +42623,15 @@ draw();
     function seedEquipmentAdvisor(){
       const id='demo-equipment-advisor';
       if(demo.get(id)) return;
-      const text=value=>({text:value});
-      const read=(...fields)=>({tool:'read',fields});
-      const write=(fields,overwrite)=>({tool:'write',fields,overwrite});
-      const search=knowledgeBase=>({tool:'knowledge',knowledgeBase});
       demo.save(id,'enterprise',{
         ...demo.blank(),kind:'live',name:'连锁门店设备顾问',
         desc:'示例 · 为连锁门店提供设备选型、标准报价和安装售后咨询，按客户确认的信息维护档案。',
-        role:'你是连锁门店设备顾问。先理解客户本轮要解决的事，可以同时办理资料维护、选型、报价和售后咨询。用客户确认的资料作为背景，回答时优先使用对应知识库。缺信息时只追问当前需要的字段。标准价、安装范围和售后政策以资料为准。拿到更新回执后才确认已更新。遇到需要转人工的情况，按配置交接。',
+        role:[
+          '你是连锁门店设备顾问。寒暄、致谢或简单确认直接回复。客户同一轮有多个诉求时，可以使用多条已添加的技能，最后合成一次回复。',
+          '客户明确提供或纠正本公司的门店数、行业或所在地区时，用「维护客户档案」核对旧值。行业只补空值。门店数、所在地区为空或明确纠正时才更新。同值跳过，有歧义时只核对该字段。收到更新回执后再确认已更新。',
+          '问设备怎么选时用「推荐设备与版本」，问标准价或公开活动时用「查询标准报价和活动」，问上门安装、保修或一般故障时用「安装与售后咨询」。本轮信息够用就直接查对应资料，只有缺少必要背景时才查档或追问。',
+          '售后查到旧机型停产且客户需要替代款时，再用「推荐设备与版本」。价格、安装范围和售后政策以已核对的资料为准，符合转人工规则时按配置交接。'
+        ].join('\n\n'),
         knowledge:true,
         standardForm:{business:'通用',knowledgeBases:Object.values(books),rules:[
           {kind:'human',name:'客户明确要求人工',criteria:'客户明确要求真人客服、销售或工程师接手时转人工。只询问人工服务时间，或说「不用转人工」时继续办理。',message:'好的，已帮您转给人工同事，您可以继续在这里留言。'},
@@ -42630,29 +42639,7 @@ draw();
           {kind:'scene',name:'设备故障影响营业',criteria:'客户明确表示设备故障已导致门店停业、无法收银，或同一故障报修后仍未解决时转人工。日常安装咨询或一般设置问题继续按手册回答。',message:'了解，这已经影响到门店营业。我已转给售后同事跟进，您可以补充受影响的门店和故障提示。'},
           {kind:'scene',name:'正式投诉或争议',criteria:'客户明确要投诉、要求赔偿，或对已处理的售后结果提出明确争议时转人工。单纯催问进度或反馈操作不便时继续处理。',message:'给您带来的不便我们会跟进，已帮您转给负责处理的同事。'},
           {kind:'knowledge',name:'',criteria:'',message:'这项细节我需要请同事核实，已帮您转接。您可以把设备型号和具体问题留在这里。'}
-        ],skills:[
-          {id:'equipment-update-profile',name:'维护客户档案',trigger:'客户明确提供、确认或纠正本公司的门店数、行业或所在地区时触发。转述他人情况、假设开店、单独寒暄或致谢时跳过。',steps:[
-            text('提取客户确认的字段和原话，调用'),read('门店数','行业','所在地区'),
-            text('比对旧值。行业为空且客户明确提供时，调用'),write(['行业'],'只补录空字段'),
-            text('。门店数或所在地区为空，或客户明确纠正了旧值时，调用'),write(['门店数','所在地区'],'允许明确纠正后覆盖'),
-            text('。同值跳过，资料矛盾时只核对有歧义的字段。按实际更新回执回复。')
-          ]},
-          {id:'equipment-recommend',name:'推荐设备与版本',trigger:'客户问设备或版本怎么选，或要求按自己的门店数量、行业、地区推荐。只问价格时由报价技能处理。',steps:[
-            text('使用客户本轮已确认的情况，需要补足选型背景时，调用'),read('门店数','行业','所在地区'),
-            text('。以门店数、行业、地区和业务诉求调用'),search(books.equipment),
-            text('。给出适用版本和理由。缺少会影响选型的条件时只追问该项。')
-          ]},
-          {id:'equipment-quote',name:'查询标准报价和活动',trigger:'客户问标准价格、公开促销或报价包含什么时触发。只问选型时跳过，索要特价交转人工规则处理。',steps:[
-            text('版本和数量在本轮已明确时直接检索。需要确认门店规模时，调用'),read('门店数'),
-            text('。按版本、数量和客户所问活动调用'),search(books.pricing),
-            text('。说明有依据的价格、计费单位和公开活动条件。缺少决定价格的信息时先问清。')
-          ]},
-          {id:'equipment-support',name:'安装与售后咨询',trigger:'客户问是否覆盖上门安装、安装前要准备什么、保修范围或如何排查一般故障。影响营业的故障或投诉交转人工规则处理。',steps:[
-            text('只有上门服务需要确认城市且本轮未给出时，调用'),read('所在地区'),
-            text('。按设备型号、问题及适用地区查询'),search(books.service),
-            text('。说明已核实的安排或排查步骤。资料没有覆盖具体情形时按无答案转人工规则处理。')
-          ]}
-        ]}
+        ],skillIds:['equipment-update-profile','equipment-recommend','equipment-quote','equipment-support']}
       });
     }
     function normalize(c){
@@ -45504,11 +45491,6 @@ draw();
 .rea-ac-field{display:grid;min-width:0;gap:8px;margin:0}
 .rea-ac-wide{grid-column:1/-1}
 .rea-ac-editor .ant-input{width:100%;min-height:32px}
-.rea-ac-editor fieldset{padding:0;border:0}
-.rea-ac-editor legend{margin-bottom:4px;font-size:14px}
-.rea-ac-options{display:flex;flex-wrap:wrap;gap:4px 16px}
-.rea-ac-options label{display:inline-flex;gap:6px;align-items:center}
-.rea-ac-options input{accent-color:#1677FF}
 .rea-ac-actions{justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
 .rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
@@ -45572,7 +45554,7 @@ draw();
 .rea-ac-skill-list{min-width:0;max-width:100%}
 .rea-ac-skill-pill{display:flex;align-items:center;min-width:0;max-width:100%;border:1px solid #E5E8EF;border-radius:6px;background:#F2F7FF}
 .rea-ac-skill-pill button.ant-btn{height:28px;padding:0 8px;font-size:13px}
-.rea-ac-skill-pill .rea-ac-skill-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rea-ac-skill-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px;font-size:13px;color:#1F2329}
 .rea-ac-skill-pill .rea-ac-skill-remove{flex:none;color:#646A73}
 .rea-ac-skill-pill .rea-ac-skill-remove:hover{color:#FF4D4F}
 .rea-ac-role-skills>.rea-ac-add{height:28px;padding:0 8px}
@@ -45584,16 +45566,16 @@ draw();
 .rea-ac-skill-head{border-bottom:1px solid #E5E8EF}
 .rea-ac-skill-head h2{margin:0;font-size:20px;font-weight:600;line-height:28px}
 .rea-ac-skill-foot{justify-content:flex-end;border-top:1px solid #E5E8EF}
-.rea-ac-skill-body,.rea-ac-tool-picker{display:grid;align-content:start;gap:16px}
+.rea-ac-skill-body{display:grid;align-content:start}
 .rea-ac-skill-body{flex:1;min-height:0;overflow:auto;padding:24px}
-.rea-ac-steps-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rea-ac-steps{min-height:136px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
-.rea-ac-steps:focus{outline:1px solid #1677FF}
-.rea-ac-token{display:inline-flex;align-items:center;max-width:100%;margin:2px 4px;padding:0 4px;background:#E6F4FF;border-radius:6px;vertical-align:middle;white-space:normal}
-.rea-ac-token .ant-btn{min-height:28px;height:auto;padding:2px 4px;white-space:normal;text-align:left}
-.rea-ac-tool-picker{padding:12px;border:1px solid #E5E8EF;border-radius:8px}
-.rea-ac-tool-picker fieldset{margin:0;padding:0;border:0}
-.rea-ac-tool-picker legend{margin-bottom:8px;font-size:14px}
+.rea-ac-catalog-option{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid #E5E8EF;font-size:14px;cursor:pointer}
+.rea-ac-catalog-option:not(.disabled):hover,.rea-ac-catalog-option:focus-within{background:#E6F4FF}
+.rea-ac-catalog-option.disabled{cursor:default}
+.rea-ac-catalog-option input{flex:none;width:16px;height:16px;margin:0;accent-color:#1677FF}
+.rea-ac-catalog-info{display:grid;flex:1;min-width:0;gap:4px}
+.rea-ac-catalog-info strong{font-weight:600}
+.rea-ac-catalog-info small,.rea-ac-catalog-status{font-size:12px;color:#646A73}
+.rea-ac-catalog-status{text-align:right;max-width:40%}
 @media(max-width:680px){
   .rea-ac-section{padding:16px}
   .rea-ac-grid{grid-template-columns:minmax(0,1fr)}
@@ -45603,7 +45585,7 @@ draw();
   .rea-ac-row.rea-ac-columns{display:none}
 }
 `;
-  function reaAgentCreateForm(id,books){
+  function reaAgentCreateForm(id,books,catalog){
     const demo=window.AgentDemo;
     const name=document.getElementById('name'), desc=document.getElementById('description');
     const prompt=document.getElementById('prompt'), form=name?.closest('form');
@@ -45622,10 +45604,8 @@ draw();
     const saved=config.standardForm||{};
     const rules=saved.rules||[];
     const ruleNames={human:'客户明确要求人工',scene:'命中指定场景',knowledge:'知识库没有有效答案'};
-    const toolNames={read:'查看客户详情',write:'更新客户详情',knowledge:'查知识库'};
-    const customerFields=['门店数','行业','所在地区'];
-    const overwritePolicies=['只补录空字段','允许明确纠正后覆盖'];
-    const skills=(saved.skills||[]).map(normalizeSkill);
+    const skillIds=[...new Set(saved.skillIds||[])];
+    const legacySkills=[...(saved.skills||[])];
     const knowledgeCriteria='已关联知识库且完成检索，结果中没有有效答案。';
     const ruleTemplates=[
       {key:'human',label:'客户明确要求人工',hint:'客户点名要真人客服、销售或顾问接手',kind:'human',
@@ -45995,27 +45975,29 @@ draw();
       const list=el('div','rea-ac-skill-list');
       list.setAttribute('role','group');
       list.setAttribute('aria-label','已添加技能');
-      const add=button('＋ 添加技能',()=>editSkill(-1,add,render),'rea-ac-add');
+      const add=button('＋ 添加技能',()=>pickSkills(add,render),'rea-ac-add');
       add.setAttribute('aria-label','添加技能');
       group.append(label,list,add);
       function render(){
-        label.hidden=list.hidden=!skills.length;
+        label.hidden=list.hidden=!(skillIds.length||legacySkills.length);
         list.replaceChildren();
-        skills.forEach((skill,index)=>{
+        function appendSkill(title,selection,index){
           const pill=el('div','rea-ac-skill-pill');
-          const edit=button(skill.name,()=>editSkill(index,edit,render),'rea-ac-skill-edit');
-          edit.setAttribute('aria-label','编辑技能 '+skill.name);
-          edit.title=skill.name;
+          const name=el('span','rea-ac-skill-name',title);
+          name.title=title;
           const remove=button('×',()=>{
-            if(!window.confirm('移除「'+skill.name+'」？')) return;
-            skills.splice(index,1);
+            if(!window.confirm('移除「'+title+'」？')) return;
+            selection.splice(index,1);
             render();
             add.focus();
           },'rea-ac-skill-remove');
-          remove.setAttribute('aria-label','移除技能 '+skill.name);
-          pill.append(edit,remove);
+          remove.setAttribute('aria-label','移除技能 '+title);
+          pill.append(name,remove);
           list.append(pill);
-        });
+        }
+        skillIds.forEach((id,index)=>appendSkill(catalog[id]?.name||id,skillIds,index));
+        const legacyNames={read:'查看客户详情',write:'更新客户详情'};
+        legacySkills.forEach((skill,index)=>appendSkill(skill.name||legacyNames[skill.kind]||'原有技能',legacySkills,index));
       }
       render();
       return group;
@@ -46136,248 +46118,62 @@ draw();
       };
     }
 
-    function normalizeSkill(skill,index){
-      if(Array.isArray(skill.steps)) return skill;
-      const tool=skill.kind;
-      const step={tool,fields:[...(skill.fields||[])]};
-      let detail;
-      if(tool==='read'){
-        Object.assign(step,{timing:skill.timing,missing:skill.missing,failure:skill.failure});
-        detail=(skill.timing||'按需查询')+'。字段为空时'+(skill.missing||'询问客户')+'，查询失败时'+(skill.failure||'说明暂时无法查询')+'。';
-      }else{
-        step.overwrite=overwritePolicies.includes(skill.overwrite)?skill.overwrite:overwritePolicies[0];
-        detail=step.overwrite+'，根据实际写入结果回复。';
-      }
-      return {id:'legacy-'+tool+'-'+index,name:toolNames[tool],trigger:skill.scene||'',
-        steps:[{text:'调用'},step,{text:'。'+detail}]};
-    }
-
-    function editSkill(index,opener,render){
+    function pickSkills(opener,render){
       if(active){active.problem('请先保存或取消正在编辑的配置');return;}
-      const skill=skills[index];
       const dialog=el('dialog','rea-ac-skill-drawer');
-      const heading=el('h2','',skill?'编辑技能':'添加技能');
+      const heading=el('h2','','添加技能');
       heading.id='rea-ac-skill-drawer-title';
       dialog.setAttribute('aria-labelledby',heading.id);
       const header=el('div','rea-ac-skill-head');
       const close=button('×',()=>dialog.close());
-      close.setAttribute('aria-label','关闭技能编辑');
+      close.setAttribute('aria-label','关闭技能选择');
       header.append(heading,close);
+
       const body=el('div','rea-ac-skill-body');
-      const title=input(skill?.name||'','例如：客户接待');
-      const trigger=input(skill?.trigger||'','例如：回答需要参考客户档案，或客户明确纠正本人资料。','textarea');
-      field(body,'技能名称',title);
-      field(body,'触发条件',trigger);
-
-      const steps=el('div','ant-input css-vgijab ant-input-outlined rea-ac-steps');
-      steps.contentEditable='true';
-      steps.setAttribute('role','textbox');
-      steps.setAttribute('aria-multiline','true');
-      steps.setAttribute('aria-required','true');
-      const stepsLabel=el('span','','执行步骤');
-      stepsLabel.id='rea-ac-skill-steps-label';
-      steps.setAttribute('aria-labelledby',stepsLabel.id);
-      title.required=trigger.required=true;
-      const picker=el('div','rea-ac-tool-picker');
-      picker.hidden=true;
-      const error=el('div','rea-ac-err');
-      error.setAttribute('role','alert');
-      error.hidden=true;
-      const clearError=()=>{error.hidden=true;};
-      for(const control of [title,trigger,steps]) control.addEventListener('input',clearError);
-      function problem(message,control=title){
-        error.textContent=message;
-        error.hidden=false;
-        control.focus();
-      }
-      let caret=null;
-      const references=new WeakMap();
-      function insideSteps(range){return range&&steps.contains(range.commonAncestorContainer);}
-      function rememberCaret(){
-        const selection=window.getSelection();
-        const range=selection?.rangeCount?selection.getRangeAt(0):null;
-        if(insideSteps(range)) caret=range.cloneRange();
-      }
-      function restoreCaret(after){
-        const range=document.createRange();
-        if(after?.isConnected){
-          range.setStartAfter(after);
-          range.collapse(true);
-        }else{
-          const savedRange=insideSteps(caret)?caret:null;
-          if(savedRange){
-            range.setStart(savedRange.startContainer,savedRange.startOffset);
-            range.setEnd(savedRange.endContainer,savedRange.endOffset);
-          }else{
-            range.selectNodeContents(steps);
-            range.collapse(false);
-          }
-        }
-        steps.focus();
-        const selection=window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        return range;
-      }
-      function tokenFor(ref){
-        const row=el('span','rea-ac-token');
-        row.contentEditable='false';
-        references.set(row,ref);
-        const label=toolNames[ref.tool];
-        const summary=label+' · '+(ref.tool==='knowledge'?ref.knowledgeBase:ref.fields.join('、'));
-        const edit=button(summary,()=>openPicker(row,ref));
-        edit.setAttribute('aria-label','编辑工具 '+summary);
-        const remove=button('×',()=>{
-          const next=row.previousSibling;
-          row.remove();
-          hidePicker();
-          clearError();
-          restoreCaret(next);
-        });
-        remove.setAttribute('aria-label','删除工具 '+summary);
-        row.append(edit,remove);
-        return row;
-      }
-      function readSteps(){
-        const result=[];
-        function append(text){
-          if(!text) return;
-          const last=result.at(-1);
-          if(last?.text!==undefined) last.text+=text;
-          else result.push({text});
-        }
-        function collect(parent){
-          for(const node of parent.childNodes){
-            if(node.nodeType===Node.TEXT_NODE) append(node.data.replace(/\u200b/g,''));
-            else if(node.nodeType===Node.ELEMENT_NODE){
-              if(references.has(node)) result.push(references.get(node));
-              else if(node.tagName==='BR') append('\n');
-              else{
-                if(['DIV','P'].includes(node.tagName)&&result.length&&!result.at(-1).text?.endsWith('\n')) append('\n');
-                collect(node);
-              }
-            }
-          }
-        }
-        collect(steps);
-        return result;
-      }
-      function hidePicker(){picker.hidden=true;picker.replaceChildren();}
-      function openPicker(token,ref){
-        rememberCaret();
-        picker.replaceChildren();
-        picker.hidden=false;
-        const kind=select(toolNames,ref?.tool||'read');
-        field(picker,'工具',kind);
-        const settings=el('div','rea-ac-tool-picker-fields');
-        const issue=el('div','rea-ac-err');
-        issue.setAttribute('role','alert');
-        const actions=el('div','rea-ac-actions');
-        let fields=[],policy=null,book=null;
-        function configure(){
-          settings.replaceChildren();
-          issue.textContent='';
-          fields=[];policy=null;book=null;
-          if(kind.value==='knowledge'){
-            book=select({'':'请选择知识库',...sameOptions(knowledgeBases)},
-              knowledgeBases.includes(ref?.knowledgeBase)?ref.knowledgeBase:'');
-            field(settings,'知识库',book);
-          }else{
-            const set=el('fieldset');
-            const legend=el('legend','',kind.value==='read'?'允许读取字段':'允许写入字段');
-            const options=el('div','rea-ac-options');
-            const previousFields=ref?.tool===kind.value?ref.fields:[];
-            const visibleFields=[...new Set([...customerFields,...previousFields])];
-            fields=visibleFields.map(value=>{
-              const choice=el('input');choice.type='checkbox';choice.value=value;choice.checked=previousFields.includes(value);
-              const label=el('label');label.append(choice,document.createTextNode(value));options.append(label);
-              return choice;
-            });
-            set.append(legend,options);
-            settings.append(set);
-            if(kind.value==='write'){
-              policy=select(sameOptions(overwritePolicies),ref?.overwrite||overwritePolicies[0]);
-              field(settings,'写入条件',policy);
-            }
-          }
-        }
-        function apply(){
-          const tool=kind.value, selected=fields.filter(choice=>choice.checked).map(choice=>choice.value);
-          if(tool==='knowledge'&&!book.value){issue.textContent=knowledgeBases.length?'请选择知识库':'请先在主表单关联知识库';book.focus();return;}
-          if(tool!=='knowledge'&&!selected.length){issue.textContent='请至少选择一个字段';fields[0].focus();return;}
-          const reference=tool===ref?.tool?{...ref,tool}:{tool};
-          if(tool==='knowledge') reference.knowledgeBase=book.value;
-          else reference.fields=selected;
-          if(tool==='write') reference.overwrite=policy.value;
-          const node=tokenFor(reference);
-          const spacer=document.createTextNode('\u200b');
-          if(token) token.replaceWith(node,spacer);
-          else{
-            const range=restoreCaret();
-            range.deleteContents();
-            range.insertNode(spacer);
-            range.insertNode(node);
-          }
-          hidePicker();
-          clearError();
-          restoreCaret(spacer);
-          rememberCaret();
-        }
-        kind.addEventListener('change',configure);
-        actions.append(button('取消',()=>{hidePicker();restoreCaret(token);}),button(ref?'保存工具':'插入',apply,'rea-ac-add'));
-        picker.append(settings,issue,actions);
-        configure();
-        kind.focus();
-      }
-
-      for(const part of skill?.steps||[]){
-        steps.append(part.tool?tokenFor(part):document.createTextNode(part.text));
-      }
-      const insert=button('＋ 插入工具',()=>openPicker());
-      insert.addEventListener('pointerdown',rememberCaret);
-      steps.addEventListener('focusout',rememberCaret);
-      steps.addEventListener('paste',event=>{
-        event.preventDefault();
-        rememberCaret();
-        const range=restoreCaret();
-        range.deleteContents();
-        const pasted=document.createTextNode(event.clipboardData.getData('text/plain'));
-        range.insertNode(pasted);
-        restoreCaret(pasted);
-        rememberCaret();
-      });
-      const stepsHead=el('div','rea-ac-steps-head');
-      stepsHead.append(stepsLabel,insert);
-      const stepsField=el('div','rea-ac-field');
-      stepsField.append(stepsHead,steps);
-      body.append(stepsField,picker,error);
       const actions=el('div','rea-ac-skill-foot');
-      const saveSkill=button('保存技能',()=>{
-        if(!title.value.trim()){problem('请填写技能名称');return;}
-        if(!trigger.value.trim()){problem('请填写触发条件',trigger);return;}
-        const instructions=readSteps();
-        if(!instructions.some(part=>part.tool||part.text.trim())){problem('请填写执行步骤',steps);return;}
-        if(!picker.hidden){problem('请先确认或取消工具设置',picker.querySelector('select'));return;}
-        const draft={id:skill?.id||(window.crypto.randomUUID?.()||'skill-'+Date.now().toString(36)),
-          name:title.value.trim(),trigger:trigger.value.trim(),steps:instructions};
-        if(skill) skills[index]=draft;
-        else skills.push(draft);
+      const checks=[];
+      const confirm=button('确定',()=>{
+        skillIds.push(...checks.filter(check=>check.checked&&!check.disabled).map(check=>check.value));
         render();
         dialog.close();
       });
-      saveSkill.classList.remove('ant-btn-text','ant-btn-variant-text','rea-ac-action');
-      saveSkill.classList.add('ant-btn-primary','ant-btn-color-primary','ant-btn-variant-solid');
-      actions.append(button('取消',()=>dialog.close()),saveSkill);
+      confirm.classList.remove('ant-btn-text','ant-btn-variant-text','rea-ac-action');
+      confirm.classList.add('ant-btn-primary','ant-btn-color-primary','ant-btn-variant-solid');
+      confirm.disabled=true;
+      actions.append(button('取消',()=>dialog.close()),confirm);
+      for(const [id,skill] of Object.entries(catalog)){
+        const attached=skillIds.includes(id)||legacySkills.some(item=>item.id===id||(item.kind&&'customer-'+item.kind===id));
+        const missingBook=skill.knowledgeBase&&!knowledgeBases.includes(skill.knowledgeBase);
+        const option=el('label','rea-ac-catalog-option');
+        const check=el('input');
+        check.type='checkbox';
+        check.value=id;
+        check.checked=attached;
+        check.disabled=attached||missingBook;
+        check.setAttribute('aria-label',skill.name);
+        option.classList.toggle('disabled',check.disabled);
+        const info=el('span','rea-ac-catalog-info');
+        info.append(el('strong','',skill.name),el('small','',skill.summary));
+        option.append(check,info);
+        const status=missingBook?'需关联「'+skill.knowledgeBase+'」':attached?'已添加':skill.knowledgeBase;
+        if(status){
+          const hint=el('span','rea-ac-catalog-status',status);
+          hint.id='rea-ac-catalog-status-'+id;
+          check.setAttribute('aria-describedby',hint.id);
+          option.append(hint);
+        }
+        check.addEventListener('change',()=>{confirm.disabled=!checks.some(item=>item.checked&&!item.disabled);});
+        checks.push(check);
+        body.append(option);
+      }
       dialog.append(header,body,actions);
       dialog.addEventListener('close',()=>{
-        active=null;
         dialog.remove();
-        (opener.isConnected?opener:document.querySelector('#rea-ac-skills .rea-ac-add'))?.focus();
+        opener.focus();
       },{once:true});
-      active={problem};
       document.body.append(dialog);
       dialog.showModal();
-      title.focus();
+      checks.find(check=>!check.disabled)?.focus();
     }
 
     const nameItem=name.closest('.ant-form-item');
@@ -46396,15 +46192,21 @@ draw();
         kbPicker.focus();
         return;
       }
-      if(skills.some(skill=>skill.steps.some(step=>step.tool==='knowledge'&&!knowledgeBases.includes(step.knowledgeBase)))){
-        knowledgeError.textContent='有技能引用了未关联的知识库，请重新关联或移除该工具。';
+      const requiredBooks=skillIds.map(id=>catalog[id]?.knowledgeBase).filter(Boolean);
+      for(const skill of legacySkills){
+        for(const step of skill.steps||[]){
+          if(step.tool==='knowledge') requiredBooks.push(step.knowledgeBase);
+        }
+      }
+      if(requiredBooks.some(book=>!knowledgeBases.includes(book))){
+        knowledgeError.textContent='有技能需要使用未关联的知识库，请重新关联知识库或移除该技能。';
         kbPicker.focus();
         return;
       }
       const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:knowledgeBases.length>0,standardForm:{rules,skills,knowledgeBases,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
+          knowledge:knowledgeBases.length>0,standardForm:{rules,skillIds,...(legacySkills.length?{skills:legacySkills}:{}),knowledgeBases,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
         complete.focus();
@@ -47174,7 +46976,7 @@ draw();
     '智能体 · 阿里百炼': { js: function(){ return reaDseJs('智能体 · 阿里百炼'); } },
     '智能体 · 调用日志': { js: function(){ return reaDseJs('智能体 · 调用日志'); } },
     '智能体 · 创建自有机器人': { js: function(){ return reaDseJs('智能体 · 创建自有机器人'); } },
-    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return '('+reaAgentCreateForm.toString()+')('+reaJson(reaAgentEditId)+','+reaJson(REA_AGENT_BOOKS)+');'; } }
+    '智能体 · 创建': { css: REA_AGENT_CREATE_CSS, js: function(){ return '('+reaAgentCreateForm.toString()+')('+reaJson(reaAgentEditId)+','+reaJson(REA_AGENT_BOOKS)+','+reaJson(REA_AGENT_SKILLS)+');'; } }
   };
 
   /* 把被覆盖页的正文区（contentStart..contentEnd，构建脚本给出的那道缝）换成它登记表里那个载体的内容。
