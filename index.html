@@ -4154,7 +4154,7 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
 .hva-pendsum .hva-pend-hd{margin-bottom:4px}
 .hva-pendsum-row{display:flex;align-items:center;gap:10px}
 .hva-pendsum-main{flex:1;min-width:0}
-.hva-pend-go{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:#8A5300}
+.hva-pend-go{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:#8A5300}
 /* 待人工会话（二级页） */
 #host-ai-pending{background:var(--surface)}
 .hvp-scroll{padding:0 16px 24px}
@@ -5835,7 +5835,7 @@ function resetDemo(){
   S.hostExp={};
   pendingHits.length=0; pQ=''; pHitNew=0;
   HVA_ADMIN_LOCKED=false;   /* 演示开关也回默认（「允许修改」），免得重置后两屏还停在只读态 */
-  HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{acct:x.acct,name:x.name,reason:x.reason,wait:x.wait,last:x.last}}); HVA_RUN.paused=false;
+  HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{nick:x.nick,wxid:x.wxid,reason:x.reason,at:x.at}}); HVA_RUN.paused=false;
   closePanel(true); closeAiPanel(true); closeHpPanel(true); aiBarReset(); hpHits=[]; hpMsg=''; S.aiTipsSeen=false; closeBallMenu(true); /* 重置＝瞬切，不播交接动效（ADR-0088） */
   raBatchReset(); RA_MSGLOG=[];   /* 会话与分轮一起归零（ADR-0087）：留旧消息序列会让重开后的轮序号对不上屏幕上的聊天气泡 */
   raRounds=[]; raExpId=null; raStreamStop(); S.raPaused=false; wxRebuildChat(); updateBall(); ballBadge(); dkRefresh();
@@ -9136,27 +9136,27 @@ var HVA_LOG=[
   ]}
 ];
 /* 待人工会话（转人工后、员工点「已处理」前）——演示数据；条目形状见 PRD §3.3。
-   每一项都带账号与会话显示名（有备注取备注）：多开账号下同名不能只靠昵称认人。 */
+   展示四项：客户微信昵称、微信账号、原因、转人工时间。 */
 var HVA_PENDING_INIT=[
-  {acct:'华东销售号',name:'李经理',reason:'客户明确要求人工',wait:'3 分钟前',last:'上门安装怎么收费？'},
-  {acct:'华东销售号',name:'王女士',reason:'技能请求：暗线安装需工程师现场勘察',wait:'12 分钟前',last:'我家要走暗线，能安排吗？'}
+  {nick:'李经理',wxid:'wxid_lijingli',reason:'客户明确要求人工',at:'今天 14:02'},
+  {nick:'王女士',wxid:'wxid_wang_88',reason:'技能请求：暗线安装需工程师现场勘察',at:'今天 13:53'}
 ];
-var HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{acct:x.acct,name:x.name,reason:x.reason,wait:x.wait,last:x.last}});
+var HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{nick:x.nick,wxid:x.wxid,reason:x.reason,at:x.at}});
 /* 执行浮屏（演示件）的当前状态：paused＝员工点了「暂停去处理」或「暂停」；done/total＝进度条读数。 */
 var HVA_RUN={paused:false,done:26,total:60};
 function hvaPendHtml(){
   if(!HVA_PENDING.length)return '';
   var p=HVA_PENDING[0];
   return '<button class="hva-pendsum" id="hvaPendCard" onclick="go(\'host-ai-pending\')">'
-    +'<div class="hva-pend-hd"><span>待人工会话</span><span class="hva-pend-n">'+HVA_PENDING.length+'</span></div>'
-    +'<div class="hva-pendsum-row"><div class="hva-pendsum-main">'
-      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.name)+'</span>'
-      +'<span class="hva-pend-acct">'+esc(p.acct)+'</span><span class="hva-pend-time">'+esc(p.wait)+'</span></div>'
+    +'<div class="hva-pend-hd"><span>待人工会话</span>'
+      +'<span class="hva-pend-go">查看全部 '+HVA_PENDING.length+' 个'
+        +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
+      +'</span></div>'
+    +'<div class="hva-pendsum-main">'
+      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.nick)+'</span>'
+      +'<span class="hva-pend-acct">'+esc(p.wxid)+'</span><span class="hva-pend-time">'+esc(p.at)+'</span></div>'
       +'<div class="hva-pend-why">'+esc(p.reason)+'</div>'
-      +'<div class="hva-pend-last">'+esc(p.last)+'</div></div>'
-    +'<span class="hva-pend-go">查看全部'
-      +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
-    +'</span></div></button>';
+    +'</div></button>';
 }
 REND['host-ai-pending']=function(){
   $('hvpBack').innerHTML=I('back',24,2);
@@ -9166,10 +9166,9 @@ REND['host-ai-pending']=function(){
   for(var i=0;i<HVA_PENDING.length;i++){
     var p=HVA_PENDING[i];
     h+='<div class="hvp-card"><div class="hva-pend-main">'
-      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.name)+'</span>'
-      +'<span class="hva-pend-acct">'+esc(p.acct)+'</span><span class="hva-pend-time">'+esc(p.wait)+'</span></div>'
-      +'<div class="hva-pend-why">'+esc(p.reason)+'</div>'
-      +'<div class="hva-pend-last">'+esc(p.last)+'</div></div>'
+      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.nick)+'</span>'
+      +'<span class="hva-pend-acct">'+esc(p.wxid)+'</span><span class="hva-pend-time">'+esc(p.at)+'</span></div>'
+      +'<div class="hva-pend-why">'+esc(p.reason)+'</div></div>'
       +'<button class="hva-pend-done" onclick="hvaPendDone('+i+')">已处理</button></div>';
   }
   $('hvpBody').innerHTML=h;
@@ -9180,7 +9179,7 @@ function hvaPendDone(i){
   if(cur==='host-ai')REND['host-ai']();
   else if(cur==='host-ai-run')REND['host-ai-run']();
   else if(cur==='host-ai-pending')REND['host-ai-pending']();
-  toast('「'+p.name+'」已移出待人工，下次托管恢复 AI 回复');
+  toast('「'+p.nick+'」已移出待人工，下次托管恢复 AI 回复');
 }
 /* 副屏：托管执行浮屏。转人工后出现常驻提示，点「暂停去处理」＝先暂停脚本、收起遮罩，再进该会话。 */
 function hvaRunSet(paused){ HVA_RUN.paused=!!paused; REND['host-ai-run'](); }
@@ -9204,7 +9203,7 @@ REND['host-ai-run']=function(){
     +'<div class="hvr-prog"><i style="width:43%"></i><em>'+HVA_RUN.done+'/'+HVA_RUN.total+'</em></div>'
     +'<div class="hvr-log"><p>已执行：回复私信会话 <b>'+HVA_RUN.done+'</b> 个</p>'
     +'<p>'+(paused?'托管进程已暂停':'正在查看：李经理')+'</p></div>'
-    +(p?'<div class="hvr-alert"><span class="dot"></span><span class="tx"><b>'+esc(p.name)+'</b> 需人工回复'
+    +(p?'<div class="hvr-alert"><span class="dot"></span><span class="tx"><b>'+esc(p.nick)+'</b> 需人工回复'
       +(HVA_PENDING.length>1?' · 共 '+HVA_PENDING.length+' 个':'')+'</span>'
       +'<button class="hvr-act" onclick="hvaRunTakeover()">'+(paused?'去回复':'暂停去处理')+'</button></div>':'')
     +'</div></div>';
