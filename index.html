@@ -45716,7 +45716,10 @@ draw();
 .rea-ac-empty{margin:0;padding:32px 16px;border:1px dashed #D9D9DE;border-radius:8px;background:#FAFBFC;color:#8F959E;font-size:13px;text-align:center}
 .rea-ac-list{margin-top:0}
 .rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
-.rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) minmax(0,2fr) max-content}
+.rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr) max-content}
+.rea-ac-ops{display:flex;align-items:center;justify-content:flex-end;gap:12px;white-space:nowrap}
+.rea-ac-ops .rea-ac-action.rea-ac-del{color:#FF4D4F}
+.rea-ac-empty-cell{color:#8F959E}
 .rea-ac-num{min-width:24px;color:#646A73;font-size:12px;font-variant-numeric:tabular-nums}
 .rea-ac-row.rea-ac-columns{min-height:32px;background:#F7F8FA;color:#646A73;font-size:12px}
 .rea-ac-row small{display:block;margin-top:2px;color:#646A73;font-size:12px}
@@ -45815,8 +45818,9 @@ draw();
   .rea-ac-section{padding:16px}
   .rea-ac-grid{grid-template-columns:minmax(0,1fr)}
   .rea-ac-row{grid-template-columns:minmax(0,1fr) max-content}
-  .rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) max-content}
-  .rea-ac-summary{grid-column:1/-1;grid-row:2}
+  .rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr)}
+  .rea-ac-summary,.rea-ac-message{grid-column:1/-1}
+  .rea-ac-ops{grid-column:1/-1}
   .rea-ac-row.rea-ac-columns{display:none}
 }
 `;
@@ -46279,18 +46283,23 @@ draw();
         if(!rules.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
         if(!rules.length){list.append(el('p','rea-ac-empty','暂无转人工规则'));return;}
         const columns=el('div','rea-ac-row rea-ac-columns rea-ac-numered');
-        columns.append(el('span','rea-ac-num','序号'),el('span','','规则名称'),el('span','','判断说明'));
+        columns.append(el('span','rea-ac-num','序号'),el('span','','规则名称'),el('span','','判断说明'),el('span','','转接话术'),el('span','rea-ac-ops','操作'));
         list.append(columns);
         rules.forEach((item,index)=>{
           const row=el('div','rea-ac-row rea-ac-numered');
           row.append(el('span','rea-ac-num',String(index+1)));
           const title=item.kind==='scene'?item.name:ruleNames[item.kind];
-          const identity=el('div');
+          const identity=el('div','rea-ac-name');
           identity.append(el('strong','',title));
           const summary=el('div','rea-ac-summary',item.kind==='knowledge'?knowledgeCriteria:item.criteria);
+          const script=el('div','rea-ac-message'+(item.message?'':' rea-ac-empty-cell'),item.message||'—');
+          const ops=el('div','rea-ac-ops');
           const trigger=button('编辑规则',()=>edit(index,trigger));
           trigger.setAttribute('aria-label','编辑规则 '+title);
-          row.append(identity,summary,trigger);
+          const remove=button('删除',()=>{rules.splice(index,1);render();},'rea-ac-del');
+          remove.setAttribute('aria-label','删除规则 '+title);
+          ops.append(trigger,remove);
+          row.append(identity,summary,script,ops);
           list.append(row);
         });
       }
