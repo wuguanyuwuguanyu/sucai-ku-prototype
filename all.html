@@ -41387,27 +41387,27 @@ if(PAGE==="detail"){
   }
   if(single){
     $("[data-ip-f-emp]").hidden=false;
-    thead.innerHTML='<tr><th>执行时间</th><th>执行员工</th><th>状态</th><th>发现待办</th><th>已执行</th></tr>';
+    thead.innerHTML='<tr><th>执行时间</th><th>执行员工</th><th>状态</th><th>已执行</th></tr>';
     var rec=t.records||[];
     if(!rec.length){empty()}
     else{
       var rh='',i;
       for(i=0;i<rec.length;i++){
         rh+='<tr><td>'+esc(rec[i].time)+'</td><td class="rea-dy-name">'+esc(rec[i].emp)+'</td>'
-          +'<td>'+recStatus(rec[i].state)+'</td><td>'+esc(rec[i].found)+'</td><td>'+esc(rec[i].done)+'</td></tr>';
+          +'<td>'+recStatus(rec[i].state)+'</td><td>'+esc(rec[i].done)+'</td></tr>';
       }
       tbody.innerHTML=rh;$("[data-ip-recordtotal]").textContent="共 "+rec.length+" 条记录";
     }
   }else{
     $("[data-ip-f-emp]").hidden=true;
-    thead.innerHTML='<tr><th>下发时间</th><th>截止时间</th><th>应执行／已执行</th><th>发现待办</th><th>状态</th></tr>';
+    thead.innerHTML='<tr><th>下发时间</th><th>截止时间</th><th>应执行／已执行</th><th>状态</th></tr>';
     var subs=t.subtasks||[];
     if(!subs.length){empty()}
     else{
       var sh='',j;
       for(j=0;j<subs.length;j++){
         sh+='<tr><td>'+esc(subs[j].time)+'</td><td>'+esc(subs[j].deadline)+'</td><td>'+esc(subs[j].exec)+'</td>'
-          +'<td>'+esc(subs[j].found)+'</td><td>'+statusHtml(subs[j].state)+'</td></tr>';
+          +'<td>'+statusHtml(subs[j].state)+'</td></tr>';
       }
       tbody.innerHTML=sh;$("[data-ip-recordtotal]").textContent="共 "+subs.length+" 条记录";
     }
@@ -45716,7 +45716,7 @@ draw();
 .rea-ac-empty{margin:0;padding:32px 16px;border:1px dashed #D9D9DE;border-radius:8px;background:#FAFBFC;color:#8F959E;font-size:13px;text-align:center}
 .rea-ac-list{margin-top:0}
 .rea-ac-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) max-content;gap:8px 16px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid #E5E8EF;overflow-wrap:anywhere}
-.rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr) max-content}
+.rea-ac-row.rea-ac-numered{grid-template-columns:max-content minmax(0,2fr) minmax(0,1.4fr) max-content}
 .rea-ac-ops{display:flex;align-items:center;justify-content:flex-end;gap:12px;white-space:nowrap}
 .rea-ac-ops .rea-ac-action.rea-ac-del{color:#FF4D4F}
 .rea-ac-empty-cell{color:#8F959E}
@@ -45731,6 +45731,9 @@ draw();
 .rea-ac-editor .ant-input{width:100%;min-height:32px}
 .rea-ac-actions{justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .rea-ac-actions .rea-ac-remove{margin-right:auto;color:#FF4D4F}
+.rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
+.rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
+.rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
 .rea-ac-book{min-height:48px;padding:8px 12px;border:1px solid #E5E8EF;border-radius:8px}
 .rea-ac-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:8px 12px;min-height:48px;font-size:14px}
 .rea-model-picker{position:relative;width:100%}
@@ -45778,13 +45781,6 @@ draw();
 .rea-segmented{display:flex;gap:2px;padding:2px;border-radius:8px;background:#F2F3F5}
 .rea-segmented-item{flex:1;height:30px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:14px;color:#1F2329;cursor:pointer}
 .rea-segmented-item.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.rea-ac-knowledge-dialog{width:min(520px,calc(100% - 32px));border:1px solid #E5E8EF;border-radius:8px;padding:24px;color:#1F2329;background:#fff}
-.rea-ac-knowledge-dialog::backdrop{background:rgba(0,0,0,.35)}
-.rea-ac-knowledge-dialog h2{font-size:16px;margin:0 0 16px}
-.rea-ac-templates{display:grid;gap:8px;margin:0 0 16px}
-.rea-ac-template{display:grid;gap:2px;padding:10px 12px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;text-align:start;font:inherit;color:inherit;cursor:pointer}
-.rea-ac-template:hover,.rea-ac-template:focus-visible{border-color:#1677FF;background:#F7FBFF}
-.rea-ac-template small{color:#646A73;font-size:12px}
 .rea-ac-role-skills,.rea-ac-skill-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rea-ac-role-skills{margin-top:16px;padding-top:12px;border-top:1px solid #E5E8EF}
 .rea-ac-role-skills [hidden]{display:none!important}
@@ -45842,24 +45838,9 @@ draw();
     const config=existing?.draft||demo.blank();
     const saved=config.standardForm||{};
     const rules=saved.rules||[];
-    const ruleNames={human:'客户明确要求人工',scene:'命中指定场景',knowledge:'知识库没有有效答案'};
     const skillIds=[...new Set(saved.skillIds||[])];
     const legacySkills=[...(saved.skills||[])];
     const knowledgeCriteria='已关联知识库且完成检索，结果中没有有效答案。';
-    const ruleTemplates=[
-      {key:'human',label:'客户明确要求人工',hint:'客户点名要真人客服、销售或顾问接手',kind:'human',
-        name:'客户明确要求人工',
-        criteria:'客户明确要求真人客服、销售或顾问接手时转人工，比如「帮我找个销售聊聊」；客户明确拒绝转人工，或只是询问人工服务时间时继续回复，比如「别转人工，我只想问标准价」。'},
-      {key:'negative',label:'客户消息包含明显负面情绪',hint:'客户表达明显不满、愤怒、辱骂或投诉',kind:'scene',
-        name:'客户消息包含明显负面情绪',
-        criteria:'客户表达明显不满、愤怒、辱骂或投诉时转人工，比如「你们这算什么服务？太差了！」；只是催促、轻微抱怨或对流程不熟悉时继续回复，比如「这个功能在哪看，我找了半天」。',
-        message:'抱歉给您带来不好的体验，我请同事马上跟进。'},
-      {key:'discount',label:'客户申请额外折扣',hint:'客户议价或要求低于公开报价的价格',kind:'scene',
-        name:'客户申请额外折扣',
-        criteria:'客户要求低于公开报价的折扣、特批价或议价时转人工，比如「今天签能给七折吗？」；只问标准价或公开活动价时继续回复，比如「标准版多少钱？」。'},
-      {key:'knowledge',label:'知识库没有有效答案',hint:'已关联知识库，检索结果中没有有效答案',kind:'knowledge'},
-      {key:'custom',label:'自定义规则',hint:'自己填写规则名称和判断说明',kind:'scene'}
-    ];
     let knowledgeBases=saved.knowledgeBases??(saved.knowledgeBase?[saved.knowledgeBase]:[]);
     let segmented=!!saved.segmented;
     let segmentedSwitch=null;
@@ -46254,52 +46235,27 @@ draw();
       if(body){body.replaceChildren();body.style.height='';body.style.overflow='';}
       const list=el('div','rea-ac-list');
       section.id='rea-ac-rules';
-      const add=button('＋ 添加规则',()=>chooseRuleTemplate(add),'rea-ac-add');
+      const add=button('＋ 添加规则',()=>edit(-1,add,{kind:'scene'}),'rea-ac-add');
       if(extra) extra.append(add);
       else if(head?.querySelector('.ant-card-head-wrapper')) head.querySelector('.ant-card-head-wrapper').append(add);
       (body||section).append(list);
-      function chooseRuleTemplate(opener){
-        if(active){active.problem('请先保存或取消正在编辑的配置');return;}
-        const dialog=el('dialog','rea-ac-knowledge-dialog');
-        const title=el('h2','','选择规则模板');title.id='rea-ac-template-title';
-        dialog.setAttribute('aria-labelledby',title.id);
-        const templates=el('div','rea-ac-templates');
-        ruleTemplates.forEach(template=>{
-          const item=el('button','rea-ac-template');
-          item.type='button';
-          item.append(el('strong','',template.label),el('small','',template.hint));
-          item.onclick=()=>{dialog.close();edit(-1,opener,template);};
-          templates.append(item);
-        });
-        const actions=el('div','rea-ac-actions');
-        actions.append(button('取消',()=>dialog.close()));
-        dialog.append(title,templates,actions);
-        dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-        document.body.append(dialog);
-        dialog.showModal();
-      }
       function render(){
         list.replaceChildren();
         if(!rules.some(item=>item.kind==='knowledge')) knowledgeError.textContent='';
         if(!rules.length){list.append(el('p','rea-ac-empty','暂无转人工规则'));return;}
         const columns=el('div','rea-ac-row rea-ac-columns rea-ac-numered');
-        columns.append(el('span','rea-ac-num','序号'),el('span','','规则名称'),el('span','','判断说明'),el('span','','转接话术'),el('span','rea-ac-ops','操作'));
+        columns.append(el('span','rea-ac-num','序号'),el('span','','判断说明'),el('span','','转接话术'),el('span','rea-ac-ops','操作'));
         list.append(columns);
         rules.forEach((item,index)=>{
           const row=el('div','rea-ac-row rea-ac-numered');
           row.append(el('span','rea-ac-num',String(index+1)));
-          const title=item.kind==='scene'?item.name:ruleNames[item.kind];
-          const identity=el('div','rea-ac-name');
-          identity.append(el('strong','',title));
           const summary=el('div','rea-ac-summary',item.kind==='knowledge'?knowledgeCriteria:item.criteria);
           const script=el('div','rea-ac-message'+(item.message?'':' rea-ac-empty-cell'),item.message||'—');
           const ops=el('div','rea-ac-ops');
           const trigger=button('编辑规则',()=>edit(index,trigger));
-          trigger.setAttribute('aria-label','编辑规则 '+title);
           const remove=button('删除',()=>{rules.splice(index,1);render();},'rea-ac-del');
-          remove.setAttribute('aria-label','删除规则 '+title);
           ops.append(trigger,remove);
-          row.append(identity,summary,script,ops);
+          row.append(summary,script,ops);
           list.append(row);
         });
       }
@@ -46341,24 +46297,20 @@ draw();
     function ruleFields(grid,item,problem){
       const semantic=item?.kind!=='knowledge';
       const kind=item?.kind==='human'?'human':'scene';
-      const scene=input(item?.name||'','例如：客户申请额外折扣');
       const criteria=input(item?.criteria||'','写明什么情况转人工，什么情况继续回复；可带上客户原话举例。','textarea');
       const message=input(item?.message||'','例如：我先请同事来处理。','textarea');
-      const nameRow=field(grid,'规则名称',scene);
       const criteriaRow=field(grid,'判断说明',criteria,true);
       const basis=el('div','rea-ac-wide',knowledgeCriteria);
       grid.append(basis);
       field(grid,'转接话术（选填）',message,true);
-      nameRow.hidden=!semantic;
       criteriaRow.hidden=!semantic;
       basis.hidden=semantic;
       return ()=>{
         const text=message.value.trim();
         if(!semantic) return {kind:'knowledge',name:'',criteria:'',message:text};
-        const title=scene.value.trim(),description=criteria.value.trim();
-        if(!title) return problem('请填写规则名称',scene);
+        const description=criteria.value.trim();
         if(!description) return problem('请填写判断说明',criteria);
-        return {kind,name:title,criteria:description,message:text};
+        return {kind,name:'',criteria:description,message:text};
       };
     }
 
