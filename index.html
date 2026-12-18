@@ -19534,14 +19534,14 @@ render();
     </div>
     -->
 
-    <!-- 取用趋势 · 第 1 行右格（PRD §2.3，span 8）。用了几次、是发送了还是只复制保存。
+    <!-- 取用趋势 · 第 1 行右格（PRD §2.3，span 8）。用了几次、是发送了还是只保存。
          柱是两条线之和（合计），两条线压在上面看构成；粒度跟跨度自动定，31 天以内按日，更长按周。 -->
     <div class="rea-bd-card rea-bd-card--w8">
       <div class="rea-bd-ch">
         <h6>取用趋势</h6>
-        <span class="rea-mb-sub">发送：一键发送＋一键发圈 · 复制保存：复制＋保存</span>
+        <span class="rea-mb-sub">发送：一键转发＋一键发圈 · 保存</span>
       </div>
-      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>复制保存</span></div>
+      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>保存</span></div>
       <div class="rea-mb-chart" id="rea-mb-chart"></div>
     </div>
 
@@ -19718,7 +19718,7 @@ render();
           <th>有效期</th>
           <th>状态</th>
           <th class="num"><span class="sortc on" role="button" tabindex="0" data-mb-sort="count">使用次数 <i>↓</i></span></th>
-          <th class="num">其中发送 / 复制保存</th>
+          <th class="num">其中发送 / 保存</th>
           <th class="num"><span class="sortc" role="button" tabindex="0" data-mb-sort="people">使用人数 <i>↕</i></span></th>
           <th class="num"><span class="sortc" role="button" tabindex="0" data-mb-sort="reply" title="引用该素材的群发好友任务（全部部门合计），按回复率排">群发好友回复 <i>↕</i></span></th>
           <th><span class="sortc" role="button" tabindex="0" data-mb-sort="last">最近使用 <i>↕</i></span></th>
@@ -19773,7 +19773,7 @@ render();
 
     <div class="rea-bd-card rea-bd-card--w12">
       <div class="rea-bd-ch"><h6>取用趋势</h6><span class="rea-mb-sub" id="rea-md-gran"></span></div>
-      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>复制保存</span></div>
+      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>保存</span></div>
       <div class="rea-mb-chart" id="rea-md-chart"></div>
     </div>
 
@@ -19872,7 +19872,7 @@ render();
 
     <div class="rea-bd-card rea-bd-card--w12">
       <div class="rea-bd-ch"><h6>取用趋势</h6><span class="rea-mb-sub" id="rea-emp-gran"></span></div>
-      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>复制保存</span></div>
+      <div class="rea-mb-legend"><span class="lg"><i class="b"></i>合计</span><span class="lg"><i></i>发送</span><span class="lg"><i class="g"></i>保存</span></div>
       <div class="rea-mb-chart" id="rea-emp-chart"></div>
     </div>
 
@@ -35335,14 +35335,14 @@ var RAW=[
   ["秋季活动回顾长图","设计部","活动回顾","图片",-5,-60,0],
   ["展会物料清单","设计部","活动回顾","含文件",30,-90,0]
 ];
-/* 动作构成按素材类型分：图片/视频更容易被发圈，含文件只能发送或复制保存。 */
+/* 动作构成按素材类型分：图片/视频更容易被发圈，含文件只能转发或保存。 */
 var ACTS={
-  "纯文本":[["复制",.34],["一键发送",.46],["保存",.10],["一键发圈",.10]],
-  "图片":[["复制",.15],["一键发送",.35],["保存",.25],["一键发圈",.25]],
-  "视频":[["复制",.10],["一键发送",.40],["保存",.30],["一键发圈",.20]],
-  "含文件":[["复制",.25],["一键发送",.50],["保存",.25]]
+  "纯文本":[["保存",.44],["一键转发",.46],["一键发圈",.10]],
+  "图片":[["保存",.40],["一键转发",.35],["一键发圈",.25]],
+  "视频":[["保存",.40],["一键转发",.40],["一键发圈",.20]],
+  "含文件":[["保存",.50],["一键转发",.50]]
 };
-function isSend(a){return a==="一键发送"||a==="一键发圈"}
+function isSend(a){return a==="一键转发"||a==="一键发圈"}
 var seed=20261028;
 function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
 function pickAct(type){
@@ -35651,7 +35651,7 @@ function paintTrend(w){
   var top=niceMax(max,4);
   function x(i){return bs.length>1?L+pw*i/(bs.length-1):L+pw/2}
   function y(v){return T+ph-(top?Math.min(v,top)/top:0)*ph}
-  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、复制保存两条线">';
+  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、保存两条线">';
   var g,k2;
   for(k=0;k<=4;k++){
     var gy=T+ph-ph*k/4,lab=Math.round(top*k/4);
@@ -35664,7 +35664,7 @@ function paintTrend(w){
     var hw=bs.length>1?gap:bw+16,lx=x(bs.length-1);
     h+='<rect x="'+(lx-hw/2).toFixed(1)+'" y="'+T+'" width="'+hw.toFixed(1)+'" height="'+ph+'" fill="#F7F9FC"/>';
   }
-  /* 合计柱：柱高＝发送＋复制保存，浅蓝铺底，两条线压在上面读构成。 */
+  /* 合计柱：柱高＝发送＋保存，浅蓝铺底，两条线压在上面读构成。 */
   for(k=0;k<bs.length;k++){
     var tot=bs[k].send+bs[k].copy,by=y(tot);
     if(tot>0)h+='<rect class="mb-bar" x="'+(x(k)-bw/2).toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(ph-(by-T)).toFixed(1)+'" rx="3" fill="#E8F1FF"/>';
@@ -35709,7 +35709,7 @@ function bindHover(box,bs,W,L,R,xfn,yfn,T,ph){
         tip.innerHTML='<div class="d">'+esc(t)+'</div>'
           +'<div class="r"><i class="b"></i>合计<b>'+(b.send+b.copy)+'</b></div>'
           +'<div class="r"><i></i>发送<b>'+b.send+'</b></div>'
-          +'<div class="r"><i class="g"></i>复制保存<b>'+b.copy+'</b></div>';
+          +'<div class="r"><i class="g"></i>保存<b>'+b.copy+'</b></div>';
         tip.style.display="block";
         var left=Math.min(W-140,xfn(i2)+10);
         tip.style.left=Math.max(0,left)+"px";tip.style.top=(T+8)+"px";
@@ -36768,7 +36768,7 @@ function paintHead(){
   if(sc){
     sc.innerHTML='<span><b>'+LAB[win]+'</b></span><span class="dot">·</span><span>'
       +mbEsc(MB_LABEL(SCOPE))+'</span>'
-      +'<span class="dot">·</span><span>取用＝复制／保存／一键发送／一键发圈，不含任务执行</span>';
+      +'<span class="dot">·</span><span>取用＝保存／一键转发／一键发圈，不含任务执行</span>';
   }
 }
 function paintSort(){
@@ -36897,7 +36897,7 @@ function weekStartOff(off){
 
 /* 这个人在窗口内的取用：逐条从流水里挑，聚合列一概不抄。 */
 var EV=[],MATS=[],k,i,q,row,ev,total=0,send=0,copy=0,last=-999,lastAll=-999,
-    AM={"一键发送":0,"一键发圈":0,"复制":0,"保存":0};
+    AM={"保存":0,"一键转发":0,"一键发圈":0};
 for(k=0;k<ROWS.length;k++){
   row=ROWS[k];ev=row.ev||[];
   var c=0,s=0,cp=0,l=-999;
@@ -36908,7 +36908,7 @@ for(k=0;k<ROWS.length;k++){
     if(q[0]<RANGE[0]||q[0]>RANGE[1])continue;
     EV.push([q[0],q[2]]);
     c++;
-    if(q[2]==="一键发送"||q[2]==="一键发圈")s++;else cp++;
+    if(q[2]==="一键转发"||q[2]==="一键发圈")s++;else cp++;
     if(AM[q[2]]!=null)AM[q[2]]++;
     if(q[0]>l)l=q[0];
   }
@@ -36928,7 +36928,7 @@ var sc=document.getElementById("rea-emp-scope");
 if(sc){
   sc.innerHTML='<span><b>'+LAB[win]+'</b></span><span class="dot">·</span><span>'
     +mbEsc(MB_LABEL(SCOPE))+'</span>'
-    +'<span class="dot">·</span><span>取用＝复制／保存／一键发送／一键发圈，不含任务执行</span>';
+    +'<span class="dot">·</span><span>取用＝保存／一键转发／一键发圈，不含任务执行</span>';
 }
 (function(){
   var d=new Date(),el=document.getElementById("rea-emp-now");
@@ -36940,7 +36940,7 @@ var tiles=document.getElementById("rea-emp-tiles");
 if(tiles){
   var TT=[
     {lb:"取用次数",v:total,u:"次",sub:"所选时间段内"},
-    {lb:"其中发送",v:send,u:"次",sub:"一键发送＋一键发圈"},
+    {lb:"其中发送",v:send,u:"次",sub:"一键转发＋一键发圈"},
     {lb:"素材条数",v:MATS.length,u:"条",sub:"按素材去重"},
     {lb:"最近一次",v:(last>-999?fmtDate(last):"—"),u:"",sub:"所选时间段内"}
   ],th="";
@@ -36954,7 +36954,7 @@ if(!total){
   if(zero){
     zero.hidden=false;
     zero.innerHTML='<div class="lead">所选时间段内没有取用</div>'
-      +'<div class="sub">'+mbEsc(NAME)+' 在 '+LAB[win]+' 没有产生复制、保存、发送或发圈。</div>'
+      +'<div class="sub">'+mbEsc(NAME)+' 在 '+LAB[win]+' 没有产生保存、一键转发或一键发圈。</div>'
       +'<div class="last">截至今天最后一次取用：'+(lastAll>-999?fmtDate(lastAll)+"（"+(-lastAll)+" 天前）":"没有取用记录")+'</div>';
   }
   ["rea-emp-acts-card","rea-emp-mats-card"].forEach(function(id){
@@ -36965,7 +36965,7 @@ if(!total){
 /* 动作构成 */
 var acts=document.getElementById("rea-emp-acts");
 if(acts&&total){
-  var AK=["一键发送","一键发圈","复制","保存"],maxA=0,ah="";
+  var AK=["保存","一键转发","一键发圈"],maxA=0,ah="";
   for(k=0;k<AK.length;k++)if(AM[AK[k]]>maxA)maxA=AM[AK[k]];
   for(k=0;k<AK.length;k++){
     ah+='<div class="rea-md-brow"><span class="nm">'+AK[k]+'</span>'
@@ -36999,7 +36999,7 @@ function niceMax(v,steps){
   for(k=0;k<EV.length;k++){
     var key=gran==="week"?weekStartOff(EV[k][0]):EV[k][0],bb=bm[key];
     if(!bb)continue;
-    if(EV[k][1]==="一键发送"||EV[k][1]==="一键发圈")bb.send++;else bb.copy++;
+    if(EV[k][1]==="一键转发"||EV[k][1]==="一键发圈")bb.send++;else bb.copy++;
   }
   var W=box.clientWidth||600,H=214,L=44,R=16,T=14,B=30,
       pw=Math.max(60,W-L-R),ph=H-T-B;
@@ -37008,7 +37008,7 @@ function niceMax(v,steps){
   var top=niceMax(max,4);
   function x(i3){return bs.length>1?L+pw*i3/(bs.length-1):L+pw/2}
   function y(v){return T+ph-(top?Math.min(v,top)/top:0)*ph}
-  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、复制保存两条线">';
+  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、保存两条线">';
   for(kk=0;kk<=4;kk++){
     var gy=T+ph-ph*kk/4;
     h+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="'+(kk===0?"#E5E8EF":"#F0F2F5")+'" stroke-width="1"/>';
@@ -37186,13 +37186,13 @@ if(ROW.ev)for(k=0;k<ROW.ev.length;k++){
   if(e[0]>lastAll)lastAll=e[0];
 }
 
-/* 按员工归拢：人数、发送、复制保存、最近一次都从同一批事件算，不从聚合列抄。 */
+/* 按员工归拢：人数、发送、保存、最近一次都从同一批事件算，不从聚合列抄。 */
 var UM={},UK=[],us;
 for(k=0;k<EV.length;k++){
   e=EV[k];
   us=UM[e[1]]||(UM[e[1]]={n:e[1],o:DEPT_OF[e[1]]||"",c:0,s:0,cp:0,last:-999});
   us.c++;
-  if(e[2]==="一键发送"||e[2]==="一键发圈")us.s++;else us.cp++;
+  if(e[2]==="一键转发"||e[2]==="一键发圈")us.s++;else us.cp++;
   if(e[0]>us.last)us.last=e[0];
   if(UK.indexOf(us)<0)UK.push(us);
 }
@@ -37207,7 +37207,7 @@ for(k=0;k<UK.length;k++){
 var scope=document.getElementById("rea-md-scope");
 if(scope){
   var sh='<span><b>'+LAB[win]+'</b></span><span class="dot">·</span><span>'+esc(MB_LABEL(dept))+'</span>'
-    +'<span class="dot">·</span><span>使用＝复制／保存／一键发送／一键发圈，不含任务执行</span>';
+    +'<span class="dot">·</span><span>使用＝保存／一键转发／一键发圈，不含任务执行</span>';
   if(PRE.source==="matlib")sh+='<span class="dot">·</span><span>从素材库进入，时间范围默认近一周</span>';
   scope.innerHTML=sh;
 }
@@ -37240,8 +37240,8 @@ if(tiles){
   var TT=[
     {lb:"使用次数",v:total,u:"次",sub:"所选时间段内"},
     {lb:"使用人数",v:UK.length,u:"人",sub:"按员工去重"},
-    {lb:"发送",v:send,u:"次",sub:"一键发送＋一键发圈"},
-    {lb:"复制保存",v:copy,u:"次",sub:"复制＋保存"},
+    {lb:"发送",v:send,u:"次",sub:"一键转发＋一键发圈"},
+    {lb:"保存",v:copy,u:"次",sub:"保存"},
     {lb:"最近使用",v:(last>-999?fmtDate(last):"—"),u:"",sub:"所选时间段内"}
   ],h="";
   for(k=0;k<TT.length;k++)h+='<div class="rea-md-tile"><span class="lb">'+TT[k].lb+'</span><b>'+TT[k].v+(TT[k].u?'<small>'+TT[k].u+'</small>':'')+'</b><span class="sub">'+TT[k].sub+'</span></div>';
@@ -37254,7 +37254,7 @@ if(!total){
   if(zero){
     zero.hidden=false;
     zero.innerHTML='<div class="lead">所选时间段内没有取用</div>'
-      +'<div class="sub">这条素材在 '+LAB[win]+(dept==="all"?"":" · "+esc(dept))+' 没有产生复制、保存、发送或发圈。</div>'
+      +'<div class="sub">这条素材在 '+LAB[win]+(dept==="all"?"":" · "+esc(dept))+' 没有产生保存、一键转发或一键发圈。</div>'
       +'<div class="last">截至今天最后一次取用：'+(lastAll>-999?fmtDate(lastAll)+"（"+(-lastAll)+" 天前）":"没有取用记录")+'</div>';
   }
   ["rea-md-acts-card","rea-md-depts-card","rea-md-users-card"].forEach(function(id){
@@ -37265,7 +37265,7 @@ if(!total){
 /* 动作构成 */
 var acts=document.getElementById("rea-md-acts");
 if(acts&&total){
-  var ACTS=["一键发送","一键发圈","复制","保存"],AM={},maxA=0,h2="";
+  var ACTS=["保存","一键转发","一键发圈"],AM={},maxA=0,h2="";
   for(k=0;k<ACTS.length;k++)AM[ACTS[k]]=0;
   for(k=0;k<EV.length;k++)if(AM[EV[k][2]]!=null)AM[EV[k][2]]++;
   for(k=0;k<ACTS.length;k++)if(AM[ACTS[k]]>maxA)maxA=AM[ACTS[k]];
@@ -37354,7 +37354,7 @@ function paintChart(){
   for(k=0;k<EV.length;k++){
     var key=gran==="week"?weekStartOff(EV[k][0]):EV[k][0],bb=bm[key];
     if(!bb)continue;
-    if(EV[k][2]==="一键发送"||EV[k][2]==="一键发圈")bb.send++;else bb.copy++;
+    if(EV[k][2]==="一键转发"||EV[k][2]==="一键发圈")bb.send++;else bb.copy++;
   }
   var W=box.clientWidth||600,H=214,L=44,R=16,T=14,B=30,
       pw=Math.max(60,W-L-R),ph=H-T-B,kk;
@@ -37363,7 +37363,7 @@ function paintChart(){
   var top=niceMax(max,4);
   function x(i2){return bs.length>1?L+pw*i2/(bs.length-1):L+pw/2}
   function y(v){return T+ph-(top?Math.min(v,top)/top:0)*ph}
-  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、复制保存两条线">';
+  var h='<svg width="'+W+'" height="'+H+'" role="img" aria-label="取用趋势：合计柱与发送、保存两条线">';
   for(kk=0;kk<=4;kk++){
     var gy=T+ph-ph*kk/4;
     h+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="'+(kk===0?"#E5E8EF":"#F0F2F5")+'" stroke-width="1"/>';
@@ -37407,7 +37407,7 @@ function paintChart(){
       tip.innerHTML='<div class="d">'+esc(b2.label)+'</div>'
         +'<div class="r"><i class="b"></i>合计<b>'+(b2.send+b2.copy)+'</b></div>'
         +'<div class="r"><i></i>发送<b>'+b2.send+'</b></div>'
-        +'<div class="r"><i class="g"></i>复制保存<b>'+b2.copy+'</b></div>';
+        +'<div class="r"><i class="g"></i>保存<b>'+b2.copy+'</b></div>';
       tip.style.display="block";
       tip.style.left=Math.max(0,Math.min(W-140,x(i3)+10))+"px";
       tip.style.top=(T+8)+"px";
@@ -37469,13 +37469,13 @@ var DEPTS=["销售一部","销售二部","市场部","客户成功部","运营�
    第一条正常使用、第二条少量使用、第三条窗口内零取用（但三个月内有过取用）。 */
 var DEMO=[
   {type:"图片",kw:"世界杯,活动",n:23,days:[-6,-5,-4,-3,-2,-1,0],
-   users:["张伟","王芳","李娜","黄强","刘洋"],acts:["复制","一键发送","保存","一键发圈"],
+   users:["张伟","王芳","李娜","黄强","刘洋"],acts:["保存","一键转发","一键发圈"],
    qf:{sent:186,replied:63}},
   {type:"含文件",kw:"赛程,小组赛",n:9,days:[-6,-4,-2,0],
-   users:["张伟","陈敏","徐磊"],acts:["复制","一键发送","保存"],
+   users:["张伟","陈敏","徐磊"],acts:["保存","一键转发"],
    qf:{sent:92,replied:21}},
   {type:"纯文本",kw:"球队,竞猜",n:0,days:null,zeroDays:[-46,-61,-78],
-   users:["张伟"],acts:["复制","一键发送","保存"],qf:null}
+   users:["张伟"],acts:["保存","一键转发"],qf:null}
 ];
 function demoRow(i,title){
   var spec=DEMO[i%DEMO.length],ev=[],t,who,acts=spec.acts;
