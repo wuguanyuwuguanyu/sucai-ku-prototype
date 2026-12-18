@@ -48839,6 +48839,7 @@ document.addEventListener('click',function(event){
   var OPS_LANDING = '功能使用记录';
   var OPS_DETAIL = '功能使用记录 · 详情';
   var OPS_AI_DETAIL = '功能使用记录 · 详情（AI辅助回复）';
+  var OPS_MAT_DETAIL = '功能使用记录 · 详情（素材库）';
   var opsIdx = -1;
 
   function opsNavJs(name){
@@ -48864,8 +48865,8 @@ document.addEventListener('click',function(event){
             + 'btns[i].classList.add("ops-nav");'
             + '(function(btn){btn.addEventListener("click",function(e){e.preventDefault();'
               + 'var tr=btn.closest?btn.closest("tr"):null;'
-              + 'var ai=tr&&(tr.textContent||"").indexOf("AI辅助回复")>=0;'
-              + 'go(ai?' + reaJson(OPS_AI_DETAIL) + ':' + reaJson(OPS_DETAIL) + ')});'
+              + 'var txt=tr?(tr.textContent||""):"";'
+              + 'go(txt.indexOf("素材库")>=0?' + reaJson(OPS_MAT_DETAIL) + ':(txt.indexOf("AI辅助回复")>=0?' + reaJson(OPS_AI_DETAIL) + ':' + reaJson(OPS_DETAIL) + '))});'
             + '})(btns[i]);'
           + '}'
         + '}' : '')
