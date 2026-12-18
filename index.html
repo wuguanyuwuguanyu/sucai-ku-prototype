@@ -48837,6 +48837,8 @@ document.addEventListener('click',function(event){
   function opsSay(t){ opsMsg.textContent = t; }
 
   var OPS_LANDING = '功能使用记录';
+  var OPS_DETAIL = '功能使用记录 · 详情';
+  var OPS_AI_DETAIL = '功能使用记录 · 详情（AI辅助回复）';
   var opsIdx = -1;
 
   function opsNavJs(name){
@@ -48860,7 +48862,11 @@ document.addEventListener('click',function(event){
         + 'for(i=0;i<btns.length;i++){'
           + 'if((btns[i].textContent||"").replace(/\\s+/g,"")==="查看详情"){'
             + 'btns[i].classList.add("ops-nav");'
-            + 'btns[i].addEventListener("click",function(e){e.preventDefault();go(' + reaJson(OPS_LANDING + ' · 详情') + ')});'
+            + '(function(btn){btn.addEventListener("click",function(e){e.preventDefault();'
+              + 'var tr=btn.closest?btn.closest("tr"):null;'
+              + 'var ai=tr&&(tr.textContent||"").indexOf("AI辅助回复")>=0;'
+              + 'go(ai?' + reaJson(OPS_AI_DETAIL) + ':' + reaJson(OPS_DETAIL) + ')});'
+            + '})(btns[i]);'
           + '}'
         + '}' : '')
       + '})();';
