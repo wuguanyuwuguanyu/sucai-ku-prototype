@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<!-- 微小助 · 原型总览（唯一正本）：销售端 App ＋ 线上后台复刻两视图，
-     切换 = 顶部分段按钮 / 快捷键 1·2 / URL #app·#real（认不出的 hash —— 含旧 #admin —— 落默认视图）。
+<!-- 微小助 · 原型总览（唯一正本）：销售端 App ＋ 线上后台复刻 ＋ 运营后台三视图，
+     切换 = 顶部分段按钮 / 快捷键 1·2·3 / URL #app·#real·#ops（认不出的 hash —— 含旧 #admin —— 落默认视图）。
      （原自研「管理后台原型」视图②已下线：素材库后台并入线上后台复刻的「素材库」列表页与「素材库 · 新建」页，ADR-0048。）
+     运营后台是运营管理后台的逐页静态快照（功能使用记录列表 ＋ 详情），外挂在同级 _ops-admin.js
+     （由 tools/build_ops_admin.py 生成），首次切到该视图才按需加载。
      销售端 App 以原文内嵌在下方 <script type="text/plain"> 载体块内（运行时还原写入 iframe srcdoc，文档级隔离，样式与 JS 互不可见）。
      线上后台复刻是线上后台 37 页（19 个模块页 ＋ 11 个新建页 ＋ 7 个详情页）的逐页静态快照，体积约 8.4MB，
      故**不内嵌**而外挂在同级 _online-admin.js（由 tools/build_online_admin.py 生成），首次切到该视图才按需加载（另一视图不受拖累）。
@@ -16,7 +18,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>微小助 · 原型总览（销售端 App ＋ 线上后台复刻）</title>
+<title>微小助 · 原型总览（销售端 App ＋ 线上后台复刻 ＋ 运营后台）</title>
 <style>
 /* 仅顶层演示外壳的样式；内嵌载体的样式在 srcdoc 文档内，互不可见 */
 :root{
@@ -99,11 +101,11 @@ body{font-family:var(--f);background:var(--surface);color:var(--on-surface);
    注：#viewsReal 靠 .view 的 absolute+inset:0 撑满整块，**别在这里再写 position**
    ——id 选择器优先，会把它打回普通流，高度塌成内容高（这个坑踩过一次）。
    下面那条兜底提示的绝对定位挂在同尺寸的 #views 上，位置一样。 */
-#viewsReal{display:flex;flex-direction:column}
-#viewsReal iframe{flex:1 1 auto;height:auto;min-height:0}
+#viewsReal,#viewsOps{display:flex;flex-direction:column}
+#viewsReal iframe,#viewsOps iframe{flex:1 1 auto;height:auto;min-height:0}
 /* 载体加载失败时的兜底提示：平时是空的 → 不占位、不可见（:empty 兜住） */
-#reaMsg:empty{display:none}
-#reaMsg{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;
+#reaMsg:empty,#opsMsg:empty{display:none}
+#reaMsg,#opsMsg{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;
   padding:10px 14px;border-radius:10px;background:var(--surface-variant);
   color:var(--on-surface-variant);border:1px solid var(--outline-variant);
   font:400 12px/1.5 var(--f)}
@@ -117,7 +119,7 @@ body{font-family:var(--f);background:var(--surface);color:var(--on-surface);
   </div>
   <div class="bt">
     <h1>微小助 · 原型总览</h1>
-    <div class="sub">销售端 App × 线上后台复刻 · 单文件切换演示</div>
+    <div class="sub">销售端 App × 线上后台复刻 × 运营后台 · 单文件切换演示</div>
   </div>
   <div class="seg" role="tablist" aria-label="原型视图切换">
     <button class="seg-b" data-k="app" role="tab" aria-selected="true">
@@ -128,13 +130,18 @@ body{font-family:var(--f);background:var(--surface);color:var(--on-surface);
       <svg class="ic main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
       <svg class="ic chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
       <span>线上后台</span></button>
+    <button class="seg-b" data-k="ops" role="tab" aria-selected="false">
+      <svg class="ic main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+      <svg class="ic chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      <span>运营后台</span></button>
   </div>
-  <div class="hint"><span class="kbd">1</span><span class="kbd">2</span> 快速切换 · 两端状态互不干扰</div>
+  <div class="hint"><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 快速切换 · 三端状态互不干扰</div>
 </div>
 
 <div id="views">
   <div class="view" id="viewsApp"></div>
   <div class="view" id="viewsReal"><div id="reaMsg" role="status" aria-live="polite"></div></div>
+  <div class="view" id="viewsOps"><div id="opsMsg" role="status" aria-live="polite"></div></div>
 </div>
 
 <!-- 载体①·销售端 App 原型原文（原 prototype/index.html；闭标签已转义为 <\/script>，编辑时沿用该写法） -->
@@ -21779,19 +21786,21 @@ render();
   }
   var views = {
     app:   document.getElementById('viewsApp'),
-    real:  document.getElementById('viewsReal')
+    real:  document.getElementById('viewsReal'),
+    ops:   document.getElementById('viewsOps')
   };
   var titles = {
     app:   '素材库 · 销售端 App 原型（总览）',
-    real:  '素材库 · 线上后台复刻（总览）'
+    real:  '素材库 · 线上后台复刻（总览）',
+    ops:   '微小助 · 运营后台（总览）'
   };
   /* ---------- 刷新后停在同一页 ----------
-     hash 记「当前视图 / 当前页」：`#app/<屏id>`、`#real/<页名>`，AI配置/选人另带 `?pick=`。
-     只认这两种；旧链接的 `#admin`、认不出的屏或页、历史版本快照里没有的那一屏，一律回落各自首页。
+     hash 记「当前视图 / 当前页」：`#app/<屏id>`、`#real/<页名>`、`#ops/<页名>`，AI配置/选人另带 `?pick=`。
+     只认这三种；旧链接的 `#admin`、认不出的屏或页、历史版本快照里没有的那一屏，一律回落各自首页。
      用 hash 而不是 localStorage：刷新就是 URL 自己，复制链接也能直接落到那一页。 */
   var bootHash = (location.hash || '').replace(/^#/, '');
   var bootBits = bootHash.split('/');
-  var bootView = bootBits[0] === 'real' ? 'real' : 'app';
+  var bootView = bootBits[0] === 'real' ? 'real' : bootBits[0] === 'ops' ? 'ops' : 'app';
   var bootPage = '', bootPick = '';
   (function(){
     var rest = bootBits.slice(1).join('/'), q = '', qi = rest.indexOf('?');
@@ -48824,6 +48833,110 @@ document.addEventListener('click',function(event){
     attempt();
   }
 
+  /* ============================================================
+     视图④ · 运营后台
+     运营管理后台的两张抓存整页（功能使用记录列表 ＋ 功能使用记录 · 详情）由
+     tools/build_ops_admin.py 压进同级 _ops-admin.js（window.__OPS_ADMIN__），
+     首次切到本视图才按需加载。每页已内联样式与图片，直接写入 iframe srcdoc。
+     导航只接快照自带的入口：列表行「查看详情」→ 详情页；侧栏 / 页签「功能使用记录」→ 列表页。
+     ============================================================ */
+  var opsFrame = document.createElement('iframe');
+  opsFrame.title = '运营后台';
+  views.ops.appendChild(opsFrame);
+  var opsMsg = document.getElementById('opsMsg');
+  function opsSay(t){ opsMsg.textContent = t; }
+
+  var OPS_LANDING = '功能使用记录';
+  var opsIdx = -1;
+
+  function opsNavJs(name){
+    var isList = name === OPS_LANDING;
+    return '(function(){'
+      + 'function go(n){parent.postMessage({opsPage:n},"*")}'
+      + 'var st=document.createElement("style");'
+      + 'st.textContent=".ops-nav{cursor:pointer}.ops-off{cursor:not-allowed}";'
+      + 'document.head.appendChild(st);'
+      + 'var items=document.querySelectorAll("[class*=\\"_dualItem_\\"]"),i;'
+      + 'for(i=0;i<items.length;i++){'
+        + 'if((items[i].textContent||"").indexOf("功能使用记录")>=0){'
+          + 'items[i].classList.add("ops-nav");'
+          + '(function(el){el.addEventListener("click",function(e){e.preventDefault();go(' + reaJson(OPS_LANDING) + ')})})(items[i]);'
+        + '}else items[i].classList.add("ops-off");'
+      + '}'
+      + (isList ? '' : 'var tabs=document.querySelectorAll("[class*=\\"_tab_\\"]");'
+        + 'for(i=0;i<tabs.length;i++){tabs[i].classList.add("ops-nav");'
+        + 'tabs[i].addEventListener("click",function(e){e.preventDefault();go(' + reaJson(OPS_LANDING) + ')});}')
+      + (isList ? 'var btns=document.querySelectorAll("button");'
+        + 'for(i=0;i<btns.length;i++){'
+          + 'if((btns[i].textContent||"").replace(/\\s+/g,"")==="查看详情"){'
+            + 'btns[i].classList.add("ops-nav");'
+            + 'btns[i].addEventListener("click",function(e){e.preventDefault();go(' + reaJson(OPS_LANDING + ' · 详情') + ')});'
+          + '}'
+        + '}' : '')
+      + '})();';
+  }
+
+  function opsDoc(i){
+    var P = window.__OPS_ADMIN__, p = P.pages[i];
+    return p.html.replace(/<\/body>/i, function(){
+      return '<script>' + opsNavJs(p.name) + '<' + '/script></body>';
+    });
+  }
+
+  function opsRender(i){
+    var P = window.__OPS_ADMIN__, p = P.pages[i];
+    opsIdx = i;
+    opsFrame.srcdoc = opsDoc(i);
+    document.title = titles.ops.replace('（总览）', ' · ' + p.name);
+    if (cur === 'ops') writeHash('ops');
+  }
+
+  function opsEnter(){
+    var P = window.__OPS_ADMIN__;
+    if (!P) return;
+    if (opsIdx < 0){
+      var want = bootView === 'ops' ? bootPage : '';
+      var at = -1, k;
+      for (k = 0; want && k < P.pages.length; k++){
+        if (P.pages[k].name === want){ at = k; break; }
+      }
+      opsRender(at < 0 ? 0 : at);
+    }
+    else document.title = titles.ops.replace('（总览）', ' · ' + P.pages[opsIdx].name);
+  }
+
+  var opsWait = null;
+  var OPS_SRC = ['_ops-admin.js', '../_ops-admin.js',
+    'https://wuguanyuwuguanyu.github.io/sucai-ku-prototype/_ops-admin.js'];
+  function opsLoad(cb){
+    if (window.__OPS_ADMIN__){ cb(); return; }
+    if (opsWait){ opsWait.push(cb); return; }
+    opsWait = [cb];
+    var i = 0;
+    function attempt(){
+      var s = document.createElement('script');
+      s.src = OPS_SRC[i];
+      s.onload = function(){
+        var w = opsWait; opsWait = null;
+        if (!window.__OPS_ADMIN__){
+          opsSay('载体文件已加载，但未取到 window.__OPS_ADMIN__。');
+          return;
+        }
+        for (var k = 0; k < w.length; k++) w[k]();
+      };
+      s.onerror = function(){
+        if (++i < OPS_SRC.length){ attempt(); return; }
+        opsWait = null;
+        opsSay(
+          '运营后台未能加载：没找到 _ops-admin.js（约 2MB 的快照载体），'
+          + '也连不上对外预览站的副本。要么把它和 all.html 放在同一目录，'
+          + '要么确认网络后刷新重试。');
+      };
+      document.head.appendChild(s);
+    }
+    attempt();
+  }
+
   /* 页内侧栏点回来 → 换页；新建页点保存 → 收下这条素材、回列表页并报一条提示；
      左侧「部门选择」面板收起／展开 → 只记状态，下次重建这页的 srcdoc 时按它摆好 */
   window.addEventListener('message', function(e){
@@ -48833,6 +48946,14 @@ document.addEventListener('click',function(event){
       appPage = d.appPage;
       appParams = { pick: (d.appParams && d.appParams.pick) || '' };
       if (cur === 'app') writeHash('app');
+      return;
+    }
+    /* 运营后台：列表「查看详情」→ 详情，侧栏 / 页签「功能使用记录」→ 列表 */
+    if (d && typeof d.opsPage === 'string'){
+      var OP = window.__OPS_ADMIN__, oi;
+      for (oi = 0; OP && oi < OP.pages.length; oi++){
+        if (OP.pages[oi].name === d.opsPage){ opsRender(oi); return; }
+      }
       return;
     }
     if (!d || !window.__REAL_ADMIN__) return;
@@ -48966,6 +49087,8 @@ document.addEventListener('click',function(event){
       else if (q.length) h += '/?' + q.join('&');
     } else if (k === 'real' && window.__REAL_ADMIN__ && reaIdx >= 0){
       h += '/' + encodeURIComponent(window.__REAL_ADMIN__.pages[reaIdx].name);
+    } else if (k === 'ops' && window.__OPS_ADMIN__ && opsIdx >= 0){
+      h += '/' + encodeURIComponent(window.__OPS_ADMIN__.pages[opsIdx].name);
     }
     try { history.replaceState(null, '', h); } catch (e) {}
   }
@@ -48981,8 +49104,9 @@ document.addEventListener('click',function(event){
     document.title = titles[k];
     writeHash(k);
     if (k === 'real') reaLoad(reaEnter);
+    else if (k === 'ops') opsLoad(opsEnter);
   }
-  /* 认得出的只剩 #app / #real；旧链接的 #admin 随视图②下线（ADR-0048），一律落默认视图。
+  /* 认得出的只剩 #app / #real / #ops；旧链接的 #admin 随视图②下线（ADR-0048），一律落默认视图。
      视图后面的页名由上面的 boot 解析负责，认不出时各自回落首页。 */
   set(bootView);
 
@@ -48991,10 +49115,11 @@ document.addEventListener('click',function(event){
     bs2[j].addEventListener('click', function(){ set(this.dataset.k); });
   }
   /* 焦点在顶栏/外壳时可用数字键切换（焦点进入 iframe 后按键归原型自身）。
-     1·2 与顶栏按钮同序；旧的 3（管理后台）随视图②下线，不再绑（ADR-0048）。 */
+     1·2·3 与顶栏按钮同序；旧的 3（管理后台）已让给运营后台（视图②随 ADR-0048 下线）。 */
   document.addEventListener('keydown', function(e){
     if (e.key === '1') set('app');
     else if (e.key === '2') set('real');
+    else if (e.key === '3') set('ops');
   });
 
 })();
