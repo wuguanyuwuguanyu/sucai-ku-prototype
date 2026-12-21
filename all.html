@@ -8918,7 +8918,7 @@ var HVA_REPLY_PLATS=[
    留空是个真实状态，不是漏填：这一档没有默认值。
    AI智能回复那一屏照现网也只勾了**抖音**一个平台（那张是多选，可以全勾也可以一个不勾）。
    「更新时间」那档现网没有——是本项目加的，默认 5 分钟是**原型定的**（见 ADR-0051 四），待产品确认。
-   「自动打招呼」的**托管巡检间隔**（2026-10-23 加，2026-12-21 定为不低于 5 分钟、无上限、默认 5 分钟）
+   「自动打招呼」的**托管巡检间隔**（2026-10-23 加，2026-12-21 定为不低于 5 分钟、无上限、默认 15 分钟）
    也是现网没有的一项：产品要定托管多久巡检一次自动打招呼，四档＋自定义分钟；
    同一个值在 PC 后台「数智员工托管 → 自动打招呼 → 设置」里也能配，企业配过之后 App 只读。 */
 var HVA_ACTCFG={
@@ -8926,7 +8926,7 @@ var HVA_ACTCFG={
                 skip:{'营销广告':1,'负面情绪':1,'私人内容':1,'求助募捐':1}},
   '画像分析':{who:'',depth:'最近50条内容'},
   '自动打招呼':{verify:'被动验证（客户主动添加我）',tag:'',note:'日期前缀',noteText:'',hello:false,
-                msgs:[],card:false,freq:'5分钟',freqMin:''}
+                msgs:[],card:false,freq:'15分钟',freqMin:''}
 };
 /* 托管由脚本执行（2026-12-02，见 ADR-0122）。这位数智员工只提供**回复能力**——
    不是「整份托管由它执行」：任务范围与顺序在脚本里，打招呼、朋友圈互动也不归它。
@@ -10425,10 +10425,10 @@ function hvaIpBack(){
 
 /* ---------- 自动打招呼设置 · 企业侧配置（2026-12-21）----------
    入口＝「托管范围」浮层下段「自动打招呼」那一行的「设置」。
-   PC 后台「数智员工托管 → 自动打招呼 → 设置」只配托管巡检间隔（不低于 5 分钟、不设上限、默认 5 分钟），
+   PC 后台「数智员工托管 → 自动打招呼 → 设置」只配托管巡检间隔（不低于 5 分钟、不设上限、默认 15 分钟），
    经外壳转交；企业配过之后 App 这一项只读、值取企业那份，其余设置仍由员工自己改。
    管理员锁（HVA_ADMIN_LOCKED）同样锁这一项。 */
-var HVA_GREET_DEF={interval:5};
+var HVA_GREET_DEF={interval:15};
 function hvaGreetLocked(){
   if(HVA_ADMIN_LOCKED)return true;
   try{return !!(window.parent&&window.parent.__REA_HG_COMPANY===true)}catch(e){return false}
@@ -10747,7 +10747,7 @@ REND['host-ai-act']=function(){
          分段档照「更新时间」那张卡（两屏问的是同一类事——多久去办一次），但**自定义档是段内输入**：
          点那一格就地变输入框并聚焦，不另起一行（见 hvaFreqSeg）。
          卡序放在最后：先定「怎么加好友、怎么备注、要不要打招呼」，最后才是「多久做一次」。
-         下限 5 分钟、不设上限、默认 5 分钟；PC 后台配同一项。 */
+         下限 5 分钟、不设上限、默认 15 分钟；PC 后台配同一项。 */
       if(hvaGreetLocked()){
         h+='<div class="hva-form"><button class="hva-lockcard" onclick="hvaLockNote()">'
           +'<span class="hva-form-h">托管巡检间隔<span class="hva-lock">'+I('lock',14,2.2)+'</span></span>'
@@ -22115,7 +22115,7 @@ render();
   var reaHostIpCfg = {interval:10,range:'当日',from:'',to:''}; // 企业侧托管巡检设置（数智员工托管 → 企微巡检）
   /* 企业侧自动打招呼设置（数智员工托管 → 自动打招呼 → 设置，2026-12-21）：
      与 App 的「自动打招呼设置」同一份配置，存过之后 App 那一屏只读、值取这一份。 */
-  var reaHostGreetCfg = {interval:5};
+  var reaHostGreetCfg = {interval:15};
   /* 微信营销任务 · 视频号发布任务 · 详情（2026-11-23）：快照里只抓到模块页与新建页，
      详情没有源目录、不在 37 页内。壳由 reaSynthPages() 克隆「视频号发布任务」模块页
      （侧栏组与选中项都跟着来），正文来自载体块 srcWxVideoDetail；版式沿用快照的 AntD 类
@@ -39077,10 +39077,10 @@ ipDrawer.querySelector('[data-ip-h-save]').addEventListener('click',function(){
   closeIpHost();say('企微巡检设置已保存');
 });
 
-/* 自动打招呼设置抽屉（2026-12-21）：企业侧只设托管巡检间隔（不低于 5 分钟、不设上限、默认 5 分钟）。
+/* 自动打招呼设置抽屉（2026-12-21）：企业侧只设托管巡检间隔（不低于 5 分钟、不设上限、默认 15 分钟）。
    App「自动打招呼设置」读同一份配置，那一项只读；其余设置仍由员工自己在 App 里改。 */
 var HGS=window.__REA_HG_HOST_CFG||{};
-var HGH={interval:(parseInt(HGS.interval,10)>=5?parseInt(HGS.interval,10):5)};
+var HGH={interval:(parseInt(HGS.interval,10)>=5?parseInt(HGS.interval,10):15)};
 var hgMask=document.createElement('div');hgMask.className='rea-hc-mask';hgMask.hidden=true;
 var hgDrawer=document.createElement('aside');hgDrawer.className='rea-hc-drawer';hgDrawer.hidden=true;
 hgDrawer.innerHTML='<div class="rea-hc-drawer-h"><span>自动打招呼设置</span><button type="button" data-hg-close aria-label="关闭">×</button></div>'
@@ -39093,7 +39093,7 @@ hgDrawer.innerHTML='<div class="rea-hc-drawer-h"><span>自动打招呼设置</sp
 document.body.appendChild(hgMask);document.body.appendChild(hgDrawer);
 function openHgHost(){
   hgMask.hidden=false;hgDrawer.hidden=false;
-  hgDrawer.querySelector('[data-hg-interval]').value=HGH.interval||5;
+  hgDrawer.querySelector('[data-hg-interval]').value=HGH.interval||15;
   hgDrawer.querySelector('[data-hg-err]').classList.remove('on');
 }
 function closeHgHost(){hgMask.hidden=true;hgDrawer.hidden=true}
