@@ -2586,6 +2586,7 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
 .htt-ic.i8{background:linear-gradient(145deg,#7FDCD6,#5A8BFF)}
 .htt-ic.i9{background:linear-gradient(145deg,#A5C8FF,#6B7BFF)}
 .htt-ic.i10{background:linear-gradient(145deg,#6BC5FF,#4A6BFF)}
+.htt-ic.i11{background:linear-gradient(145deg,#5AA6FF,#2E6BFF)}
 .htt-tt{position:absolute;left:41px;top:19px;font-size:16.5px;font-weight:600;line-height:22px;color:#333}
 .htt-ds{position:absolute;left:16.5px;top:44px;width:264px;font-size:13.2px;line-height:19.8px;
   color:#6D85AB;word-break:break-word}
@@ -10192,7 +10193,8 @@ function hvaIdle(v){ HVA_IDLE=v; REND['host-ai-set'](); REND['host-ai'](); }
      其余三张与旧类型一一对应；旧类型里剩下的 4 类补成同款卡接在后面。
    卡片状态直接读写 HVA_SCOPE：本屏改草稿，点「保存」才写回，设置页那张范围卡跟着一起变。
    AI抖音拓客／同城拓客不在这 9 类里（后台没有对应任务类型），单独存 HVA_TASKS_EXTRA。 */
-var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false,'企微任务巡检':false};
+var HVA_TASKS_EXTRA={'AI抖音拓客':false,'AI抖音同城拓客':false,'企微任务巡检':false,
+  '自动打招呼':HVA_MINE.indexOf('自动打招呼')>=0};
 /* 企微任务巡检 · 员工这一侧的设置（企业没开「全公司统一执行」时才可改）。 */
 var HVA_IP_CFG={interval:10,range:'当日',from:'',to:''};
 var HVA_CARDS=[
@@ -10206,17 +10208,20 @@ var HVA_CARDS=[
   {n:'客户唤醒任务', d:'通过任务频道创建的客户唤醒任务，开启托管后将在托管时间内自动唤醒沉默客户', t:['客户唤醒任务']},
   {n:'WhatsApp加好友任务', d:'通过任务频道创建的 WhatsApp 加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['WhatsApp加好友任务']},
   {n:'企业微信添加好友任务', d:'通过任务频道创建的企业微信添加好友任务，开启托管后将在托管时间内自动发起好友申请', t:['企业微信添加好友任务']},
-  {n:'企微任务巡检', d:'按设定的间隔自动巡检企微里的待办任务，只执行发布时间在范围内的任务', x:'企微任务巡检', ip:1}
+  {n:'企微任务巡检', d:'按设定的间隔自动巡检企微里的待办任务，只执行发布时间在范围内的任务', x:'企微任务巡检', ip:1},
+  {n:'自动打招呼', d:'好友通过后自动发欢迎语', own:'自动打招呼', greet:1}
 ];
 var HVA_TASKS_W=null;   /* 本屏草稿：{scope:[类型名], extra:{AI抖音…:bool}}；保存才写回，返回＝丢弃 */
 function hvaTasksOpen(){ go('host-ai-tasks') }
 function hvaTasksDraft(){
   return {scope:HVA_SCOPE.slice(),
           extra:{'AI抖音拓客':!!HVA_TASKS_EXTRA['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_EXTRA['AI抖音同城拓客'],
-                 '企微任务巡检':!!HVA_TASKS_EXTRA['企微任务巡检']}};
+                 '企微任务巡检':!!HVA_TASKS_EXTRA['企微任务巡检'],
+                 '自动打招呼':HVA_MINE.indexOf('自动打招呼')>=0}};
 }
 function hvaCardOn(c){
   if(c.x)return !!HVA_TASKS_W.extra[c.x];
+  if(c.own)return !!HVA_TASKS_W.extra[c.own];
   for(var i=0;i<c.t.length;i++)if(HVA_TASKS_W.scope.indexOf(c.t[i])<0)return false;
   return true;
 }
@@ -10228,10 +10233,10 @@ function hvaTaskIc(i){
     +'<svg width="22" height="22" viewBox="0 0 24 24">'
     +'<path d="M12 21.4c4-4.4 6-7.6 6-10.2a6 6 0 1 0-12 0c0 2.6 2 5.8 6 10.2z" fill="#FF5BB0"/>'
     +'<circle cx="12" cy="11" r="2.3" fill="#fff"/></svg></span>';
-  var shape=['c','c','s','s','c','','c','c','c','c','c'][i];
+  var shape=['c','c','s','s','c','','c','c','c','c','c','c'][i];
   var glyph=[I('megaphone',12,2.2),I('refresh',12,2.4),I('message',12,2.4),I('users',12,2.2),I('play',10,0),'',
              I('userplus',12,2.2),I('bell',12,2.2),I('chat2',12,2.2),I('building',12,1.9),
-             I('clock',12,2.2)][i];
+             I('clock',12,2.2),I('hand',12,2.2)][i];
   return '<span class="htt-ic '+shape+' i'+i+'" aria-hidden="true">'+glyph+'</span>';
 }
 /* 移除那枚：稿子是红底圆＋白横杠，不是描边减号 */
@@ -10265,7 +10270,7 @@ REND['host-ai-tasks']=function(){
 function hvaTaskToggle(i){
   if(!HVA_TASKS_W)return;
   var c=HVA_CARDS[i],on=hvaCardOn(c),j,n,at;
-  if(c.x){ HVA_TASKS_W.extra[c.x]=!on; }
+  if(c.x||c.own){ HVA_TASKS_W.extra[c.x||c.own]=!on; }
   else{
     for(j=0;j<c.t.length;j++){
       n=c.t[j];at=HVA_TASKS_W.scope.indexOf(n);
@@ -10277,6 +10282,7 @@ function hvaTaskToggle(i){
 }
 function hvaTaskSet(i){
   if(HVA_CARDS[i].ip){hvaIpOpen();return}
+  if(HVA_CARDS[i].greet){HVA_ACT='自动打招呼';go('host-ai-act');return}
   toast(HVA_CARDS[i].n+' · 设置（演示范围外）')
 }
 function hvaTasksDirty(){
@@ -10284,7 +10290,8 @@ function hvaTasksDirty(){
   if(HVA_TASKS_W.scope.slice().sort().join('|')!==HVA_SCOPE.slice().sort().join('|'))return true;
   return (!!HVA_TASKS_W.extra['AI抖音拓客']!==!!HVA_TASKS_EXTRA['AI抖音拓客'])
     || (!!HVA_TASKS_W.extra['AI抖音同城拓客']!==!!HVA_TASKS_EXTRA['AI抖音同城拓客'])
-    || (!!HVA_TASKS_W.extra['企微任务巡检']!==!!HVA_TASKS_EXTRA['企微任务巡检']);
+    || (!!HVA_TASKS_W.extra['企微任务巡检']!==!!HVA_TASKS_EXTRA['企微任务巡检'])
+    || (!!HVA_TASKS_W.extra['自动打招呼']!==(HVA_MINE.indexOf('自动打招呼')>=0));
 }
 function hvaTasksSave(){
   if(!HVA_TASKS_W)return;
@@ -10293,7 +10300,10 @@ function hvaTasksSave(){
   for(i=0;i<order.length;i++)if(HVA_TASKS_W.scope.indexOf(order[i])>=0)next.push(order[i]);
   HVA_SCOPE=next;
   HVA_TASKS_EXTRA={'AI抖音拓客':!!HVA_TASKS_W.extra['AI抖音拓客'],'AI抖音同城拓客':!!HVA_TASKS_W.extra['AI抖音同城拓客'],
-    '企微任务巡检':!!HVA_TASKS_W.extra['企微任务巡检']};
+    '企微任务巡检':!!HVA_TASKS_W.extra['企微任务巡检'],'自动打招呼':!!HVA_TASKS_W.extra['自动打招呼']};
+  var gi=HVA_MINE.indexOf('自动打招呼');
+  if(HVA_TASKS_W.extra['自动打招呼']){ if(gi<0)HVA_MINE.push('自动打招呼'); }
+  else if(gi>=0)HVA_MINE.splice(gi,1);
   HVA_TASKS_W=null;
   toast('已保存');
   back();
