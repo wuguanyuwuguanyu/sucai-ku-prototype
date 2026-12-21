@@ -2749,14 +2749,7 @@ body.cw-dragging #cwContentFoot{opacity:.35;pointer-events:none;transition:opaci
   margin:0 15px 15px;height:42px;border:1px dashed var(--primary);border-radius:12px;background:#fff;
   color:var(--primary);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .hva-addmsg:disabled{opacity:.45;cursor:default}
-/* 企业锁定的只读行：标签在左、值在右，整行可点（点了回一句为什么） */
-.hva-lrow{display:flex;align-items:flex-start;gap:10px;width:100%;padding:13px 15px;border:0;
-  background:none;font:inherit;text-align:left}
-.hva-lrow+.hva-lrow{box-shadow:inset 0 1px 0 #EFF2F9}
-.hva-lrow .lb{flex:none;width:118px;font-size:13.5px;font-weight:600;color:#2A4A7E}
-.hva-lrow .vl{flex:1;min-width:0;font-size:13.5px;color:#5B7099;line-height:1.55;word-break:break-word}
-.hva-lrow .vl.ph{color:#A9B6CD}
-.hva-lrow .hva-lock{margin-left:2px}
+
 /* 多选行（「选择回复平台」）。一行一个平台：左边一枚品牌色方块标，右边一枚勾。
    **勾不占位**——没勾时留白（visibility，不是 display）：用 display 的话，勾一出现整列名字
    就往左跳一下，勾一取消又跳回来。行比上面几类行略高（方块标撑起来的），内边距相应收到 10px。
@@ -10422,11 +10415,10 @@ function hvaIpBack(){
 
 /* ---------- 自动打招呼设置 · 企业侧配置（2026-12-21）----------
    入口＝「托管范围」浮层下段「自动打招呼」那一行的「设置」。
-   PC 后台「数智员工托管 → 自动打招呼 → 设置」存的是同一份配置（经外壳转交）：
-   企业配过之后整页只读，值取企业那份，顶部给「由企业统一设置」说明卡；
-   管理员锁（HVA_ADMIN_LOCKED）同样锁这一屏。字段与 PC 抽屉一一对应。 */
-var HVA_GREET_DEF={verify:'被动验证（客户主动添加我）',tag:'',note:'日期前缀',noteText:'',
-  hello:false,msgs:[],card:false,interval:5};
+   PC 后台「数智员工托管 → 自动打招呼 → 设置」只配托管巡检间隔（不低于 5 分钟、不设上限、默认 5 分钟），
+   经外壳转交；企业配过之后 App 这一项只读、值取企业那份，其余设置仍由员工自己改。
+   管理员锁（HVA_ADMIN_LOCKED）同样锁这一项。 */
+var HVA_GREET_DEF={interval:5};
 function hvaGreetLocked(){
   if(HVA_ADMIN_LOCKED)return true;
   try{return !!(window.parent&&window.parent.__REA_HG_COMPANY===true)}catch(e){return false}
@@ -10434,28 +10426,18 @@ function hvaGreetLocked(){
 function hvaGreetCompanyCfg(){
   try{
     var c=window.parent&&window.parent.__REA_HG_COMPANY_CFG;
-    if(c)return {
-      verify:c.verify||HVA_GREET_DEF.verify, tag:c.tag||'', note:c.note||HVA_GREET_DEF.note,
-      noteText:c.noteText||'', hello:!!c.hello,
-      msgs:Array.isArray(c.msgs)?c.msgs.slice(0,5):[], card:!!c.card,
-      interval:(parseInt(c.interval,10)>=HVA_FREQ_MIN?parseInt(c.interval,10):HVA_GREET_DEF.interval)
-    };
+    if(c){
+      var n=parseInt(c.interval,10);
+      return {interval:(n>=HVA_FREQ_MIN?n:HVA_GREET_DEF.interval)};
+    }
   }catch(e){}
   return null;
 }
-function hvaGreetLocalCfg(){
-  var c=HVA_ACTCFG['自动打招呼'];
-  return {verify:c.verify,tag:c.tag,note:c.note,noteText:c.noteText,hello:!!c.hello,msgs:c.msgs||[],card:!!c.card,
-    interval:c.freq==='自定义分钟'?(parseInt(c.freqMin,10)||HVA_GREET_DEF.interval):(parseInt(c.freq,10)||HVA_GREET_DEF.interval)};
-}
-function hvaGreetCfg(){
+function hvaGreetIntervalVal(){
   var c=hvaGreetLocked()?hvaGreetCompanyCfg():null;
-  return c||hvaGreetLocalCfg();
-}
-function hvaGreetNoteText(c){
-  if(c.note==='不备注')return '不备注';
-  if(c.note==='日期前缀')return '日期前缀';
-  return c.note+'「'+(c.noteText||'加好友日期')+'」';
+  if(c)return c.interval;
+  var l=HVA_ACTCFG['自动打招呼'];
+  return l.freq==='自定义分钟'?(parseInt(l.freqMin,10)||HVA_GREET_DEF.interval):(parseInt(l.freq,10)||HVA_GREET_DEF.interval);
 }
 function hvaGreetMsgsHtml(c,lk){
   var msgs=c.msgs||[],h='',i;
@@ -10494,24 +10476,6 @@ function hvaMsgDel(idx){
   var c=HVA_ACTCFG['自动打招呼'],msgs=(c.msgs||[]).slice();
   msgs.splice(idx,1); c.msgs=msgs;
   hvaMsgClose(); REND['host-ai-act']();
-}
-/* 锁定时这一屏的只读版：值照正常对比度显示，只把控件收走；每行可点，点了回一句为什么。 */
-function hvaGreetLockedHtml(c){
-  var h=hvaLockNoteHtml(),lk='<span class="hva-lock">'+I('lock',14,2.2)+'</span>';
-  h+='<div class="hva-form">'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">好友验证方式</span><span class="vl">'+esc(c.verify)+'</span>'+lk+'</button>'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">设置标签</span><span class="vl'+(c.tag?'':' ph')+'">'+esc(c.tag||'未设置')+'</span>'+lk+'</button>'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">选择备注</span><span class="vl">'+esc(hvaGreetNoteText(c))+'</span>'+lk+'</button>'
-  +'</div>';
-  h+='<div class="hva-form">'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">通过后自动打招呼</span><span class="vl">'+(c.hello?'已开启':'已关闭')+'</span>'+lk+'</button>'
-    +hvaGreetMsgsHtml(c,true)
-  +'</div>';
-  h+='<div class="hva-form">'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">推送名片至企业微信</span><span class="vl">'+(c.card?'已开启':'已关闭')+'</span>'+lk+'</button>'
-    +'<button class="hva-lrow" onclick="hvaLockNote()"><span class="lb">托管巡检间隔</span><span class="vl">每 '+(c.interval||HVA_GREET_DEF.interval)+' 分钟</span>'+lk+'</button>'
-  +'</div>';
-  return h;
 }
 
 /* ---------- 托管动作配置（二级页）· 照现网设置截图 ----------
@@ -10746,10 +10710,7 @@ REND['host-ai-act']=function(){
         +'</div></div>';
     }
   }else{
-    if(hvaGreetLocked()){
-      h+=hvaGreetLockedHtml(hvaGreetCfg());
-    }else{
-      h+='<div class="hva-form"><div class="hva-form-h">好友验证方式</div>'+hvaActRadios('verify')+'</div>';
+    h+='<div class="hva-form"><div class="hva-form-h">好友验证方式</div>'+hvaActRadios('verify')+'</div>';
       h+='<div class="hva-form"><div class="hva-form-h">设置标签</div>'+hvaActInp('tag','','请输入')+'</div>';
       /* 「选择备注」那卡：四档与后台「自动打招呼 · 新建」的好友设置一致（2026-11-18）。
          日期前缀／不备注这两档不需要备注文字，选中时不出输入框；备注前缀／备注后缀才出，
@@ -10777,20 +10738,25 @@ REND['host-ai-act']=function(){
          点那一格就地变输入框并聚焦，不另起一行（见 hvaFreqSeg）。
          卡序放在最后：先定「怎么加好友、怎么备注、要不要打招呼」，最后才是「多久做一次」。
          下限 5 分钟、不设上限、默认 5 分钟；PC 后台配同一项。 */
-      h+='<div class="hva-form"><div class="hva-form-h">托管巡检间隔</div>'
-        +'<div class="hva-txt">托管状态下，每隔多久执行一次自动打招呼</div>'
-        +'<div class="hva-segpad">'+hvaFreqSeg()
-        +(c.freq==='自定义分钟'?'<div class="hva-freq-note" id="hvaFreqNote">'+HVA_FREQ_HINT+'</div>':'')
-        +'</div></div>';
-    }
+      if(hvaGreetLocked()){
+        h+='<div class="hva-form"><button class="hva-lockcard" onclick="hvaLockNote()">'
+          +'<span class="hva-form-h">托管巡检间隔<span class="hva-lock">'+I('lock',14,2.2)+'</span></span>'
+          +'<span class="hva-txt">每隔 '+hvaGreetIntervalVal()+' 分钟执行一次自动打招呼</span>'
+        +'</button></div>';
+      }else{
+        h+='<div class="hva-form"><div class="hva-form-h">托管巡检间隔</div>'
+          +'<div class="hva-txt">托管状态下，每隔多久执行一次自动打招呼</div>'
+          +'<div class="hva-segpad">'+hvaFreqSeg()
+          +(c.freq==='自定义分钟'?'<div class="hva-freq-note" id="hvaFreqNote">'+HVA_FREQ_HINT+'</div>':'')
+          +'</div></div>';
+      }
   }
   /* 2026-10-20 产品：**AI智能回复那一屏撤掉页底这颗按钮**（它那颗写「保存方案」）。
      与设置页同理，这一屏也没有草稿态：平台勾选、更新时间都是点了就写回（hvaActSet），
      按钮只负责退出去＋说一句摘要。返回用页头左侧箭头。
      另外三屏（朋友圈互动／画像分析／自动打招呼）**保留**：那几屏有输入框与成组的单选，
-     页底那颗仍是"这一屏看完了、存下"的落点，产品这次只点名了回复那一屏。
-     自动打招呼被企业侧锁定时没有可保存的控件，也不出这颗按钮。 */
-  if(HVA_ACT!=='AI智能回复'&&!(HVA_ACT==='自动打招呼'&&hvaGreetLocked()))
+     页底那颗仍是"这一屏看完了、存下"的落点，产品这次只点名了回复那一屏。 */
+  if(HVA_ACT!=='AI智能回复')
     h+='<div class="hva-foot"><button class="btn btn-primary btn-block" onclick="hvaActSave()">'
       +(HVA_ACT==='画像分析'?'保存设置':'保存方案')+'</button></div>';
   $('hvaActBody').innerHTML=h;
@@ -10801,7 +10767,7 @@ function hvaActSave(){
   var c=hvaCurCfg(),i,n=0,s='',nm;
   /* 自动打招呼 · 自定义间隔：**不合法就不让存**，并把焦点送回那一格（手机键盘跟着起来）。
      不静默落到默认值，也不把「未填」存成一条规则——托管会按一个员工没选过的间隔去跑。 */
-  if(HVA_ACT==='自动打招呼'&&c.freq==='自定义分钟'){
+  if(HVA_ACT==='自动打招呼'&&!hvaGreetLocked()&&c.freq==='自定义分钟'){
     if(!hvaFreqOk()){
       hvaFreqNote(true);
       var fe=$('hvaActBody').querySelector('.tk-seg-inp input');
@@ -10826,7 +10792,7 @@ function hvaActSave(){
         :'备注'+(c.note==='备注后缀'?'后缀':'前缀')+'「'+(c.noteText||'加好友日期')+'」')
       +' · 通过后自动打招呼 '+(c.hello?'已开启':'已关闭')
       +' · 推送名片至企业微信 '+(c.card?'已开启':'已关闭')
-      +' · 托管巡检间隔 '+(c.freq==='自定义分钟'?(c.freqMin?'每 '+c.freqMin+' 分钟':'自定义（分钟数未填）'):c.freq);
+      +' · 托管巡检间隔 '+(hvaGreetLocked()?'每 '+hvaGreetIntervalVal()+' 分钟':(c.freq==='自定义分钟'?(c.freqMin?'每 '+c.freqMin+' 分钟':'自定义（分钟数未填）'):c.freq));
   }
   toast('已保存「'+HVA_ACT+'」的设置：'+s);
   back();
@@ -22139,8 +22105,7 @@ render();
   var reaHostIpCfg = {interval:10,range:'当日',from:'',to:''}; // 企业侧托管巡检设置（数智员工托管 → 企微巡检）
   /* 企业侧自动打招呼设置（数智员工托管 → 自动打招呼 → 设置，2026-12-21）：
      与 App 的「自动打招呼设置」同一份配置，存过之后 App 那一屏只读、值取这一份。 */
-  var reaHostGreetCfg = {verify:'被动验证（客户主动添加我）',tag:'',note:'日期前缀',noteText:'',
-    hello:false,msgs:[],card:false,interval:5};
+  var reaHostGreetCfg = {interval:5};
   /* 微信营销任务 · 视频号发布任务 · 详情（2026-11-23）：快照里只抓到模块页与新建页，
      详情没有源目录、不在 37 页内。壳由 reaSynthPages() 克隆「视频号发布任务」模块页
      （侧栏组与选中项都跟着来），正文来自载体块 srcWxVideoDetail；版式沿用快照的 AntD 类
@@ -38803,23 +38768,8 @@ checkCross();
 .rea-hc-btn{height:32px;padding:0 14px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;color:#1F2329;font:inherit;font-size:13px;cursor:pointer}
 .rea-hc-btn.pri{background:#1677FF;border-color:#1677FF;color:#fff}
 .rea-hc-drawer-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #E5E8EF}
-.rea-hc-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rea-hc-row .rea-hc-lab{margin-bottom:0}
-.rea-hc-sw{position:relative;flex:none;width:40px;height:22px;padding:0;border:0;border-radius:11px;background:#D9DEE8;cursor:pointer;transition:background .15s}
-.rea-hc-sw::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.22);transition:transform .15s}
-.rea-hc-sw[aria-checked="true"]{background:#1677FF}
-.rea-hc-sw[aria-checked="true"]::after{transform:translateX(18px)}
-.rea-hc-msgs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.rea-hc-msgs[hidden]{display:none}
-.rea-hc-msg{display:flex;align-items:center;gap:6px}
-.rea-hc-msg .rea-hc-inp{flex:1;min-width:0}
-.rea-hc-msg-x{flex:none;width:28px;height:28px;border:0;border-radius:6px;background:none;color:#8F959E;font-size:16px;line-height:1;cursor:pointer}
-.rea-hc-msg-x:hover{background:#FFF1F0;color:#FF4D4F}
-.rea-hc-add{height:32px;border:1px dashed #91CAFF;border-radius:8px;background:#F5F9FF;color:#1677FF;font:inherit;font-size:12px;cursor:pointer}
-.rea-hc-add:disabled{opacity:.45;cursor:default}
 .rea-hc-inwrap{display:flex;align-items:center;gap:6px}
 .rea-hc-inwrap .rea-hc-inp{width:120px}
-.rea-hc-extra[hidden]{display:none}
 .rea-hc-toast{position:fixed;top:24px;left:50%;z-index:1300;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08);color:#1F2329;font-size:14px;line-height:20px;opacity:0;visibility:hidden;transform:translate(-50%,-8px);transition:opacity .18s,transform .18s,visibility .18s}
 .rea-hc-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .rea-hc-toast::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#52C41A}
@@ -39117,137 +39067,34 @@ ipDrawer.querySelector('[data-ip-h-save]').addEventListener('click',function(){
   closeIpHost();say('企微巡检设置已保存');
 });
 
-/* 自动打招呼设置抽屉（2026-12-21）：企业侧统一配置员工的自动打招呼。
-   字段与 App「自动打招呼设置」一一对应；App 那一屏读的是同一份配置（经外壳转交），
-   企业保存过之后 App 那屏只读。托管巡检间隔最低 5 分钟、不设上限、默认 5 分钟。 */
+/* 自动打招呼设置抽屉（2026-12-21）：企业侧只设托管巡检间隔（不低于 5 分钟、不设上限、默认 5 分钟）。
+   App「自动打招呼设置」读同一份配置，那一项只读；其余设置仍由员工自己在 App 里改。 */
 var HGS=window.__REA_HG_HOST_CFG||{};
-var HGH={
-  verify:HGS.verify||'被动验证（客户主动添加我）',
-  tag:HGS.tag||'',
-  note:HGS.note||'日期前缀',
-  noteText:HGS.noteText||'',
-  hello:!!HGS.hello,
-  msgs:Array.isArray(HGS.msgs)?HGS.msgs.slice(0,5):[],
-  card:!!HGS.card,
-  interval:(parseInt(HGS.interval,10)>=5?parseInt(HGS.interval,10):5)
-};
-var HG_VERIFY=['被动验证（客户主动添加我）','主动验证（我主动添加客户）'];
-var HG_NOTE=['日期前缀','备注前缀','备注后缀','不备注'];
-function hgEsc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function hgOptsHtml(list,cur){
-  var h='',i;
-  for(i=0;i<list.length;i++)h+='<button type="button" class="rea-hc-opt'+(list[i]===cur?' on':'')+'" data-v="'+hgEsc(list[i])+'">'+hgEsc(list[i])+'</button>';
-  return h;
-}
+var HGH={interval:(parseInt(HGS.interval,10)>=5?parseInt(HGS.interval,10):5)};
 var hgMask=document.createElement('div');hgMask.className='rea-hc-mask';hgMask.hidden=true;
 var hgDrawer=document.createElement('aside');hgDrawer.className='rea-hc-drawer';hgDrawer.hidden=true;
 hgDrawer.innerHTML='<div class="rea-hc-drawer-h"><span>自动打招呼设置</span><button type="button" data-hg-close aria-label="关闭">×</button></div>'
   +'<div class="rea-hc-drawer-b">'
-    +'<div><div class="rea-hc-lab">好友验证方式</div><div class="rea-hc-opts" data-hg-verify>'+hgOptsHtml(HG_VERIFY,HGH.verify)+'</div></div>'
-    +'<div><div class="rea-hc-lab">设置标签</div><input class="rea-hc-inp" data-hg-tag placeholder="请输入" value="'+hgEsc(HGH.tag)+'"></div>'
-    +'<div><div class="rea-hc-lab">选择备注</div><div class="rea-hc-opts" data-hg-note>'+hgOptsHtml(HG_NOTE,HGH.note)+'</div>'
-      +'<div class="rea-hc-extra" data-hg-notetxt-wrap style="margin-top:10px"><input class="rea-hc-inp" data-hg-notetxt placeholder="留空则用加好友日期" value="'+hgEsc(HGH.noteText)+'" style="width:100%"></div></div>'
-    +'<div>'
-      +'<div class="rea-hc-row"><div class="rea-hc-lab">通过后自动打招呼</div><button type="button" class="rea-hc-sw" data-hg-hello role="switch" aria-checked="'+HGH.hello+'" aria-label="通过后自动打招呼"></button></div>'
-      +'<div class="rea-hc-msgs" data-hg-msgs>'
-        +'<div data-hg-msg-list></div>'
-        +'<button type="button" class="rea-hc-add" data-hg-add></button>'
-      +'</div>'
-    +'</div>'
-    +'<div class="rea-hc-row"><div class="rea-hc-lab">推送名片至企业微信</div><button type="button" class="rea-hc-sw" data-hg-card role="switch" aria-checked="'+HGH.card+'" aria-label="推送名片至企业微信"></button></div>'
     +'<div><div class="rea-hc-lab">托管巡检间隔</div>'
       +'<div class="rea-hc-inwrap"><input class="rea-hc-inp" inputmode="numeric" data-hg-interval value="'+HGH.interval+'"><span class="rea-hc-sub">分钟</span></div>'
       +'<div class="rea-hc-err" data-hg-err></div></div>'
   +'</div>'
   +'<div class="rea-hc-drawer-f"><button type="button" class="rea-hc-btn" data-hg-cancel>取消</button><button type="button" class="rea-hc-btn pri" data-hg-save>保存</button></div>';
 document.body.appendChild(hgMask);document.body.appendChild(hgDrawer);
-var hgMsgList=hgDrawer.querySelector('[data-hg-msg-list]');
-var hgAddBtn=hgDrawer.querySelector('[data-hg-add]');
-function hgMsgRow(v){
-  var row=document.createElement('div');row.className='rea-hc-msg';
-  var inp=document.createElement('input');inp.className='rea-hc-inp';inp.setAttribute('data-hg-msg','');inp.placeholder='请输入消息内容';inp.value=v||'';
-  var x=document.createElement('button');x.type='button';x.className='rea-hc-msg-x';x.setAttribute('data-hg-msg-x','');x.setAttribute('aria-label','删除');x.textContent='×';
-  row.appendChild(inp);row.appendChild(x);return row;
-}
-function hgSyncMsgs(){
-  var n=hgMsgList.querySelectorAll('.rea-hc-msg').length;
-  hgAddBtn.textContent='＋ 添加（'+n+'/5）';
-  hgAddBtn.disabled=n>=5;
-  hgDrawer.querySelector('[data-hg-msgs]').hidden=hgDrawer.querySelector('[data-hg-hello]').getAttribute('aria-checked')!=='true';
-}
-function hgSyncNote(){
-  var b=hgDrawer.querySelector('[data-hg-note] .on');
-  var v=b?b.getAttribute('data-v'):'日期前缀';
-  hgDrawer.querySelector('[data-hg-notetxt-wrap]').hidden=!(v==='备注前缀'||v==='备注后缀');
-}
 function openHgHost(){
   hgMask.hidden=false;hgDrawer.hidden=false;
-  hgDrawer.querySelector('[data-hg-tag]').value=HGH.tag||'';
-  hgDrawer.querySelector('[data-hg-notetxt]').value=HGH.noteText||'';
   hgDrawer.querySelector('[data-hg-interval]').value=HGH.interval||5;
-  hgDrawer.querySelector('[data-hg-hello]').setAttribute('aria-checked',HGH.hello?'true':'false');
-  hgDrawer.querySelector('[data-hg-card]').setAttribute('aria-checked',HGH.card?'true':'false');
-  Array.prototype.forEach.call(hgDrawer.querySelectorAll('[data-hg-verify] .rea-hc-opt'),function(b){
-    b.classList.toggle('on',b.getAttribute('data-v')===HGH.verify);
-  });
-  Array.prototype.forEach.call(hgDrawer.querySelectorAll('[data-hg-note] .rea-hc-opt'),function(b){
-    b.classList.toggle('on',b.getAttribute('data-v')===HGH.note);
-  });
-  hgMsgList.innerHTML='';
-  for(var k=0;k<HGH.msgs.length;k++)hgMsgList.appendChild(hgMsgRow(HGH.msgs[k]));
   hgDrawer.querySelector('[data-hg-err]').classList.remove('on');
-  hgSyncMsgs();hgSyncNote();
 }
 function closeHgHost(){hgMask.hidden=true;hgDrawer.hidden=true}
 hgMask.addEventListener('click',closeHgHost);
 hgDrawer.querySelector('[data-hg-close]').addEventListener('click',closeHgHost);
 hgDrawer.querySelector('[data-hg-cancel]').addEventListener('click',closeHgHost);
-function hgPick(sel,cls){
-  Array.prototype.forEach.call(hgDrawer.querySelectorAll(sel+' .rea-hc-opt'),function(b){
-    b.addEventListener('click',function(){
-      Array.prototype.forEach.call(hgDrawer.querySelectorAll(sel+' .rea-hc-opt'),function(x){x.classList.remove('on')});
-      b.classList.add('on');hgSyncNote();
-    });
-  });
-}
-hgPick('[data-hg-verify]');hgPick('[data-hg-note]');
-function hgToggle(el){el.setAttribute('aria-checked',el.getAttribute('aria-checked')==='true'?'false':'true')}
-hgDrawer.querySelector('[data-hg-hello]').addEventListener('click',function(){hgToggle(this);hgSyncMsgs()});
-hgDrawer.querySelector('[data-hg-card]').addEventListener('click',function(){hgToggle(this)});
-hgAddBtn.addEventListener('click',function(){
-  if(hgMsgList.querySelectorAll('.rea-hc-msg').length>=5)return;
-  var row=hgMsgRow('');hgMsgList.appendChild(row);
-  var inp=row.querySelector('input');if(inp)try{inp.focus()}catch(e){}
-  hgSyncMsgs();
-});
-hgMsgList.addEventListener('click',function(e){
-  var t=e.target;
-  if(t&&t.getAttribute&&t.getAttribute('data-hg-msg-x')!==null){
-    var row=t.parentNode;if(row&&row.parentNode)row.parentNode.removeChild(row);
-    hgSyncMsgs();
-  }
-});
 hgDrawer.querySelector('[data-hg-save]').addEventListener('click',function(){
   var iv=String(hgDrawer.querySelector('[data-hg-interval]').value||'').replace(/\s/g,'');
   var e=hgDrawer.querySelector('[data-hg-err]');e.classList.remove('on');
   if(!/^\d+$/.test(iv)||parseInt(iv,10)<5){e.textContent='请填写不小于 5 的整数';e.classList.add('on');return}
-  var vb=hgDrawer.querySelector('[data-hg-verify] .on');
-  var nb=hgDrawer.querySelector('[data-hg-note] .on');
-  var msgInputs=hgMsgList.querySelectorAll('[data-hg-msg]'),msgs=[],k;
-  for(k=0;k<msgInputs.length;k++){
-    var mv=String(msgInputs[k].value||'').trim();
-    if(mv&&msgs.length<5)msgs.push(mv);
-  }
-  HGH={
-    verify:vb?vb.getAttribute('data-v'):'被动验证（客户主动添加我）',
-    tag:String(hgDrawer.querySelector('[data-hg-tag]').value||'').trim(),
-    note:nb?nb.getAttribute('data-v'):'日期前缀',
-    noteText:String(hgDrawer.querySelector('[data-hg-notetxt]').value||'').trim(),
-    hello:hgDrawer.querySelector('[data-hg-hello]').getAttribute('aria-checked')==='true',
-    msgs:msgs,
-    card:hgDrawer.querySelector('[data-hg-card]').getAttribute('aria-checked')==='true',
-    interval:parseInt(iv,10)
-  };
+  HGH={interval:parseInt(iv,10)};
   parent.postMessage({reaHostHgSave:HGH},'*');
   closeHgHost();say('自动打招呼设置已保存');
 });
