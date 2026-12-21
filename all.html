@@ -4184,15 +4184,41 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
   padding:0 8px 0 12px;border-radius:15px;background:rgba(255,255,255,.88);
   font-size:12.5px;font-weight:600;color:#3B6BE0;
   box-shadow:0 6px 14px -10px rgba(70,80,190,.65)}
-/* 待人工会话（二级页） */
-#host-ai-pending{background:var(--surface)}
-.hvp-scroll{padding:0 16px 24px}
-.hvp-count{flex:none;padding-right:12px;font-size:13px;font-weight:500;color:#8C9BB8}
-.hvp-card{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;margin-bottom:10px;
-  background:#fff;box-shadow:0 10px 24px -22px rgba(60,70,120,.6),inset 0 0 0 1px #ECEAF4}
-.hvp-card .hva-pend-main{flex:1;min-width:0}
-.hvp-clear{flex:none;height:32px;margin-right:8px;padding:0 10px;border:0;border-radius:16px;background:none;
-  font-family:var(--f);font-size:13px;font-weight:600;color:#5A54F9;position:relative;overflow:hidden;cursor:pointer}
+/* 需人工回复（二级页）· 2026-12-21 照 Figma 节点 2445:1955「人工回复列表」1:1 复刻。
+   稿 750×1624，长度一律按 412/750 = 0.54933 折算（×k），y 再减 34（.screen::before 已占掉状态栏那 34px）。
+   底色＝稿上 #EDF4FF→#F7F8FE 竖直渐变，顶部那两团淡紫雾是稿上的位图（ADR-0042：零位图，用径向渐变还原）。
+   卡片 690×200 → 379×109.9、圆角 30 → 16.48、卡间距 20 → 11、白 90% 透 ＋ 稿上那层淡蓝投影。 */
+#host-ai-pending{background:
+  radial-gradient(75% 32% at 67% 0%,rgba(225,158,250,.16) 0%,rgba(225,158,250,.10) 30%,rgba(225,158,250,.04) 60%,rgba(225,158,250,.012) 82%,rgba(225,158,250,0) 100%),
+  linear-gradient(180deg,#EDF4FF 0%,#F7F8FE 100%)}
+.hvp-head{position:relative;flex:none;height:58.3px}
+.hvp-back{position:absolute;left:4.6px;top:5px;width:48px;height:48px;color:#102953}
+.hvp-title{position:absolute;left:0;right:0;top:20.4px;height:18.7px;margin:0;text-align:center;
+  font-size:18.7px;line-height:18.7px;font-weight:500;color:#102953;letter-spacing:0;pointer-events:none}
+.hvp-clear{position:absolute;right:9.8px;top:11px;height:40px;padding:0 10px;display:flex;align-items:center;
+  font-size:14.3px;line-height:19.2px;font-weight:400;white-space:nowrap;overflow:hidden;cursor:pointer;
+  background-image:linear-gradient(90deg,#1677FF,#9452FF);-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent}
+.hvp-scroll{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  padding:0 16.48px 24px}
+.hvp-scroll::-webkit-scrollbar{display:none}
+.hvp-card{position:relative;height:109.9px;margin-bottom:11px;border-radius:16.48px;
+  background:rgba(255,255,255,.9);box-shadow:0 1.1px 16.5px #F1F2FF}
+.hvp-name{position:absolute;left:17.58px;top:18.68px;font-size:17.58px;line-height:19.78px;font-weight:500;
+  white-space:nowrap;background-image:linear-gradient(90deg,#245BB9,#102953);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hvp-time{position:absolute;right:15.93px;top:21.98px;font-size:13.18px;line-height:13.18px;color:#AFB9C8;white-space:nowrap}
+.hvp-why{position:absolute;left:18.68px;right:70px;top:50.98px;font-size:13.18px;line-height:19.78px;color:#466DAD;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvp-foot{position:absolute;left:19.77px;right:70px;top:81.3px;height:13.18px;display:flex;align-items:center;min-width:0}
+.hvp-wx{flex:none;width:13.82px;height:11.44px;display:flex;align-items:center;justify-content:center}
+.hvp-acct{margin-left:3.21px;min-width:0;font-size:12.63px;line-height:13.18px;color:#95A3B8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvp-copy{flex:none;width:27.18px;height:27.18px;margin:-7px -7px -7px -1.52px;padding:7px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#95A3B8;position:relative;overflow:hidden}
+.hvp-rm{position:absolute;right:6.48px;top:65.1px;padding:14px 10px;display:inline-flex;align-items:center;gap:2.75px;
+  border-radius:12px;font-size:13.18px;line-height:13.18px;color:#90A7CC;overflow:hidden}
+.hvp-rm span{display:block}
 .hvp-dlg-t{font-size:18px;font-weight:500;color:var(--on-surface);margin:0 0 10px}
 .hvp-dlg-b{font-size:14px;line-height:1.6;color:var(--on-surface-variant);margin:0 0 20px}
 .hvp-dlg-a{display:flex;justify-content:flex-end;gap:8px}
@@ -4631,16 +4657,15 @@ body[data-motion="fade"] .panel.anim-in{animation:panelSwapIn .36s var(--emph) .
           <div class="hvr-stage" id="hvrStage"></div>
         </section>
 
-        <!-- 需人工回复（二级页）· 2026-12-15。
+        <!-- 需人工回复（二级页）· 2026-12-21 照 Figma 节点 2445:1955「人工回复列表」1:1 复刻。
              主页只留摘要卡与数量，全部未确认项住这一页：转人工上百个也只在这页里滚动，不占主页。
-             每条写明客户微信昵称、微信账号、原因和转人工时间；「已处理」移出清单、下次托管恢复自动回复。
-             右上「全部已处理」＝批量确认已处理，先弹确认框说明会移出多少会话。 -->
+             每条写明客户微信昵称、微信账号、原因和转人工时间；「清除」移出清单、下次托管恢复自动回复。
+             右上「一键清除」＝批量确认清除，先弹确认框说明会移出多少会话。 -->
         <section class="screen" id="host-ai-pending">
-          <div class="appbar-back hvp-bar">
-            <button class="iconbtn" onclick="back()" id="hvpBack" title="返回"></button>
-            <h3>需人工回复</h3>
-            <span class="hvp-count" id="hvpCount"></span>
-            <button class="hvp-clear" id="hvpClear" onclick="hvaPendClearAll()">全部已处理</button>
+          <div class="hvp-head">
+            <button class="iconbtn hvp-back" onclick="back()" id="hvpBack" title="返回" aria-label="返回"></button>
+            <h3 class="hvp-title">需人工回复</h3>
+            <button class="hvp-clear" id="hvpClear" onclick="hvaPendClearAll()">一键清除</button>
           </div>
           <div class="scroll hvp-scroll" id="hvpBody"></div>
         </section>
@@ -5747,7 +5772,7 @@ function syncNav(id,params){
 }
 
 /* ---------- Material ripple（统一按压反馈，替代缩放） ---------- */
-var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvp-clear,.hvp-dlg-a button,.hvr-fab';
+var RIP_SEL='.cw-textact,.btn,.chip,.iconbtn,.cell,.wk-card,.p-card,.pc-btn,.rp-btn,.dk,.tab,.lib-tab,.gri,.more-link,.switch,.gpill,.wx-send,.col-card,.pchip,.cmp-row,.pflt,.pk-field,.pk-a,.ps-mic,.ps-play,.ps-rt,.bm-row,.hp-tip-card,.ra-swap,.ra-hit-row,.hv-row,.hv-tool,.hv-chip,.hv-tab button,.hv-go,.hv-more,.hv-more-row,.hv-banner,.hv-msg,.hv-stat,.ht-item,.ht-chip,.tk-card,.tk-btn,.tk-seg button,.tk-can,.tk-d,.tk-all,.tk-more,.hm-item,.hm-edit,.hva-qkcir,.hva-crow-b,.hva-cfg,.hva-agent,.hva-cell,.hva-srow,.hva-actrow,.hva-radio,.hva-actin,.hva-plat,.hva-sx,.hva-setlink,.hva-scope-x,.hva-scope-add,.hva-host-sw,.hva-lockcard,.acct-av,.fw-opt,.fw-link,.fw-ed,.fw-lim .ed,.lib-flt,.ai-close,.hw-add,.cust-seg button,.cust-copy,.cust-acct-row,.cw-btn,.cw-ib,.cw-op,.cw-units button,.cw-rec,.cw-kv .op,.cw-nosend,.cw-info,.cw-rpb,.cw-goto,.cw-tutplay,.cw-rcpt,.cw-persact,.cw-perschat,.cwp-tabs button,.cwp-grps button.cust-lastmsg,.cw-persq-ai,.qc-backbtn,.qc-run,.hva-pend-done,.hva-pendsum,.hvp-clear,.hvp-rm,.hvp-copy,.hvp-dlg-a button,.hvr-fab';
 function ripInit(){
   document.addEventListener('pointerdown',function(e){
     var t=e.target.closest ? e.target.closest(RIP_SEL) : null;
@@ -9176,11 +9201,15 @@ var HVA_LOG=[
       {k:'box',crows:[['AI仿写评论：','灯光氛围感很好，户外过夜续航确实关键，这款充一次能用几晚？']]}]}
   ]}
 ];
-/* 待人工会话（转人工后、员工点「已处理」前）——演示数据；条目形状见 PRD §3.3。
-   展示四项：客户微信昵称、微信账号、原因、转人工时间。 */
+/* 待人工会话（转人工后、员工点「清除」前）——演示数据；条目形状见 PRD §3.3。
+   展示四项：客户微信昵称、微信账号、原因、转人工时间。条目取自 Figma 2445:1955「人工回复列表」。 */
 var HVA_PENDING_INIT=[
-  {nick:'李经理',wxid:'wxid_lijingli',reason:'客户明确要求人工',at:'今天 14:02'},
-  {nick:'王女士',wxid:'wxid_wang_88',reason:'技能请求：暗线安装需工程师现场勘察',at:'今天 13:53'}
+  {nick:'王女士',wxid:'WangWan@-888888',reason:'技能请求：暗线安装需工程师现场勘察',at:'今天20:38'},
+  {nick:'李经理',wxid:'Miss Li@-888888',reason:'客户明确要求人工',at:'今天20:38'},
+  {nick:'王女士',wxid:'WangWan@-888888',reason:'技能请求：暗线安装需工程师现场勘察',at:'今天20:38'},
+  {nick:'李经理',wxid:'Miss Li@-888888',reason:'客户明确要求人工',at:'今天20:38'},
+  {nick:'王女士',wxid:'WangWan@-888888',reason:'技能请求：暗线安装需工程师现场勘察',at:'今天20:38'},
+  {nick:'李经理',wxid:'Miss Li@-888888',reason:'客户明确要求人工',at:'今天20:38'}
 ];
 var HVA_PENDING=HVA_PENDING_INIT.map(function(x){return{nick:x.nick,wxid:x.wxid,reason:x.reason,at:x.at}});
 /* 执行浮屏（演示件）的当前状态：paused＝员工点了「暂停去处理」或「暂停」；done/total＝进度条读数。 */
@@ -9199,19 +9228,32 @@ function hvaPendHtml(){
       +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
     +'</span></button>';
 }
+/* 需人工回复页的三枚图形照 Figma 2445:1955 原样内嵌（返回箭头／微信标／复制／移除）。 */
+var HVP_BACK='<svg width="18.7" height="16.2" viewBox="0 0 34.0037 29.4592" fill="none" aria-hidden="true">'
+  +'<path d="M32.4766 13.2012H5.29996L15.8536 2.64751C16.4499 2.0513 16.4499 1.07677 15.8536 0.480493L15.8195 0.446619C15.2233 -0.149658 14.249 -0.149658 13.6527 0.451346L0.447208 13.6568C-0.149069 14.2531 -0.149069 15.2274 0.447208 15.8237L0.476295 15.8577C0.481264 15.8577 0.486051 15.8625 0.486051 15.8625L13.6283 29.0047C14.2342 29.6107 15.2233 29.6107 15.8292 29.0047C16.4352 28.3988 16.4352 27.4098 15.8292 26.8038L5.28057 16.2552H32.4766C33.3153 16.2552 34.0037 15.5669 34.0037 14.7282C34.0037 13.8895 33.3153 13.2012 32.4766 13.2012Z" fill="#102953"/></svg>';
+var HVP_WX='<svg width="13.82" height="11.44" viewBox="0 0 25.1599 20.7987" fill="none" aria-hidden="true">'
+  +'<path d="M5.92851 14.9477L5.9285 14.9477L5.7976 14.9167L2.7018 16.4928L3.57425 13.7627C1.3509 12.1866 0 10.1321 0 7.68349C0 3.37736 4.02455 0 8.89341 0C13.2557 0 17.1114 2.70189 17.8713 6.33255C17.5898 6.3044 17.3084 6.27626 17.0269 6.27626C12.8054 6.33255 9.48443 9.51289 9.48443 13.4531C9.48443 14.1005 9.597 14.7197 9.76586 15.3388C9.48443 15.367 9.17485 15.3951 8.89341 15.3951C7.81389 15.3951 6.9414 15.1881 5.92851 14.9477ZM22.0641 18.5471L22.7395 20.7987L20.3192 19.4477C19.4467 19.6729 18.5461 19.898 17.6455 19.898C13.3958 19.898 10.0467 16.971 10.0467 13.3403C10.0186 9.73783 13.3677 6.81078 17.5893 6.81078C21.6138 6.81078 25.1599 9.76597 25.1599 13.3685C25.1599 15.3949 23.8372 17.1962 22.0641 18.5471ZM6.06474 3.88359C5.35565 3.88359 4.64656 4.40359 4.64656 5.18359C4.64656 5.96359 5.35565 6.48359 6.06474 6.48359C6.77384 6.48359 7.24656 5.96359 7.24656 5.18359C7.24656 4.37109 6.77384 3.88359 6.06474 3.88359ZM12.0488 6.48359C12.7579 6.48359 13.2306 5.93109 13.2306 5.18359C13.2306 4.40359 12.7579 3.88359 12.0488 3.88359C11.3397 3.88359 10.6306 4.40359 10.6306 5.18359C10.6306 5.96359 11.3397 6.48359 12.0488 6.48359ZM14.5591 12.2605C14.5591 11.773 14.9985 11.2205 15.4672 11.2205C16.1703 11.2205 16.6391 11.7405 16.6391 12.2605C16.6391 12.7805 16.1703 13.3005 15.4672 13.3005C15.0278 13.3005 14.5591 12.813 14.5591 12.2605ZM20.6672 11.2205C20.1985 11.2205 19.7591 11.773 19.7591 12.2605C19.7591 12.813 20.2278 13.3005 20.6672 13.3005C21.3703 13.3005 21.8391 12.7805 21.8391 12.2605C21.8391 11.7405 21.3703 11.2205 20.6672 11.2205Z" fill="#5AD293"/></svg>';
+var HVP_COPY='<svg width="13.18" height="13.18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+  +'<path d="M9.10526 2H20.1579C21.1752 2.00001 22 2.82474 22 3.84209V14.8947C22 15.9121 21.1753 16.7368 20.1579 16.7368H9.10526C8.08789 16.7368 7.26315 15.9121 7.26315 14.8947V3.84209C7.26316 2.82473 8.0879 2 9.10526 2ZM9.10526 3.57895C8.95993 3.57895 8.84211 3.69676 8.8421 3.84209V14.8947C8.8421 14.9645 8.86982 15.0315 8.91918 15.0808C8.96853 15.1302 9.03547 15.1579 9.10526 15.1579H20.1579C20.3032 15.1579 20.421 15.0401 20.421 14.8947V3.84209C20.421 3.69677 20.3032 3.57896 20.1579 3.57895H9.10526ZM15.9474 18.0528C15.5113 18.0528 15.1579 18.4063 15.1579 18.8423V20.1579C15.1579 20.3032 15.0401 20.421 14.8947 20.421H3.84209C3.69677 20.421 3.57896 20.3032 3.57895 20.1579V9.10526C3.57895 8.95993 3.69676 8.84211 3.84209 8.8421H4.97649C5.4125 8.8421 5.76596 8.48864 5.76596 8.05262C5.76596 7.61661 5.4125 7.26315 4.97649 7.26315H3.84209C2.82473 7.26316 2 8.0879 2 9.10526V20.1579C2.00001 21.1752 2.82474 22 3.84209 22H14.8947C15.9121 22 16.7368 21.1753 16.7368 20.1579V18.8423C16.7368 18.4063 16.3834 18.0528 15.9474 18.0528Z" fill="#95A3B8"/></svg>';
+var HVP_MINUS='<svg width="13.18" height="13.18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+  +'<path d="M12 1C18.0753 1 23 5.9236 23 12C23 18.0753 18.0764 23 12 23C5.9247 23 1 18.0764 1 12C1 5.9247 5.92362 1 12 1ZM7.59668 11.0098C7.04921 11.0117 6.60841 11.4561 6.61035 12.002C6.60872 12.2601 6.71146 12.5129 6.89648 12.6992L6.97949 12.7734C7.15341 12.9128 7.37068 12.99 7.5957 12.9902H16.4033C16.9508 12.9883 17.3916 12.5439 17.3896 11.998C17.3913 11.7399 17.2885 11.4871 17.1035 11.3008L17.0205 11.2266C16.8466 11.0872 16.6293 11.01 16.4043 11.0098H7.59668Z" fill="#A2B6D8"/></svg>';
 REND['host-ai-pending']=function(){
-  $('hvpBack').innerHTML=I('back',24,2);
-  $('hvpCount').textContent=HVA_PENDING.length?HVA_PENDING.length+' 个':'';
+  $('hvpBack').innerHTML=HVP_BACK;
   $('hvpClear').style.display=HVA_PENDING.length?'':'none';
   if(!HVA_PENDING.length){$('hvpBody').innerHTML='<div class="hv-empty">没有需人工回复的会话</div>';return}
   var h='';
   for(var i=0;i<HVA_PENDING.length;i++){
     var p=HVA_PENDING[i];
-    h+='<div class="hvp-card"><div class="hva-pend-main">'
-      +'<div class="hva-pend-row"><span class="hva-pend-name">'+esc(p.nick)+'</span>'
-      +'<span class="hva-pend-acct">'+esc(p.wxid)+'</span><span class="hva-pend-time">'+esc(p.at)+'</span></div>'
-      +'<div class="hva-pend-why">'+esc(p.reason)+'</div></div>'
-      +'<button class="hva-pend-done" onclick="hvaPendDone('+i+')">已处理</button></div>';
+    var wx=String(p.wxid).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    h+='<div class="hvp-card">'
+      +'<span class="hvp-name">'+esc(p.nick)+'</span>'
+      +'<span class="hvp-time">'+esc(p.at)+'</span>'
+      +'<div class="hvp-why">'+esc(p.reason)+'</div>'
+      +'<div class="hvp-foot"><span class="hvp-wx">'+HVP_WX+'</span>'
+      +'<span class="hvp-acct">'+esc(p.wxid)+'</span>'
+      +'<button class="hvp-copy" onclick="copyText(\''+wx+'\',\'微信号已复制\')" aria-label="复制微信号" title="复制微信号">'+HVP_COPY+'</button></div>'
+      +'<button class="hvp-rm" onclick="hvaPendDone('+i+')">'+HVP_MINUS+'<span>清除</span></button>'
+      +'</div>';
   }
   $('hvpBody').innerHTML=h;
 };
@@ -9221,15 +9263,15 @@ function hvaPendDone(i){
   if(cur==='host-ai')REND['host-ai']();
   else if(cur==='host-ai-run')REND['host-ai-run']();
   else if(cur==='host-ai-pending')REND['host-ai-pending']();
-  toast('「'+p.nick+'」已处理，下次托管恢复 AI 回复');
+  toast('「'+p.nick+'」已清除，下次托管恢复 AI 回复');
 }
 function hvaPendClearAll(){
   if(!HVA_PENDING.length)return;
   var n=HVA_PENDING.length;
-  var w=openDlg('<h4 class="hvp-dlg-t">全部已处理？</h4>'
+  var w=openDlg('<h4 class="hvp-dlg-t">一键清除？</h4>'
     +'<p class="hvp-dlg-b">将移出 '+n+' 个会话，下次托管这些会话恢复 AI 自动回复。</p>'
     +'<div class="hvp-dlg-a"><button class="hvp-dlg-no" onclick="dlgClose(this)">取消</button>'
-    +'<button class="hvp-dlg-ok" onclick="hvaPendClearAllYes(this)">全部已处理</button></div>');
+    +'<button class="hvp-dlg-ok" onclick="hvaPendClearAllYes(this)">一键清除</button></div>');
   return w;
 }
 function hvaPendClearAllYes(el){
@@ -9239,7 +9281,7 @@ function hvaPendClearAllYes(el){
   if(cur==='host-ai')REND['host-ai']();
   else if(cur==='host-ai-run')REND['host-ai-run']();
   else if(cur==='host-ai-pending')REND['host-ai-pending']();
-  toast(n+' 个会话已处理，下次托管恢复 AI 回复');
+  toast(n+' 个会话已清除，下次托管恢复 AI 回复');
 }
 /* 副屏：托管执行浮屏。转人工后出现常驻提示，点「暂停去处理」＝先暂停脚本、收起遮罩，再进该会话。 */
 function hvaRunSet(paused){ HVA_RUN.paused=!!paused; REND['host-ai-run'](); }
