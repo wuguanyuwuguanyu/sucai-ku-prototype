@@ -42771,10 +42771,11 @@ draw();
   const REA_AGENT_SKILLS={
     'customer-read':{name:'查看客户详情',summary:'默认查看当前员工有权查看的全部客户字段'},
     'customer-update':{name:'更新客户详情',summary:'按更新规则补充或修改客户资料'},
-    'equipment-update-profile':{name:'维护客户档案',summary:'读取旧值并按字段规则核对、更新档案'},
-    'equipment-recommend':{name:'推荐设备与版本',summary:'根据门店情况推荐设备和版本',knowledgeBase:REA_AGENT_BOOKS.equipment},
-    'equipment-quote':{name:'查询标准报价和活动',summary:'核实标准价格和公开活动',knowledgeBase:REA_AGENT_BOOKS.pricing},
-    'equipment-support':{name:'安装与售后咨询',summary:'核实上门安装、保修和故障处理',knowledgeBase:REA_AGENT_BOOKS.service}
+    /* 以下四条已从技能选择器下架，保留定义供已有智能体回显名称与知识库校验。 */
+    'equipment-update-profile':{name:'维护客户档案',summary:'读取旧值并按字段规则核对、更新档案',retired:true},
+    'equipment-recommend':{name:'推荐设备与版本',summary:'根据门店情况推荐设备和版本',knowledgeBase:REA_AGENT_BOOKS.equipment,retired:true},
+    'equipment-quote':{name:'查询标准报价和活动',summary:'核实标准价格和公开活动',knowledgeBase:REA_AGENT_BOOKS.pricing,retired:true},
+    'equipment-support':{name:'安装与售后咨询',summary:'核实上门安装、保修和故障处理',knowledgeBase:REA_AGENT_BOOKS.service,retired:true}
   };
 
   /* 智能体列表：新建走标准表单，已有 Agent 与工作流各用原编辑器。 */
@@ -46694,6 +46695,7 @@ draw();
       },()=>done(selected));
       confirm.disabled=true;
       for(const [id,skill] of Object.entries(catalog)){
+        if(skill.retired) continue;
         const attached=skillIds.includes(id);
         const missingBook=skill.knowledgeBase&&!knowledgeBases.includes(skill.knowledgeBase);
         const option=el('label','rea-ac-catalog-option');
