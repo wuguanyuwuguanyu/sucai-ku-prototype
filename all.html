@@ -46823,22 +46823,9 @@ draw();
           state.fields=[...selected];
           delete state.legacyConditions;
         }else{
-          const empty=[...selected].find(id=>{
-            const draft=drafts.get(id);
-            return draft.mode==='custom'&&!draft.custom.trim();
-          });
-          if(empty){
-            const control=controls.get(empty);
-            control.setCustomValidity('请填写判断条件和要写入的值');
-            control.reportValidity();
-            return false;
-          }
           state.rules=[...selected].map(fieldId=>{
-            const d=drafts.get(fieldId);
-            if(d.legacy&&d.mode==='custom'&&d.custom===d.legacy.rule)return d.legacy;
-            const rule=(d.mode==='custom'?d.custom:d.extra).trim();
-            const allowOverwrite=d.mode==='correct'||(d.mode==='custom'&&d.overwrite);
-            return {fieldId,mode:d.mode,allowOverwrite,rule};
+            const {mode,rule}=drafts.get(fieldId);
+            return {fieldId,mode,allowOverwrite:mode==='overwrite',rule:rule.trim()};
           });
           delete state.legacyRule;
         }
@@ -46878,66 +46865,38 @@ draw();
         }
         if(!drafts.has(id)){
           const old=state.rules.find(item=>item.fieldId===id);
-          const mode=old?.mode||(old||id==='custom.903'?'custom':'fill');
+          // 兼容旧的「允许更正」和「自定义判断」。不从规则原文推断覆盖权限。
+          const overwrite=old?.mode==='overwrite'||old?.mode==='correct'||
+            (old?.mode==='custom'&&old.allowOverwrite===true);
           const rule=old?.rule||'';
-          drafts.set(id,{mode,custom:mode==='custom'?rule:'',extra:mode==='custom'?'':rule,
-            expanded:mode!=='custom'&&!!rule,overwrite:mode==='custom'&&!!old?.allowOverwrite,
-            legacy:old&&!old.mode?old:null});
+          drafts.set(id,{mode:overwrite?'overwrite':'fill',rule,expanded:!!rule.trim()});
         }
         const draft=drafts.get(id);
         const row=el('div','rea-ac-crm-rule'),head=el('div','rea-ac-head');
         const remove=button('×',()=>{change(id,name,false);sync();checks.get(id).focus();},'rea-ac-cross');
         remove.setAttribute('aria-label','移除'+name);
         const line=el('div','rea-ac-crm-mode');
-        const mode=select({fill:'仅补充空白',correct:'允许更正',custom:'自定义判断'},draft.mode);
+        const mode=select({fill:'仅补充空白',overwrite:'允许覆盖'},draft.mode);
         mode.setAttribute('aria-label',name+'更新方式');
-        const control=input('','','textarea');
+        mode.onchange=()=>{draft.mode=mode.value;};
+        const example=id==='custom.903'?'客户计划 30 天内购车且明确要求试驾时，标为高意向。':'填写取值条件和取值方式（选填）';
+        const control=input(draft.rule,example,'textarea');
         control.rows=2;
-        const extra=button('补充规则',()=>{
+        control.setAttribute('aria-label',name+'自定义取值规则');
+        control.oninput=()=>{draft.rule=control.value;};
+        const toggle=button('',()=>{
           draft.expanded=!draft.expanded;
-          renderMode();
+          renderRule();
           if(draft.expanded)control.focus();
         });
-        const overwrite=checkbox('允许覆盖已有值',checked=>{
-          draft.overwrite=checked;
-          draft.legacy=null;
-          showOverwrite();
-        });
-        overwrite.check.setAttribute('aria-label',name+'允许覆盖已有值');
-        function showOverwrite(){
-          overwrite.check.indeterminate=!!draft.legacy;
-          overwrite.check.checked=draft.overwrite;
-          overwrite.label.lastChild.textContent=draft.legacy?'沿用原覆盖条件':'允许覆盖已有值';
+        function renderRule(){
+          control.hidden=!draft.expanded;
+          toggle.textContent=draft.expanded?'收起取值规则':draft.rule.trim()?'编辑取值规则':'自定义取值规则';
+          toggle.setAttribute('aria-expanded',String(draft.expanded));
         }
-        function renderMode(){
-          const custom=draft.mode==='custom';
-          extra.hidden=custom;
-          extra.textContent=draft.expanded?'收起规则':draft.extra.trim()?'编辑规则':'补充规则';
-          extra.setAttribute('aria-expanded',String(!custom&&draft.expanded));
-          overwrite.label.hidden=!custom;
-          showOverwrite();
-          control.hidden=!custom&&!draft.expanded;
-          control.required=custom;
-          control.setCustomValidity('');
-          control.value=custom?draft.custom:draft.extra;
-          control.setAttribute('aria-label',name+(custom?'判断规则':'补充规则'));
-          control.placeholder=custom?(id==='custom.903'?'客户计划 30 天内购车且明确要求试驾时，标为高意向。':'填写判断条件和要写入的值'):'补充更新条件（选填）';
-        }
-        mode.onchange=()=>{
-          draft.mode=mode.value;
-          renderMode();
-          row.scrollIntoView({block:'nearest'});
-        };
-        control.oninput=()=>{
-          control.setCustomValidity('');
-          if(draft.mode==='custom'){
-            draft.custom=control.value;
-            if(draft.legacy){draft.legacy=null;showOverwrite();}
-          }else draft.extra=control.value;
-        };
-        renderMode();
+        renderRule();
         head.append(el('strong','',name),remove);
-        line.append(mode,extra,overwrite.label);
+        line.append(mode,toggle);
         row.append(head,line,control);
         controls.set(id,control);
         rules.append(row);
