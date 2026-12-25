@@ -45963,7 +45963,18 @@ draw();
 .rea-segmented{display:flex;gap:2px;padding:2px;border-radius:8px;background:#F2F3F5}
 .rea-segmented-item{flex:1;height:30px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:14px;color:#1F2329;cursor:pointer}
 .rea-segmented-item.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-#prompt.rea-ac-prompt{min-height:176px;padding:16px;line-height:1.8;resize:vertical}
+.rea-ac-role-editor{display:flex;flex-direction:column;min-height:176px;height:256px;resize:vertical;overflow:hidden;border:1px solid #E5E8EF;border-radius:8px;background:#fff;color:#1F2329;transition:border-color .16s}
+.rea-ac-role-editor:focus-within,.rea-ac-role-editor:hover{border-color:#1677FF}
+.rea-ac-role-text{flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;outline:none;font-size:14px;line-height:26px}
+.rea-ac-role-text:empty::before{content:attr(aria-placeholder);color:#8F959E;pointer-events:none}
+.rea-ac-role-editor .rea-ac-mention{align-self:flex-end;margin:0 8px 8px;color:#1677FF;font-weight:500}
+.rea-ac-role-editor .rea-ac-mention:disabled{color:#8F959E;cursor:not-allowed}
+.rea-ac-ref{display:inline-block;vertical-align:baseline;white-space:nowrap;background:#E6F4FF;color:#1677FF;border-radius:6px;padding:0 8px;margin:0 2px;line-height:24px;font-weight:500;cursor:pointer}
+.rea-ac-ref.off{color:#646A73;background:#F7F8FA}
+.rea-ac-ref.off::after{content:" · 已关闭";font-size:12px}
+.rea-ac-mentions{position:fixed;inset:auto;margin:0;width:192px;background:#fff;padding:8px;border-radius:8px;border:1px solid #E5E8EF;box-shadow:0 6px 16px rgba(0,0,0,.08);color:#1F2329}
+.rea-ac-mentions [role=option]{padding:8px;border-radius:6px;cursor:pointer;font-size:14px;line-height:24px}
+.rea-ac-mentions [aria-selected=true]{background:#E6F4FF;color:#1677FF}
 .rea-ac-crm{margin-bottom:24px;padding:0 24px;color:#1F2329}
 .rea-ac-crm h2{font-size:16px;font-weight:600;line-height:24px;margin:0 0 8px}
 .rea-ac-crm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
@@ -46391,7 +46402,188 @@ draw();
       basicCard.parentElement.insertBefore(row,basicCard);
       left.append(basicCard); right.append(modelCard);
     }
-    /* 角色正文与客户资料授权分开保存。 */
+    // 引用只记录在正文中，技能是否可用始终由独立配置决定。
+    const roleEditor=setupRoleEditor();
+    function setupRoleEditor(){
+      const editor=el('div','rea-ac-role-editor'), area=el('div','rea-ac-role-text');
+      const trigger=button('@ 技能',()=>open(false),'rea-ac-mention');
+      const menu=el('div','rea-ac-mentions');
+      menu.popover='manual';
+      menu.id='rea-ac-mentions';
+      menu.setAttribute('role','listbox');
+      menu.setAttribute('aria-label','引用技能');
+      area.contentEditable='true';
+      area.setAttribute('role','textbox');
+      area.setAttribute('aria-label','角色设定');
+      area.setAttribute('aria-placeholder','输入角色设定');
+      area.setAttribute('aria-multiline','true');
+      area.setAttribute('aria-autocomplete','list');
+      for(const node of [trigger,area]){
+        node.setAttribute('aria-controls',menu.id);
+        node.setAttribute('aria-haspopup','listbox');
+      }
+      editor.append(area,trigger,menu);
+      prompt.style.display='none';
+      prompt.after(editor);
+      const ids=['customer-read','customer-update'];
+      function enabled(id){
+        if(id==='customer-read')return crm.read.enabled;
+        if(id==='customer-update')return crm.update.enabled;
+        return skillIds.includes(id);
+      }
+      function chip(id){
+        const tag=el('span','rea-ac-ref',catalog[id]?.name||legacy.get(id)?.name||id);
+        tag.dataset.skill=id;
+        tag.contentEditable='false';
+        return tag;
+      }
+      for(const part of saved.roleParts||[prompt.value]){
+        if(typeof part==='string'){if(part)area.append(part);}
+        else if(part?.skillId)area.append(chip(part.skillId));
+      }
+      let mark=null, target=null, anchor=null, index=0;
+      const selection=window.getSelection();
+      function remember(){
+        if(selection.rangeCount&&area.contains(selection.anchorNode)&&area.contains(selection.focusNode)){
+          mark=selection.getRangeAt(0).cloneRange();
+        }
+      }
+      document.addEventListener('selectionchange',remember);
+      function restore(range){
+        area.focus({preventScroll:true});
+        selection.removeAllRanges();
+        selection.addRange(range);
+        remember();
+      }
+      function close(){
+        if(target)menu.hidePopover();
+        target=anchor=null;
+        trigger.setAttribute('aria-expanded','false');
+        area.removeAttribute('aria-activedescendant');
+      }
+      function refresh(){
+        close();
+        trigger.disabled=!ids.some(enabled);
+        trigger.title=trigger.disabled?'请先开启查看或更新客户资料':'引用已开启的技能';
+        for(const tag of area.querySelectorAll('.rea-ac-ref')){
+          tag.classList.toggle('off',!enabled(tag.dataset.skill));
+        }
+      }
+      function highlight(i){
+        index=(i+menu.children.length)%menu.children.length;
+        Array.from(menu.children).forEach((item,j)=>item.setAttribute('aria-selected',String(index===j)));
+        area.setAttribute('aria-activedescendant',menu.children[index].id);
+      }
+      function insert(id){
+        if(!target||!enabled(id))return;
+        const range=target;
+        close();
+        restore(range);
+        // 仅插入由本地目录生成的标签，让浏览器保留撤销记录。
+        const tag=chip(id);
+        tag.dataset.inserted='1';
+        document.execCommand('insertHTML',false,tag.outerHTML);
+        const inserted=area.querySelector('[data-inserted]');
+        if(inserted){
+          delete inserted.dataset.inserted;
+          const after=document.createRange();
+          after.setStartAfter(inserted);
+          after.collapse(true);
+          restore(after);
+        }
+      }
+      function open(typed){
+        close();
+        if(trigger.disabled)return;
+        remember();
+        const range=mark?.cloneRange()||document.createRange();
+        if(!area.contains(range.startContainer)){range.selectNodeContents(area);range.collapse(false);}
+        if(typed){
+          // 先让浏览器输入 @，选中后才替换。取消或继续输入邮箱时保留原文。
+          const node=range.endContainer,pos=range.endOffset;
+          if(node.nodeType!==3||!pos||!['@','＠'].includes(node.data[pos-1]))return;
+          range.setStart(node,pos-1);
+        }else restore(range);
+        target=range;
+        menu.replaceChildren();
+        ids.filter(enabled).forEach((id,i)=>{
+          const option=el('div','',catalog[id].name);
+          option.id='rea-ac-mention-'+id;
+          option.setAttribute('role','option');
+          option.onmousemove=()=>highlight(i);
+          option.onclick=()=>insert(id);
+          menu.append(option);
+        });
+        trigger.setAttribute('aria-expanded','true');
+        highlight(0);
+        anchor=typed?range:trigger;
+        menu.showPopover();
+        positionMenu();
+      }
+      function positionMenu(){
+        if(!anchor)return;
+        const rect=anchor.getBoundingClientRect();
+        const bounds=editor.getBoundingClientRect();
+        if(rect.bottom<Math.max(0,bounds.top)||rect.top>Math.min(innerHeight,bounds.bottom)){close();return;}
+        const x=anchor===trigger?rect.right-menu.offsetWidth:rect.left;
+        menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';
+        menu.style.top=(rect.bottom+menu.offsetHeight+16<innerHeight?rect.bottom+8:rect.top-menu.offsetHeight-8)+'px';
+      }
+      trigger.onmousedown=menu.onmousedown=e=>e.preventDefault();
+      area.onblur=close;
+      area.onmousedown=close;
+      area.ondrop=e=>e.preventDefault();
+      area.onpaste=e=>{
+        e.preventDefault();
+        document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
+      };
+      area.onclick=e=>{
+        const tag=e.target.closest('.rea-ac-ref');
+        if(tag){const range=document.createRange();range.selectNode(tag);restore(range);}
+      };
+      area.oninput=e=>{
+        refresh();
+        remember();
+        if(!e.isComposing&&['@','＠'].includes(e.data))open(true);
+      };
+      area.onkeydown=e=>{
+        if(e.isComposing)return;
+        if(target){
+          if(['ArrowUp','ArrowDown','Enter','Escape'].includes(e.key)){
+            e.preventDefault();
+            if(e.key==='Enter')menu.children[index].click();
+            else if(e.key==='Escape')close();
+            else highlight(index+(e.key==='ArrowDown'?1:-1));
+            return;
+          }
+          close();
+        }
+        if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak');}
+      };
+      document.addEventListener('scroll',positionMenu,true);
+      window.addEventListener('resize',close);
+      function serialize(){
+        const parts=[];
+        function text(s){
+          if(!s)return;
+          if(typeof parts.at(-1)==='string')parts[parts.length-1]+=s;
+          else parts.push(s);
+        }
+        function read(root){
+          for(const node of root.childNodes){
+            if(node.nodeType===3)text(node.data);
+            else if(node.matches('.rea-ac-ref[data-skill]'))parts.push({skillId:node.dataset.skill});
+            else if(node.tagName==='BR'){if(node.nextSibling)text('\n');}
+            else{if(node.matches('div,p')&&node.previousSibling)text('\n');read(node);}
+          }
+        }
+        read(area);
+        prompt.value=parts.map(p=>typeof p==='string'?p:catalog[p.skillId]?.name||legacy.get(p.skillId)?.name||p.skillId).join('');
+        return parts;
+      }
+      refresh();
+      return {serialize,refresh};
+    }
     function setupRoleKnowledgeRow(){
       const oldRow=kbCard.closest('.ant-row');
       const row=el('div','rea-two-col rea-equal-row');
@@ -46400,25 +46592,12 @@ draw();
       roleCard.parentElement.insertBefore(row,roleCard);
       left.append(roleCard); right.append(kbCard);
       if(oldRow&&oldRow!==row&&oldRow.classList.contains('ant-row')) oldRow.remove();
-      prompt.classList.add('rea-ac-prompt');
-      prompt.setAttribute('aria-label','角色设定');
-      prompt.placeholder='输入角色设定';
-      if(saved.roleParts){
-        // 独立的旧引用不用展示。句内引用按普通文字保留，避免截断管理员原话。
-        const parts=saved.roleParts;
-        prompt.value=parts.map((part,i)=>{
-          if(typeof part==='string') return part;
-          const inline=(typeof parts[i-1]==='string'&&/\S[^\n]*$/.test(parts[i-1]))||
-            (typeof parts[i+1]==='string'&&/^[^\n]*\S/.test(parts[i+1]));
-          return inline?(catalog[part.skillId]?.name||legacy.get(part.skillId)?.name||part.skillId):'';
-        }).join('').trimEnd();
-      }
       if(skillIds.length){
         const previous=el('div');
         for(const key of skillIds){
           const line=el('div','rea-ac-crm-line');
           line.append(el('span','',catalog[key]?.name||legacy.get(key)?.name||key),
-            button('移除',()=>{skillIds.splice(skillIds.indexOf(key),1);line.remove();}));
+            button('移除',()=>{skillIds.splice(skillIds.indexOf(key),1);line.remove();roleEditor.refresh();}));
           previous.append(line);
         }
         roleCard.querySelector('.ant-card-body').append(previous);
@@ -46468,6 +46647,7 @@ draw();
         const settings=button('设置',edit);
         settings.setAttribute('aria-label','设置'+title);
         function render(){
+          roleEditor.refresh();
           toggle.classList.toggle('ant-switch-checked',state.enabled);
           toggle.setAttribute('aria-checked',String(state.enabled));
           settings.hidden=!state.enabled;
@@ -46747,9 +46927,10 @@ draw();
         return;
       }
       const segmentedOn=segmentedSwitch?segmentedSwitch.classList.contains('ant-switch-checked'):segmented;
+      const roleParts=roleEditor.serialize();
       try{
         demo.save(existing?.id||null,'enterprise',{...config,kind:'live',name:title,desc:desc.value.trim(),role:prompt.value,
-          knowledge:knowledgeBases.length>0,standardForm:{rules,skillIds,customerProfile:crm,
+          knowledge:knowledgeBases.length>0,standardForm:{rules,skillIds,roleParts,customerProfile:crm,
             ...(legacySkills.length?{skills:legacySkills}:{}),knowledgeBases,segmented:segmentedOn,model:model||undefined,business:business||undefined}});
       }catch(error){
         nameError.textContent='保存失败，请重试';
