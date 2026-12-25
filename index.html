@@ -46006,14 +46006,12 @@ draw();
 .rea-ac-crm-pick,.rea-ac-crm-rules{overflow:auto;padding:8px 24px 16px;min-width:0;scroll-padding:8px}
 .rea-ac-crm-pick{padding-inline:16px}
 .rea-ac-crm-rules:empty::after{content:"请选择要更新的字段";display:block;text-align:center;color:#646A73;margin-top:32px}
-.rea-ac-crm-rule{display:grid;gap:8px}
-.rea-ac-crm-rule+.rea-ac-crm-rule{margin-top:16px;padding-top:16px;border-top:1px solid #E5E8EF}
+.rea-ac-crm-rule{display:grid;gap:8px;padding:8px 0}
+.rea-ac-crm-rule+.rea-ac-crm-rule{border-top:1px solid #E5E8EF}
 .rea-ac-crm-rule textarea.ant-input{width:100%;padding:8px;resize:vertical;font-size:14px;line-height:24px;border-radius:8px}
-.rea-ac-crm-mode{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.rea-ac-crm-mode select.ant-input{width:184px;height:36px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;color:#1F2329;cursor:pointer;padding:0 8px}
-.rea-ac-crm-mode select.ant-input:hover,.rea-ac-crm-mode select.ant-input:focus{border-color:#1677FF;outline:none}
-.rea-ac-crm-mode .rea-ac-action{padding:0 8px;color:#1677FF}
-.rea-ac-crm-rule .rea-ac-head{display:flex;align-items:center;justify-content:space-between}
+.rea-ac-crm-rule .rea-ac-head{display:flex;align-items:center;gap:16px;min-height:32px}
+.rea-ac-crm-rule .rea-ac-head strong{margin-right:auto;overflow-wrap:anywhere}
+.rea-ac-crm-rule .rea-ac-action{flex:none;padding:0 8px;color:#1677FF}
 .rea-ac-crm-rule .rea-ac-action.rea-ac-cross{width:24px;height:24px;font-size:20px;color:#646A73;padding:0}
 .rea-ac-crm-rule .rea-ac-action.rea-ac-cross:hover{color:#1677FF;background:#E6F4FF}
 .rea-ac-crm-rule strong{padding-left:0}
@@ -46816,7 +46814,13 @@ draw();
     }
     function editProfile(title,read,state,onClose){
       const selected=new Set(read?(state.fields.length?state.fields:readable):state.rules.map(r=>r.fieldId));
-      // 每次打开使用独立草稿。切换方式、移除再勾选均保留本次输入，取消不回写。
+      // 旧版只补空的限制显式放进规则。未编辑时保留原始授权，避免重存后意外放宽。
+      function ruleText(item){
+        const text=item?.rule?.trim()||'';
+        const onlyEmpty=item?.mode==='fill'||item?.allowOverwrite===false||
+          (item?.mode==='custom'&&item.allowOverwrite!==true);
+        return onlyEmpty?['仅在字段为空时补充，已有值不修改。',text].filter(Boolean).join('\n'):text;
+      }
       const drafts=new Map();
       const {dialog,body,confirm}=skillDialog(read?title:'自动更新客户资料',()=>{
         if(read){
@@ -46824,8 +46828,9 @@ draw();
           delete state.legacyConditions;
         }else{
           state.rules=[...selected].map(fieldId=>{
-            const {mode,rule}=drafts.get(fieldId);
-            return {fieldId,mode,allowOverwrite:mode==='overwrite',rule:rule.trim()};
+            const {old,rule}=drafts.get(fieldId);
+            if(old&&rule.trim()===ruleText(old))return old;
+            return {fieldId,rule:rule.trim()};
           });
           delete state.legacyRule;
         }
@@ -46865,24 +46870,18 @@ draw();
         }
         if(!drafts.has(id)){
           const old=state.rules.find(item=>item.fieldId===id);
-          // 兼容旧的「允许更正」和「自定义判断」。不从规则原文推断覆盖权限。
-          const overwrite=old?.mode==='overwrite'||old?.mode==='correct'||
-            (old?.mode==='custom'&&old.allowOverwrite===true);
-          const rule=old?.rule||'';
-          drafts.set(id,{mode:overwrite?'overwrite':'fill',rule,expanded:!!rule.trim()});
+          const rule=ruleText(old);
+          drafts.set(id,{old,rule,expanded:!!rule});
         }
         const draft=drafts.get(id);
         const row=el('div','rea-ac-crm-rule'),head=el('div','rea-ac-head');
         const remove=button('×',()=>{change(id,name,false);sync();checks.get(id).focus();},'rea-ac-cross');
         remove.setAttribute('aria-label','移除'+name);
-        const line=el('div','rea-ac-crm-mode');
-        const mode=select({fill:'仅补充空白',overwrite:'允许覆盖'},draft.mode);
-        mode.setAttribute('aria-label',name+'更新方式');
-        mode.onchange=()=>{draft.mode=mode.value;};
-        const example=id==='custom.903'?'客户计划 30 天内购车且明确要求试驾时，标为高意向。':'填写取值条件和取值方式（选填）';
+        const example=id==='custom.903'?'客户计划 30 天内购车且明确要求试驾时，标为高意向。':
+          id==='phone'?'仅在手机号为空时补充，已有号码不修改。':'填写何时更新、填入什么值（选填）';
         const control=input(draft.rule,example,'textarea');
         control.rows=2;
-        control.setAttribute('aria-label',name+'自定义取值规则');
+        control.setAttribute('aria-label',name+'自定义规则');
         control.oninput=()=>{draft.rule=control.value;};
         const toggle=button('',()=>{
           draft.expanded=!draft.expanded;
@@ -46891,13 +46890,12 @@ draw();
         });
         function renderRule(){
           control.hidden=!draft.expanded;
-          toggle.textContent=draft.expanded?'收起取值规则':draft.rule.trim()?'编辑取值规则':'自定义取值规则';
+          toggle.textContent=draft.expanded?'收起规则':draft.rule.trim()?'编辑规则':'自定义规则';
           toggle.setAttribute('aria-expanded',String(draft.expanded));
         }
         renderRule();
-        head.append(el('strong','',name),remove);
-        line.append(mode,toggle);
-        row.append(head,line,control);
+        head.append(el('strong','',name),toggle,remove);
+        row.append(head,control);
         controls.set(id,control);
         rules.append(row);
         if(focus)row.scrollIntoView({block:'nearest'});
