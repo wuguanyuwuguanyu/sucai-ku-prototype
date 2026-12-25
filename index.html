@@ -46640,7 +46640,6 @@ draw();
         pickSkills(ids=>{
           restore(range);
           if(!ids.length)return;
-          const firstUpdate=ids.includes('customer-update')&&!skillIds.includes('customer-update')&&!crm.update.rules.length&&!crm.update.legacyRule;
           const tags=ids.map(chip);
           tags.at(-1).dataset.inserted='1';
           // 浏览器负责替换选区和原生撤销栈，插入的 HTML 只来自上面构造的标签。
@@ -46653,7 +46652,6 @@ draw();
             restore(after);
           }
           sync();
-          if(firstUpdate&&crm.update.enabled)configure('customer-update',area);
         });
       }
       sync();
