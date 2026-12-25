@@ -45999,14 +45999,23 @@ draw();
 .rea-ac-crm-group{display:grid;gap:8px}
 .rea-ac-crm-group+.rea-ac-crm-group{padding-top:16px;border-top:1px solid #E5E8EF}
 .rea-ac-crm-group strong,.rea-ac-crm-rule strong{font-weight:600;padding-left:8px}
-.rea-ac-crm-write .rea-ac-skill-body{display:grid;grid-template-columns:200px minmax(0,1fr);height:min(560px,62vh);padding:0;gap:0}
+.rea-ac-crm-write .rea-ac-skill-body{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:min(592px,65vh);padding:0;gap:0}
+.rea-ac-crm-write h3{margin:0;padding:16px 24px 8px;font-size:16px;line-height:24px;font-weight:600}
+.rea-ac-crm-write h3:first-child,.rea-ac-crm-pick{border-right:1px solid #E5E8EF}
 .rea-ac-crm-write .rea-ac-crm-options{grid-template-columns:1fr;gap:0}
-.rea-ac-crm-pick,.rea-ac-crm-rules{overflow:auto;padding:16px 24px;min-width:0}
-.rea-ac-crm-pick{padding:16px;border-right:1px solid #E5E8EF}
+.rea-ac-crm-pick,.rea-ac-crm-rules{overflow:auto;padding:8px 24px 16px;min-width:0;scroll-padding:8px}
+.rea-ac-crm-pick{padding-inline:16px}
 .rea-ac-crm-rules:empty::after{content:"请选择要更新的字段";display:block;text-align:center;color:#646A73;margin-top:32px}
-.rea-ac-crm-rule+.rea-ac-crm-rule{margin-top:16px}
-.rea-ac-crm-rule .ant-input{width:100%;padding:8px;resize:vertical;font-size:14px;line-height:24px;border-radius:8px}
-.rea-ac-crm-rule .rea-ac-head{margin-bottom:8px}
+.rea-ac-crm-rule{display:grid;gap:8px}
+.rea-ac-crm-rule+.rea-ac-crm-rule{margin-top:16px;padding-top:16px;border-top:1px solid #E5E8EF}
+.rea-ac-crm-rule textarea.ant-input{width:100%;padding:8px;resize:vertical;font-size:14px;line-height:24px;border-radius:8px}
+.rea-ac-crm-mode{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.rea-ac-crm-mode select.ant-input{width:184px;height:36px;border:1px solid #E5E8EF;border-radius:8px;background:#fff;color:#1F2329;cursor:pointer;padding:0 8px}
+.rea-ac-crm-mode select.ant-input:hover,.rea-ac-crm-mode select.ant-input:focus{border-color:#1677FF;outline:none}
+.rea-ac-crm-mode .rea-ac-action{padding:0 8px;color:#1677FF}
+.rea-ac-crm-rule .rea-ac-head{display:flex;align-items:center;justify-content:space-between}
+.rea-ac-crm-rule .rea-ac-action.rea-ac-cross{width:24px;height:24px;font-size:20px;color:#646A73;padding:0}
+.rea-ac-crm-rule .rea-ac-action.rea-ac-cross:hover{color:#1677FF;background:#E6F4FF}
 .rea-ac-crm-rule strong{padding-left:0}
 .rea-ac-crm-old{white-space:pre-wrap;overflow-wrap:anywhere;color:#646A73}
 @media(max-width:1100px){.rea-ac-crm-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -46807,20 +46816,30 @@ draw();
     }
     function editProfile(title,read,state,onClose){
       const selected=new Set(read?(state.fields.length?state.fields:readable):state.rules.map(r=>r.fieldId));
-      const drafts=new Map((state.rules||[]).map(r=>[r.fieldId,r.rule]));
-      const {dialog,body,confirm}=skillDialog(title,()=>{
+      // 每次打开使用独立草稿。切换方式、移除再勾选均保留本次输入，取消不回写。
+      const drafts=new Map();
+      const {dialog,body,confirm}=skillDialog(read?title:'自动更新客户资料',()=>{
         if(read){
           state.fields=[...selected];
           delete state.legacyConditions;
         }else{
-          const empty=[...selected].find(id=>!drafts.get(id)?.trim());
+          const empty=[...selected].find(id=>{
+            const draft=drafts.get(id);
+            return draft.mode==='custom'&&!draft.custom.trim();
+          });
           if(empty){
             const control=controls.get(empty);
-            control.setCustomValidity('请填写更新规则');
+            control.setCustomValidity('请填写判断条件和要写入的值');
             control.reportValidity();
             return false;
           }
-          state.rules=[...selected].map(fieldId=>({fieldId,rule:drafts.get(fieldId).trim()}));
+          state.rules=[...selected].map(fieldId=>{
+            const d=drafts.get(fieldId);
+            if(d.legacy&&d.mode==='custom'&&d.custom===d.legacy.rule)return d.legacy;
+            const rule=(d.mode==='custom'?d.custom:d.extra).trim();
+            const allowOverwrite=d.mode==='correct'||(d.mode==='custom'&&d.overwrite);
+            return {fieldId,mode:d.mode,allowOverwrite,rule};
+          });
           delete state.legacyRule;
         }
       },onClose);
@@ -46857,18 +46876,72 @@ draw();
           controls.delete(id);
           return;
         }
+        if(!drafts.has(id)){
+          const old=state.rules.find(item=>item.fieldId===id);
+          const mode=old?.mode||(old||id==='custom.903'?'custom':'fill');
+          const rule=old?.rule||'';
+          drafts.set(id,{mode,custom:mode==='custom'?rule:'',extra:mode==='custom'?'':rule,
+            expanded:mode!=='custom'&&!!rule,overwrite:mode==='custom'&&!!old?.allowOverwrite,
+            legacy:old&&!old.mode?old:null});
+        }
+        const draft=drafts.get(id);
         const row=el('div','rea-ac-crm-rule'),head=el('div','rea-ac-head');
-        const remove=button('移除',()=>{change(id,name,false);sync();checks.get(id).focus();});
+        const remove=button('×',()=>{change(id,name,false);sync();checks.get(id).focus();},'rea-ac-cross');
         remove.setAttribute('aria-label','移除'+name);
-        const example={phone:'客户明确换号并提供完整号码时，允许覆盖原号码。','custom.903':'客户计划 30 天内购车且明确要求试驾时，标为高意向。'};
-        const control=input(drafts.get(id)||'',example[id]||'何时更新、填什么值、能否覆盖原值','textarea');
-        control.setAttribute('aria-label',name+'更新规则');
-        control.oninput=()=>{control.setCustomValidity('');drafts.set(id,control.value);};
+        const line=el('div','rea-ac-crm-mode');
+        const mode=select({fill:'仅补充空白',correct:'允许更正',custom:'自定义判断'},draft.mode);
+        mode.setAttribute('aria-label',name+'更新方式');
+        const control=input('','','textarea');
+        control.rows=2;
+        const extra=button('补充规则',()=>{
+          draft.expanded=!draft.expanded;
+          renderMode();
+          if(draft.expanded)control.focus();
+        });
+        const overwrite=checkbox('允许覆盖已有值',checked=>{
+          draft.overwrite=checked;
+          draft.legacy=null;
+          showOverwrite();
+        });
+        overwrite.check.setAttribute('aria-label',name+'允许覆盖已有值');
+        function showOverwrite(){
+          overwrite.check.indeterminate=!!draft.legacy;
+          overwrite.check.checked=draft.overwrite;
+          overwrite.label.lastChild.textContent=draft.legacy?'沿用原覆盖条件':'允许覆盖已有值';
+        }
+        function renderMode(){
+          const custom=draft.mode==='custom';
+          extra.hidden=custom;
+          extra.textContent=draft.expanded?'收起规则':draft.extra.trim()?'编辑规则':'补充规则';
+          extra.setAttribute('aria-expanded',String(!custom&&draft.expanded));
+          overwrite.label.hidden=!custom;
+          showOverwrite();
+          control.hidden=!custom&&!draft.expanded;
+          control.required=custom;
+          control.setCustomValidity('');
+          control.value=custom?draft.custom:draft.extra;
+          control.setAttribute('aria-label',name+(custom?'判断规则':'补充规则'));
+          control.placeholder=custom?(id==='custom.903'?'客户计划 30 天内购车且明确要求试驾时，标为高意向。':'填写判断条件和要写入的值'):'补充更新条件（选填）';
+        }
+        mode.onchange=()=>{
+          draft.mode=mode.value;
+          renderMode();
+          row.scrollIntoView({block:'nearest'});
+        };
+        control.oninput=()=>{
+          control.setCustomValidity('');
+          if(draft.mode==='custom'){
+            draft.custom=control.value;
+            if(draft.legacy){draft.legacy=null;showOverwrite();}
+          }else draft.extra=control.value;
+        };
+        renderMode();
         head.append(el('strong','',name),remove);
-        row.append(head,control);
+        line.append(mode,extra,overwrite.label);
+        row.append(head,line,control);
         controls.set(id,control);
         rules.append(row);
-        if(focus) control.focus();
+        if(focus)row.scrollIntoView({block:'nearest'});
       }
       if(read){
         const option=checkbox('全选',on=>{
@@ -46883,7 +46956,7 @@ draw();
         body.append(option.label);
       }else{
         dialog.classList.add('rea-ac-crm-write');
-        body.append(picker,rules);
+        body.append(el('h3','','可选字段'),el('h3','','已选字段'),picker,rules);
         if(state.legacyRule){
           rules.append(el('strong','','原更新规则'),el('p','rea-ac-crm-old',state.legacyRule));
           confirm.textContent='替换原规则';
