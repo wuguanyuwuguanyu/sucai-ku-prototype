@@ -45999,9 +45999,12 @@ draw();
 .rea-ac-crm-group{display:grid;gap:8px}
 .rea-ac-crm-group+.rea-ac-crm-group{padding-top:16px;border-top:1px solid #E5E8EF}
 .rea-ac-crm-group strong,.rea-ac-crm-rule strong{font-weight:600;padding-left:8px}
-.rea-ac-crm-write .rea-ac-skill-body{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:min(592px,65vh);padding:0;gap:0}
+.rea-ac-crm-write .rea-ac-skill-body{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(592px,65vh);padding:0;gap:0}
 .rea-ac-crm-write h3{margin:0;padding:16px 24px 8px;font-size:16px;line-height:24px;font-weight:600}
 .rea-ac-crm-write h3:first-child,.rea-ac-crm-pick{border-right:1px solid #E5E8EF}
+.rea-ac-crm-write .rea-ac-defaults{margin:0 24px 8px;font-size:14px;line-height:22px;color:#646A73}
+.rea-ac-crm-write .rea-ac-defaults span{display:block}
+.rea-ac-crm-write .rea-ac-crm-pick{grid-row:2/4}
 .rea-ac-crm-write .rea-ac-crm-options{grid-template-columns:1fr;gap:0}
 .rea-ac-crm-pick,.rea-ac-crm-rules{overflow:auto;padding:8px 24px 16px;min-width:0;scroll-padding:8px}
 .rea-ac-crm-pick{padding-inline:16px}
@@ -46913,7 +46916,15 @@ draw();
         body.append(option.label);
       }else{
         dialog.classList.add('rea-ac-crm-write');
-        body.append(el('h3','','可选字段'),el('h3','','已选字段'),picker,rules);
+        const defaults=el('p','rea-ac-defaults');
+        defaults.id='rea-ac-update-defaults';
+        defaults.append(
+          el('span','','未填自定义规则时，AI 只用客户明确提供的信息补全空白字段。'),
+          el('span','','客户明确说明信息有变或原记录有误时，AI 才会修改已有内容。'),
+          el('span','','如需 AI 判断意向等级，请设置自定义规则。')
+        );
+        dialog.setAttribute('aria-describedby',defaults.id);
+        body.append(el('h3','','可选字段'),el('h3','','已选字段'),picker,defaults,rules);
         if(state.legacyRule){
           rules.append(el('strong','','原更新规则'),el('p','rea-ac-crm-old',state.legacyRule));
           confirm.textContent='替换原规则';
