@@ -30832,6 +30832,11 @@ tb.addEventListener("click",function(e){
     + '.rea-baf-main{min-width:0}'
     + '.rea-baf-rail{position:sticky;top:20px}'
     + '.rea-baf-railhd{margin:0 0 12px;text-align:center;font-size:13px;line-height:20px;font-weight:500;color:#646A73}'
+    + '.rea-baf-ptabs{display:flex;justify-content:center;gap:6px;margin:0 0 10px}'
+    + '.rea-baf-ptabs button{height:26px;padding:0 12px;border:1px solid #D9D9D9;border-radius:13px;background:#fff;font-size:12px;line-height:24px;color:#646A73;cursor:pointer}'
+    + '.rea-baf-ptabs button.on{border-color:#1677FF;background:#E6F4FF;color:#1677FF}'
+    + '.rea-baf-pswitch{position:relative;flex:none;width:34px;height:20px;border-radius:10px;background:#D9D9D9}'
+    + '.rea-baf-pswitch:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}'
     + '.rea-baf-phone{box-sizing:border-box;width:300px;margin:0 auto;padding:9px;border-radius:40px;background:#16171C;box-shadow:0 18px 40px rgba(22,23,28,.16)}'
     /* 手机高度跟着视口收：内容区本身还有一条贴底的操作条（约 87px），
        固定 600px 时滚到下面会被操作条压住半个「发送」；矮屏收短一点，宁可变矮不出画 */
@@ -30868,10 +30873,13 @@ tb.addEventListener("click",function(e){
     + '.rea-baf-secicon svg{display:block;width:18px;height:18px}'
     + '.rea-baf-secsub{display:block;margin-top:2px;font-size:13px;line-height:20px;color:#8C8C8C}'
     + '.rea-baf-secbd{display:block;padding:14px 20px 18px}'
+    /* 添加设置里按渠道分组的小标题：个人微信 / 企业微信 */
+    + '.rea-baf-subhd{display:flex;align-items:center;gap:7px;margin:2px 0 14px;font-size:13px;line-height:20px;font-weight:500;color:#646A73}'
+    + '.rea-baf-subhd:before{content:"";flex:none;width:3px;height:12px;border-radius:2px;background:#1677FF}'
     + '.rea-baf-row{display:flex;align-items:flex-start;margin:0 0 18px}'
     + '.rea-baf-secbd>.rea-baf-row:last-child{margin-bottom:0}'
-    /* 116px 才放得下「添加好友方式」＋必填星号；92px 时文字会顶进右侧控件 */
-    + '.rea-baf-lab{flex:0 0 116px;box-sizing:border-box;width:116px;padding:0 16px 0 0;text-align:right;font-size:14px;line-height:32px;color:#333333;white-space:nowrap}'
+    /* 132px 才放得下「个人微信手机号」＋必填星号；116px 时 7 个字会顶进右侧控件 */
+    + '.rea-baf-lab{flex:0 0 132px;box-sizing:border-box;width:132px;padding:0 16px 0 0;text-align:right;font-size:14px;line-height:32px;color:#333333;white-space:nowrap}'
     + '.rea-baf-lab.req:before{content:"*";margin-right:4px;color:#FF4D4F}'
     + '.rea-baf-ctl{flex:1 1 auto;min-width:0}'
     /* 控件统一 32px 高，跟群发两页和快照的 AntD 控件停同一条线 */
@@ -34413,6 +34421,7 @@ function syncMethod(){
   if(rRow)show(rRow.row,g);
   if(iRow)show(iRow.row,g);
   if(PHONE_ROW)show(PHONE_ROW,k==='manual');
+  if(wecomRow)show(wecomRow.row,k==='manual');
   if(fileRowEl)show(fileRowEl,k==='file');
   if(TYPE_ROW)show(TYPE_ROW,!g);
   if(allocRow)show(allocRow.row,!g);
@@ -34539,16 +34548,35 @@ if(mRow){
   if(TIP_ROW&&TIP_ROW.parentNode)TIP_ROW.parentNode.removeChild(TIP_ROW);
 }
 var METHOD_HINTS={
-  manual:'一行一个手机号；执行人员逐个搜索，找到后发好友申请。',
-  file:'上传整理好的号码文件；执行人员按文件里的顺序逐个添加。',
+  manual:'个人微信和企业微信分开填写，一行一个手机号；执行人员按各自入口逐个搜索后发好友申请。',
+  file:'上传整理好的名单文件；第一列手机号，第二列标「个微」或「企微」，执行人员按文件里的顺序逐个添加。',
   group:'从所选微信群里挑人；每个群由它的所属员工执行。'
 };
 function bafMethodHint(k){
   if(methodHint)methodHint.textContent=METHOD_HINTS[k]||METHOD_HINTS.manual;
 }
 
-var phoneRow=bafTake(b2,PHONE_ROW,'手机号',true);
+/* 手机号按入口拆成两行：个人微信走「添加朋友」搜索框，企业微信走「企业微信联系人」。
+   运营自己分好各填一份，两行都可空、至少填一类；执行侧按所在行走对应入口，不互试。 */
+var phoneRow=bafTake(b2,PHONE_ROW,'个人微信手机号',true);
 if(phoneRow){PHONE_ROW=phoneRow.row}
+var wecomRow=null;
+function bafAddHint(o,text){
+  if(!o||!o.ctl)return;
+  var p=document.createElement('p');p.className='rea-baf-hint';p.textContent=text;o.ctl.appendChild(p);
+}
+(function(){
+  if(!phoneRow)return;
+  var row=phoneRow.row.cloneNode(true);
+  var lab=row.querySelector('.rea-baf-lab');
+  if(lab){lab.textContent='企业微信手机号';lab.classList.add('req')}
+  var ta0=row.querySelector('textarea');
+  if(ta0)ta0.value='';
+  phoneRow.row.parentNode.insertBefore(row,phoneRow.row.nextSibling);
+  wecomRow={row:row,lab:lab,ctl:row.querySelector('.rea-baf-ctl')};
+  bafAddHint(phoneRow,'在「添加朋友」搜索框逐个搜索后发好友申请。');
+  bafAddHint(wecomRow,'在「添加朋友 → 企业微信联系人」逐个搜索后发好友申请。');
+})();
 
 /* 文件导入：快照里这枚单选钮没有配任何控件，选中后仍露出手机号输入框。
    这里补一行「名单文件」：一块虚线导入区，选中后换成一条带文件名的浅底回显。 */
@@ -34559,7 +34587,7 @@ var fileObj=null,fileInp=null,fileNameEl=null,fileX=null,fileName='',uploadArea=
   uploadArea=document.createElement('div');uploadArea.className='rea-baf-upload';
   uploadArea.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     +'<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>'
-    +'<p>导入好友名单</p><span class="rea-baf-upsub">支持 CSV、TXT，每行一个手机号</span>';
+    +'<p>导入好友名单</p><span class="rea-baf-upsub">支持 CSV、TXT，每行「手机号,类型」</span>';
   fileInp=document.createElement('input');fileInp.type='file';fileInp.style.display='none';
   uploadArea.appendChild(fileInp);
   fileRes=document.createElement('div');fileRes.className='rea-baf-fileres';fileRes.style.display='none';
@@ -34568,6 +34596,9 @@ var fileObj=null,fileInp=null,fileNameEl=null,fileX=null,fileName='',uploadArea=
   fileX.textContent='×';fileX.setAttribute('aria-label','移除文件');
   fileRes.appendChild(fileNameEl);fileRes.appendChild(fileX);
   o.ctl.appendChild(uploadArea);o.ctl.appendChild(fileRes);
+  var fhint=document.createElement('p');fhint.className='rea-baf-hint';
+  fhint.textContent='第一列手机号，第二列写「个微」或「企微」，例如：13800138000,个微。';
+  o.ctl.appendChild(fhint);
   var err=document.createElement('p');err.className='rea-baf-err';o.ctl.appendChild(err);
   uploadArea.addEventListener('click',function(e){e.preventDefault();fileInp.click()});
   fileInp.addEventListener('change',function(){
@@ -34592,10 +34623,15 @@ var r1=bafTake(b2,rRow.row,'地区筛选',false);if(r1)rRow.row=r1.row;
 var i1=bafTake(b2,iRow.row,'添加间隔',false);if(i1)iRow.row=i1.row;
 
 /* ---- 03 怎么加 ---- */
-/* 成对排：两个二选一短行一行，验证消息与备注名一行，好友备忘与设置标签一行。
-   类型在群内好友方式下收起，它那一行留空位，别的行不跟着错位。 */
+/* 两条入口能配的设置不一样：个人微信可配验证消息（文本＋图片）、备注名、好友备忘、设置标签；
+   企业微信只能配文本验证消息和备注名。类型、是否遮挡两种入口共用，摆在组头上；
+   下面按渠道分两组，各填各的。 */
 var t1=bafTake(b3,TYPE_ROW,'类型',false);if(t1)TYPE_ROW=t1.row;
 bafTake(b3,ROW_MASK,'是否遮挡',false);
+function bafSubhd(text){
+  var h=document.createElement('div');h.className='rea-baf-subhd';h.textContent=text;b3.appendChild(h);return h;
+}
+bafSubhd('个人微信');
 /* 三枚控件搬完再取：bafTake 只把内容盒搬进新行、原行壳会删掉，
    所以引用必须从新行的 ctl 里找，不能还挂在 ROW_VERIFY / ROW_OPT / ROW_MEMO 上 */
 var VERIFY_CELLS=bafTake(b3,ROW_VERIFY,'验证消息',false),
@@ -34710,6 +34746,23 @@ if(tagBox){
   });
 }
 
+/* ---- 企业微信：只支持文本验证消息与备注名 ---- */
+bafSubhd('企业微信');
+function bafCloneSettingRow(src,label){
+  if(!src)return null;
+  var row=src.row.cloneNode(true);
+  var lab=row.querySelector('.rea-baf-lab');
+  if(lab)lab.textContent=label;
+  var inp=row.querySelector('input');
+  if(inp)inp.value='';
+  return {row:row,lab:lab,ctl:row.querySelector('.rea-baf-ctl'),inp:inp};
+}
+var wVerifyRow=bafCloneSettingRow(VERIFY_CELLS,'验证消息'),
+    wRemarkRow=bafCloneSettingRow(REMARK_CELLS,'备注名');
+if(wVerifyRow)b3.appendChild(wVerifyRow.row);
+if(wRemarkRow)b3.appendChild(wRemarkRow.row);
+var WVERIFY_INP=wVerifyRow?wVerifyRow.inp:null,WREMARK_INP=wRemarkRow?wRemarkRow.inp:null;
+
 
 /* ---- 任务安排：执行人员 ---- */
 var ORGS=[{n:'华东销售组',c:12},{n:'华南销售组',c:8},{n:'销售支持组',c:5},{n:'全员',c:25}];
@@ -34759,8 +34812,8 @@ if(execRow){
    只在手动输入／文件导入时出现；群内好友由各群所属员工执行，不出这一行。
    两种方式每人拿到的条数一样多，差别只在号码是连续的一段还是一人一个轮着分。 */
 var ALLOC_HINTS={
-  '平均分配':'名单按顺序切成连续几段，每人一段；除不尽时轮流多分一人。',
-  '轮询分配':'名单按顺序一人一个轮流分，分完一轮再从头接着分。'
+  '平均分配':'名单按顺序切成连续几段，每人一段；个人微信排在前、企业微信排在后；除不尽时轮流多分一人。',
+  '轮询分配':'名单按顺序一人一个轮流分，个人微信排在前、企业微信排在后，分完一轮再从头接着分。'
 };
 var allocRow=bafNewRow(b2,'分配方式',false),allocModes=null,allocHint=null;
 allocModes=modeRadios('rea-baf-alloc',['平均分配','轮询分配'],0);
@@ -34847,11 +34900,16 @@ function bafErr(o,msg){
   e.textContent=msg||'';
   e.className='rea-baf-err'+(msg?' on':'');
 }
-function phoneCount(){
-  var t=PHONE_ROW?PHONE_ROW.querySelector('textarea'):null;
+function countNums(t){
   if(!t)return 0;
   return t.value.split(/[\s,，;；]+/).filter(function(x){return !!x}).length;
 }
+function phoneCounts(){
+  var a=PHONE_ROW?PHONE_ROW.querySelector('textarea'):null;
+  var b=wecomRow?wecomRow.row.querySelector('textarea'):null;
+  return {personal:countNums(a),wecom:countNums(b)};
+}
+function phoneCount(){var c=phoneCounts();return c.personal+c.wecom}
 /* 时间一律写成「11月10日 16:05」，右栏、承诺句、底栏同一套 */
 function bafDtCn(v){
   if(!v)return '待设置';
@@ -34868,7 +34926,7 @@ function bafRender(){
   var l1;
   if(k==='group')l1='已填 '+n+' 个群名 · 人数待执行时核算'+(groupFuzzy()?' · 模糊匹配':'');
   else if(k==='file')l1=fileName?('已选文件 '+fileName):'未选文件';
-  else l1='已录入 '+n+' 位好友';
+  else{var pc=phoneCounts();l1='已录入 个人微信 '+pc.personal+' 个 · 企业微信 '+pc.wecom+' 个'}
   if(k!=='group')l1+=' · '+typ;
   actSum1.textContent=l1;
   actSum2.textContent=bafDtCn(sv)+' 通知 · '+(execSel?(execSel.n+' · '+execSel.c+' 人'):'执行人待选择');
@@ -34878,7 +34936,7 @@ function bafRender(){
 function validate(){
   var k=modeKind(),ok=true;
   bafErr(gRow,'');bafErr(nRow,'');bafErr(rRow,'');bafErr(iRow,'');
-  bafErr(phoneRow,'');bafErr(fileObj,'');bafErr(execRow,'');bafErr(stRow,'');bafErr(enRow,'');
+  bafErr(phoneRow,'');bafErr(wecomRow,'');bafErr(fileObj,'');bafErr(execRow,'');bafErr(stRow,'');bafErr(enRow,'');
   bafErr(nameRow,'');
   if(k==='manual'){
     var pc=phoneCount();
@@ -34938,11 +34996,15 @@ var BAF_ICON={
 var rail=document.createElement('aside');rail.className='rea-baf-rail';
 var clockT=new Date();
 rail.innerHTML='<div class="rea-baf-railhd">手机预览</div>'
+  +'<div class="rea-baf-ptabs" role="tablist">'
+    +'<button type="button" role="tab" class="on" data-baf-pv="personal" aria-selected="true">个人微信</button>'
+    +'<button type="button" role="tab" data-baf-pv="wecom" aria-selected="false">企业微信</button>'
+  +'</div>'
   +'<div class="rea-baf-phone" aria-hidden="true"><div class="rea-baf-screen">'
   +'<div class="rea-baf-status"><span>'+two(clockT.getHours())+':'+two(clockT.getMinutes())+'</span>'
     +'<span class="rea-baf-sicons">'+BAF_ICON.sig+BAF_ICON.wifi+BAF_ICON.bat+'</span></div>'
   +'<div class="rea-baf-pnav">'+BAF_ICON.back+'<span>申请添加朋友</span></div>'
-  +'<div class="rea-baf-pscroll">'
+  +'<div class="rea-baf-pscroll" data-baf-panel="personal">'
   +'<div class="rea-baf-plab">打招呼内容</div>'
   +'<div class="rea-baf-pbox"><div class="rea-baf-greet" data-baf-p="greet"></div>'
     +'<div class="rea-baf-pimg" data-baf-p="greetimg">'+BAF_ICON.img+'<span>添加图片</span></div>'
@@ -34954,9 +35016,33 @@ rail.innerHTML='<div class="rea-baf-railhd">手机预览</div>'
   +'<div class="rea-baf-plab">备忘</div>'
   +'<div class="rea-baf-pbox"><div class="rea-baf-prow"><span class="rea-baf-ph" data-baf-p="memo">添加备忘</span>'+BAF_ICON.chev+'</div></div>'
   +'</div>'
+  /* 企业微信那一屏：只有文本打招呼内容与备注，没有图片、标签、备忘 */
+  +'<div class="rea-baf-pscroll" data-baf-panel="wecom" hidden>'
+  +'<div class="rea-baf-plab">打招呼内容</div>'
+  +'<div class="rea-baf-pbox"><div class="rea-baf-greet" data-baf-p="wgreet"></div></div>'
+  +'<div class="rea-baf-plab">备注</div>'
+  +'<div class="rea-baf-pbox"><div class="rea-baf-prow"><span class="rea-baf-ph" data-baf-p="wremark">添加备注</span></div></div>'
+  +'<div class="rea-baf-plab">设置朋友权限</div>'
+  +'<div class="rea-baf-pbox"><div class="rea-baf-prow"><span>不看他(她)的朋友圈</span><span class="rea-baf-pswitch"></span></div></div>'
+  +'</div>'
   +'<div class="rea-baf-pfoot"><span class="rea-baf-psend">发送</span></div>'
   +'</div></div>';
 cols.appendChild(rail);
+var pvCur='personal',pvUser=false;
+function bafDrawPreview(){
+  var btns=rail.querySelectorAll('[data-baf-pv]'),bds=rail.querySelectorAll('[data-baf-panel]'),i;
+  for(i=0;i<btns.length;i++){
+    var on=btns[i].getAttribute('data-baf-pv')===pvCur;
+    btns[i].classList.toggle('on',on);
+    btns[i].setAttribute('aria-selected',on?'true':'false');
+  }
+  for(i=0;i<bds.length;i++)bds[i].hidden=bds[i].getAttribute('data-baf-panel')!==pvCur;
+}
+rail.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-baf-pv]'):null;
+  if(!b)return;
+  pvCur=b.getAttribute('data-baf-pv');pvUser=true;bafDrawPreview();
+});
 
 function bafPnode(k){return rail.querySelector('[data-baf-p="'+k+'"]')}
 function bafPtext(k,v,ph){
@@ -34966,6 +35052,19 @@ function bafPtext(k,v,ph){
   n.textContent=t||ph;
 }
 function bafPhone(){
+  /* 哪一类有号码就先把预览切到那一类；两类都有或都没填时保留当前页签 */
+  if(!pvUser){
+    var pcc=phoneCounts();
+    if(pcc.personal>0&&!pcc.wecom)pvCur='personal';
+    else if(pcc.wecom>0&&!pcc.personal)pvCur='wecom';
+  }
+  bafDrawPreview();
+  var wg=bafPnode('wgreet');
+  if(wg){
+    var wv=WVERIFY_INP?String(WVERIFY_INP.value||''):'';
+    wg.textContent=wv.split(/;;|；；/)[0].replace(/^\s+|\s+$/g,'');
+  }
+  bafPtext('wremark',WREMARK_INP?WREMARK_INP.value:'','添加备注');
   var g=bafPnode('greet');
   if(g){
     var v=VERIFY_INP?String(VERIFY_INP.value||''):'';
@@ -35018,6 +35117,7 @@ for(i=0;i<ps.length;i++){
 if(!anchor||!anchor.parentNode)return;
 var rows=[
   ['添加好友方式','手动输入'],
+  ['好友类型','个人微信 6 个、企业微信 4 个'],
   ['分配方式','平均分配'],
   ['设置标签','重点客户、高意向']
 ];
@@ -35253,17 +35353,20 @@ anchor.parentNode.insertBefore(p,anchor.nextSibling);
         ]},
         {title:'添加对象',rows:[
           {label:'添加好友方式',value:'手动输入'},
-          {label:'手机号',value:'13800138011、13900139002、13700137003 等 10 个'},
+          {label:'个人微信手机号',value:'13800138011、13900139002 等 6 个'},
+          {label:'企业微信手机号',value:'13700137003、13600136004 等 4 个'},
           {label:'分配方式',value:'平均分配'}
         ]},
         {title:'添加设置',rows:[
           {label:'类型',value:'批量添加好友'},
           {label:'是否遮挡',value:'否'},
-          {label:'验证消息',value:'您好，我是微小助的顾问'},
-          {label:'打招呼图片',value:'—（未设置）',empty:true},
-          {label:'备注名',value:'周总'},
-          {label:'好友备忘',value:'10 月展会客户'},
-          {label:'设置标签',value:'重点客户、高意向'}
+          {label:'个人微信验证消息',value:'您好，我是微小助的顾问'},
+          {label:'个人微信打招呼图片',value:'—（未设置）',empty:true},
+          {label:'个人微信备注名',value:'周总'},
+          {label:'个人微信好友备忘',value:'10 月展会客户'},
+          {label:'个人微信设置标签',value:'重点客户、高意向'},
+          {label:'企业微信验证消息',value:'您好，我是微小助的顾问'},
+          {label:'企业微信备注名',value:'周总'}
         ]}
       ],
       more:[
@@ -36157,7 +36260,7 @@ BT.addEventListener('click',function(e){
       groups:[
         {t:'基础信息',f:['任务名称','任务状态']},
         {t:'任务安排',f:['任务有效期','执行人员']},
-        {t:'添加对象',f:['添加好友方式']},
+        {t:'添加对象',f:['添加好友方式','好友类型']},
         {t:'添加设置',f:['设置标签']}
       ],
       plan:['warn','warn','warn','warn','done','fail','open','open','open','open'],
@@ -36308,6 +36411,9 @@ BT.addEventListener('click',function(e){
     '.rea-wxd-tb.missing i{background:#FAAD14}',
     '.rea-wxd-tb.abnormal i{background:#FF4D4F}',
     '.rea-wxd-tb.open{color:#646A73}',
+    /* 批量加好友 · 详情逐目标表的渠道标签：个人微信灰、企业微信蓝 */
+    '.rea-wxd-bdch{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#F7F8FA;font-size:12px;line-height:18px;color:#646A73;vertical-align:1px}',
+    '.rea-wxd-bdch.wecom{background:#E6F4FF;color:#1677FF}',
     /* 客户唤醒 · 详情：与批量加好友同一套「任务信息 ＋ 右栏图表」版式（2026-11-15）。
        右栏 360px，两个页签切换：执行进度（按人次，默认）与唤醒情况（按客户条目）。
        漏斗沿用批量加好友那套 rea-wxd-fn-*，两边同一观感；图表块在页签下居中，
@@ -36414,7 +36520,7 @@ if(document.querySelector('[data-rea-wxd]'))return;
 var PEOPLE=${reaJson(REA_WXD_PEOPLE)};
 var TIMES=['2026/11/08 10:22','2026/11/08 11:05','2026/11/09 09:30','2026/11/09 14:12','2026/11/09 16:40','2026/11/10 09:05','2026/11/10 10:18'];
 var FRIENDS=[186,142,158,120,112,12,18,0,0,0];
-var TARGETS=['wx_zhouyt','13800138011','wx_unknown','wx_limin','13900139002','wx_huang','13700137003','wx_sun','13600136004','wx_gu'];
+var TARGETS=['wx_zhouyt','13800138011','wx_unknown','wx_limin','13900139002','wx_huang','13700137003','13600136004','15800158007','15900159008'];
 var WXIDS=['linxiaoman','gubei','zhouzhou','shenzhixia','luyuan','xule','suqing','chenmo','fangtang','xiangnan'];
 var NICKS=['林小满','顾北','周舟','沈知夏','陆远','许乐','苏晴','陈默','方糖','向南'];
 var REMARKS=['周总','李经理','王总','陈总','赵经理','孙总','吴总','郑经理','林总','刘总'];
@@ -36806,7 +36912,9 @@ function fill(tr,idx,v){
     setBtn(td[5],v==='done'?'180':'-',true);
   }else if(PAGE==='批量加好友 · 详情'){
     var RES={warn:'已发送验证请求',done:'用户已添加',fail:'用户不存在'};
-    setCell(td[0],TARGETS[idx%TARGETS.length]);
+    /* 前 6 个走个人微信，后 4 个走企业微信——号码后面挂一枚渠道标签，执行时按哪条入口一目了然 */
+    td[0].innerHTML='<span>'+TARGETS[idx%TARGETS.length]+'</span>'
+      +'<span class="rea-wxd-bdch'+(idx<6?'':' wecom')+'">'+(idx<6?'个人微信':'企业微信')+'</span>';
     setCell(td[1],'您好，我是微小助的顾问');
     setCell(td[2],(v==='open'||v==='fail')?'-':REMARKS[idx%REMARKS.length]);
     setCell(td[3],(v==='open'||v==='fail')?'-':'10 月展会客户');
