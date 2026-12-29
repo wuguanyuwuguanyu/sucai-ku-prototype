@@ -229,7 +229,11 @@ body.gallery .cap{margin-top:12px}
 .rec-list{position:relative;z-index:1}
 .rec-empty{display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 40px;color:#999;font-size:13px;gap:10px}
 .rec-empty img{width:120px;display:block}
-.sess{height:65px;padding:7.5px 10px 7.5px 15px;display:flex;align-items:center;background:#fff;cursor:pointer}
+.sess{position:relative;height:65px;overflow:hidden;background:#fff;cursor:pointer;touch-action:pan-y}
+.sess-inner{position:relative;z-index:2;height:65px;padding:7.5px 10px 7.5px 15px;display:flex;align-items:center;background-color:inherit;transition:transform .2s ease}
+.sess-action{position:absolute;top:0;right:0;z-index:1;width:55px;height:65px;background:#426eff;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ph-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;font-size:13px;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;white-space:nowrap}
+.ph-toast.show{opacity:1}
 .sess.topup{background:#ededed}
 .sess-av{position:relative;flex:none}
 .sess-av .av{width:50px;height:50px;font-size:20px}
@@ -1655,6 +1659,101 @@ function toggleWechatType() {
   onRecChip(0);
 }
 
+/* ---------- 接待页：会话左滑置顶 / 取消置顶 ---------- */
+function closeSwipe(row) {
+  row.classList.remove('swiped');
+  const inner = row.querySelector('.sess-inner');
+  if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+}
+function closeAllSwipes(except) {
+  document.querySelectorAll('.rec-list .sess.swiped').forEach(r => { if (r !== except) closeSwipe(r); });
+}
+function protoToast(scr, text) {
+  let t = scr.querySelector('.ph-toast');
+  if (!t) { t = document.createElement('div'); t.className = 'ph-toast'; scr.appendChild(t); }
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 1400);
+}
+function togglePin(row) {
+  const box = row.parentElement;
+  const scr = row.closest('.screen');
+  const pinned = !row.classList.contains('topup');
+  row.classList.toggle('topup', pinned);
+  const act = row.querySelector('.sess-action');
+  if (act) act.textContent = pinned ? '取消置顶' : '置顶';
+  closeSwipe(row);
+  // 置顶的排到列表最上面（其余保持原顺序）
+  const rows = Array.from(box.querySelectorAll('.sess'));
+  rows.sort((a, b) => (b.classList.contains('topup') ? 1 : 0) - (a.classList.contains('topup') ? 1 : 0));
+  const anchor = box.querySelector('.rec-empty');
+  rows.forEach(r => box.insertBefore(r, anchor || null));
+  filterRecList();
+  protoToast(scr, pinned ? '已置顶' : '已取消置顶');
+}
+function initSessionSwipe() {
+  document.querySelectorAll('.rec-list .sess').forEach(row => {
+    const inner = document.createElement('div');
+    inner.className = 'sess-inner';
+    while (row.firstChild) inner.appendChild(row.firstChild);
+    row.appendChild(inner);
+    const act = document.createElement('div');
+    act.className = 'sess-action';
+    act.textContent = row.classList.contains('topup') ? '取消置顶' : '置顶';
+    act.addEventListener('click', e => { e.stopPropagation(); togglePin(row); });
+    row.appendChild(act);
+
+    // 点击：已滑开则先收起，不跳聊天
+    row.addEventListener('click', e => {
+      if (e.target.closest('.sess-action')) { row._moved = false; return; }
+      if (row._moved) { row._moved = false; e.stopPropagation(); e.preventDefault(); return; }
+      if (row.classList.contains('swiped')) { e.stopPropagation(); e.preventDefault(); closeSwipe(row); }
+    }, true);
+
+    // 左滑（鼠标按住往左拖 / 触屏左滑）
+    let sx = 0, sy = 0, cur = 0, dragging = false, horizontal = null;
+    row.addEventListener('pointerdown', e => {
+      if (e.target.closest('.sess-action')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; horizontal = null; sx = e.clientX; sy = e.clientY;
+      cur = row.classList.contains('swiped') ? -55 : 0;
+      row._moved = false;
+      inner.style.transition = 'none';
+    });
+    row.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (horizontal === null) {
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) horizontal = Math.abs(dx) > Math.abs(dy);
+        else return;
+      }
+      if (!horizontal) return;
+      if (Math.abs(dx) > 6) row._moved = true;
+      const t = Math.max(-55, Math.min(0, cur + dx));
+      inner.style.transform = 'translateX(' + t + 'px)';
+    });
+    const finish = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!horizontal) { inner.style.transition = ''; return; }
+      const m = /translateX\((-?[\d.]+)px\)/.exec(inner.style.transform || '');
+      const t = m ? Number(m[1]) : 0;
+      inner.style.transition = '';
+      if (t < -27.5) {
+        closeAllSwipes(row);
+        row.classList.add('swiped');
+        inner.style.transform = 'translateX(-55px)';
+      } else {
+        closeSwipe(row);
+      }
+    };
+    row.addEventListener('pointerup', finish);
+    row.addEventListener('pointercancel', finish);
+    row.addEventListener('pointerleave', finish);
+  });
+}
+
 /* ---------- 聊天页：AI/人工切换、更多面板、发送 ---------- */
 function escHtml(t) {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1744,8 +1843,8 @@ function filterRecList() {
   Object.keys(REC_META).forEach(id => {
     const box = document.getElementById(id);
     let shown = 0;
-    box.querySelectorAll('.sess').forEach((row, i) => {
-      const m = REC_META[id][i];
+    box.querySelectorAll('.sess').forEach(row => {
+      const m = row._meta || { replay: 0, user: 1, sw: 1 };
       let ok = true;
       if (recChip === 1) ok = m.sw === 2;
       else if (recChip === 2) ok = m.replay === 1;
@@ -1788,6 +1887,10 @@ document.querySelectorAll('.rec-chip').forEach((c, i) => {
   el.innerHTML = s + '</svg>';
 })();
 
+Object.keys(REC_META).forEach(id => {
+  document.getElementById(id).querySelectorAll('.sess').forEach((row, i) => { row._meta = REC_META[id][i]; });
+});
+initSessionSwipe();
 onRecChip(0);
 const initId = location.hash.replace('#', '');
 showScreen(devices.some(d => d.dataset.id === initId) ? initId : 'reception');
