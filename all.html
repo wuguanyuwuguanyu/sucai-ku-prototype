@@ -34623,15 +34623,13 @@ var r1=bafTake(b2,rRow.row,'地区筛选',false);if(r1)rRow.row=r1.row;
 var i1=bafTake(b2,iRow.row,'添加间隔',false);if(i1)iRow.row=i1.row;
 
 /* ---- 03 怎么加 ---- */
-/* 两条入口能配的设置不一样：个人微信可配验证消息（文本＋图片）、备注名、好友备忘、设置标签；
-   企业微信只能配文本验证消息和备注名。类型、是否遮挡两种入口共用，摆在组头上；
-   下面按渠道分两组，各填各的。 */
+/* 类型、是否遮挡、验证消息、备注名两类入口共用，一份值两边都生效；
+   企业微信入口没有打招呼图片、好友备忘、设置标签，这三行收在「仅个人微信」组里。 */
 var t1=bafTake(b3,TYPE_ROW,'类型',false);if(t1)TYPE_ROW=t1.row;
 bafTake(b3,ROW_MASK,'是否遮挡',false);
 function bafSubhd(text){
   var h=document.createElement('div');h.className='rea-baf-subhd';h.textContent=text;b3.appendChild(h);return h;
 }
-bafSubhd('个人微信');
 /* 三枚控件搬完再取：bafTake 只把内容盒搬进新行、原行壳会删掉，
    所以引用必须从新行的 ctl 里找，不能还挂在 ROW_VERIFY / ROW_OPT / ROW_MEMO 上 */
 var VERIFY_CELLS=bafTake(b3,ROW_VERIFY,'验证消息',false),
@@ -34746,22 +34744,13 @@ if(tagBox){
   });
 }
 
-/* ---- 企业微信：只支持文本验证消息与备注名 ---- */
-bafSubhd('企业微信');
-function bafCloneSettingRow(src,label){
-  if(!src)return null;
-  var row=src.row.cloneNode(true);
-  var lab=row.querySelector('.rea-baf-lab');
-  if(lab)lab.textContent=label;
-  var inp=row.querySelector('input');
-  if(inp)inp.value='';
-  return {row:row,lab:lab,ctl:row.querySelector('.rea-baf-ctl'),inp:inp};
-}
-var wVerifyRow=bafCloneSettingRow(VERIFY_CELLS,'验证消息'),
-    wRemarkRow=bafCloneSettingRow(REMARK_CELLS,'备注名');
-if(wVerifyRow)b3.appendChild(wVerifyRow.row);
-if(wRemarkRow)b3.appendChild(wRemarkRow.row);
-var WVERIFY_INP=wVerifyRow?wVerifyRow.inp:null,WREMARK_INP=wRemarkRow?wRemarkRow.inp:null;
+/* 验证消息、备注名两类共用，排在前面；打招呼图片、好友备忘、设置标签只在个人微信入口有，收在下面一组。
+   顺序：类型、是否遮挡、验证消息、备注名 → 「仅个人微信」→ 打招呼图片、好友备忘、设置标签。 */
+[VERIFY_CELLS,REMARK_CELLS].forEach(function(o){if(o)b3.appendChild(o.row)});
+bafSubhd('仅个人微信');
+if(photoRow)b3.appendChild(photoRow.row);
+if(MEMO_CELLS)b3.appendChild(MEMO_CELLS.row);
+if(tagRow)b3.appendChild(tagRow.row);
 
 
 /* ---- 任务安排：执行人员 ---- */
@@ -35061,10 +35050,10 @@ function bafPhone(){
   bafDrawPreview();
   var wg=bafPnode('wgreet');
   if(wg){
-    var wv=WVERIFY_INP?String(WVERIFY_INP.value||''):'';
+    var wv=VERIFY_INP?String(VERIFY_INP.value||''):'';
     wg.textContent=wv.split(/;;|；；/)[0].replace(/^\s+|\s+$/g,'');
   }
-  bafPtext('wremark',WREMARK_INP?WREMARK_INP.value:'','添加备注');
+  bafPtext('wremark',REMARK_INP?REMARK_INP.value:'','添加备注');
   var g=bafPnode('greet');
   if(g){
     var v=VERIFY_INP?String(VERIFY_INP.value||''):'';
@@ -35360,13 +35349,11 @@ anchor.parentNode.insertBefore(p,anchor.nextSibling);
         {title:'添加设置',rows:[
           {label:'类型',value:'批量添加好友'},
           {label:'是否遮挡',value:'否'},
-          {label:'个人微信验证消息',value:'您好，我是微小助的顾问'},
-          {label:'个人微信打招呼图片',value:'—（未设置）',empty:true},
-          {label:'个人微信备注名',value:'周总'},
-          {label:'个人微信好友备忘',value:'10 月展会客户'},
-          {label:'个人微信设置标签',value:'重点客户、高意向'},
-          {label:'企业微信验证消息',value:'您好，我是微小助的顾问'},
-          {label:'企业微信备注名',value:'周总'}
+          {label:'验证消息',value:'您好，我是微小助的顾问'},
+          {label:'备注名',value:'周总'},
+          {label:'打招呼图片',value:'—（未设置）',empty:true},
+          {label:'好友备忘',value:'10 月展会客户'},
+          {label:'设置标签',value:'重点客户、高意向'}
         ]}
       ],
       more:[
