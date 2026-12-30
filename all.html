@@ -30878,7 +30878,7 @@ tb.addEventListener("click",function(e){
     + '.rea-baf-subhd:before{content:"";flex:none;width:3px;height:12px;border-radius:2px;background:#1677FF}'
     + '.rea-baf-row{display:flex;align-items:flex-start;margin:0 0 18px}'
     + '.rea-baf-secbd>.rea-baf-row:last-child{margin-bottom:0}'
-    /* 132px 才放得下「个人微信手机号」＋必填星号；116px 时 7 个字会顶进右侧控件 */
+    /* 132px 才放得下「个人微信手机号」（7 个字，两行都不挂必填星；各自可空，至少填一类） */
     + '.rea-baf-lab{flex:0 0 132px;box-sizing:border-box;width:132px;padding:0 16px 0 0;text-align:right;font-size:14px;line-height:32px;color:#333333;white-space:nowrap}'
     + '.rea-baf-lab.req:before{content:"*";margin-right:4px;color:#FF4D4F}'
     + '.rea-baf-ctl{flex:1 1 auto;min-width:0}'
@@ -34557,8 +34557,8 @@ function bafMethodHint(k){
 }
 
 /* 手机号按入口拆成两行：个人微信走「添加朋友」搜索框，企业微信走「企业微信联系人」。
-   运营自己分好各填一份，两行都可空、至少填一类；执行侧按所在行走对应入口，不互试。 */
-var phoneRow=bafTake(b2,PHONE_ROW,'个人微信手机号',true);
+   运营自己分好各填一份：只填个微、只填企微、两类都填都可以；两行都不挂必填星，两行都空时保存拦下。 */
+var phoneRow=bafTake(b2,PHONE_ROW,'个人微信手机号',false);
 if(phoneRow){PHONE_ROW=phoneRow.row}
 var wecomRow=null;
 function bafAddHint(o,text){
@@ -34569,7 +34569,7 @@ function bafAddHint(o,text){
   if(!phoneRow)return;
   var row=phoneRow.row.cloneNode(true);
   var lab=row.querySelector('.rea-baf-lab');
-  if(lab){lab.textContent='企业微信手机号';lab.classList.add('req')}
+  if(lab)lab.textContent='企业微信手机号';
   var ta0=row.querySelector('textarea');
   if(ta0)ta0.value='';
   phoneRow.row.parentNode.insertBefore(row,phoneRow.row.nextSibling);
