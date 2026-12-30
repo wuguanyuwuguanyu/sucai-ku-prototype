@@ -34420,13 +34420,12 @@ function syncMethod(){
   if(nRow)show(nRow.row,g);
   if(rRow)show(rRow.row,g);
   if(iRow)show(iRow.row,g);
-  if(PHONE_ROW)show(PHONE_ROW,k==='manual');
-  if(wecomRow)show(wecomRow.row,k==='manual');
   if(fileRowEl)show(fileRowEl,k==='file');
   if(TYPE_ROW)show(TYPE_ROW,!g);
   if(allocRow)show(allocRow.row,!g);
   /* 整行收起时把开着的下拉一并关掉，免得切回来还是一副开着的样 */
   if(!g&&regionPicker)regionPicker.close();
+  syncFriendType();
   if(bafReady){bafMethodHint(k);bafRender()}
 }
 function syncModes(){
@@ -34440,6 +34439,8 @@ function syncModes(){
 syncMethod();syncModes();
 document.addEventListener('click',function(e){
   if(METHOD_ROW.contains(e.target)&&e.target.closest&&e.target.closest('.ant-radio-wrapper'))setTimeout(syncMethod,0);
+  if(fTypeRow&&fTypeRow.row.contains(e.target)
+     &&e.target.closest&&e.target.closest('.ant-radio-wrapper'))setTimeout(function(){syncFriendType();if(bafReady)bafRender()},0);
   if((nRow&&nRow.row.contains(e.target)||rRow&&rRow.row.contains(e.target))
      &&e.target.closest&&e.target.closest('.ant-radio-wrapper'))setTimeout(syncModes,0);
   if(allocRow&&allocRow.row.contains(e.target)
@@ -34548,7 +34549,7 @@ if(mRow){
   if(TIP_ROW&&TIP_ROW.parentNode)TIP_ROW.parentNode.removeChild(TIP_ROW);
 }
 var METHOD_HINTS={
-  manual:'个人微信和企业微信分开填写，一行一个手机号；执行人员按各自入口逐个搜索后发好友申请。',
+  manual:'先选这条任务加哪类好友，一行一个手机号；执行人员按各自入口逐个搜索后发好友申请。',
   file:'上传整理好的名单文件；第一列手机号，第二列标「个微」或「企微」，执行人员按文件里的顺序逐个添加。',
   group:'从所选微信群里挑人；每个群由它的所属员工执行。'
 };
@@ -34557,7 +34558,7 @@ function bafMethodHint(k){
 }
 
 /* 手机号按入口拆成两行：个人微信走「添加朋友」搜索框，企业微信走「企业微信联系人」。
-   运营自己分好各填一份：只填个微、只填企微、两类都填都可以；两行都不挂必填星，两行都空时保存拦下。 */
+   手动输入时先选好友类型，选哪类就露哪类的手机号，露出来的是必填；文件导入不显示好友类型，类型看文件里的类型列。 */
 var phoneRow=bafTake(b2,PHONE_ROW,'个人微信手机号',false);
 if(phoneRow){PHONE_ROW=phoneRow.row}
 var wecomRow=null;
@@ -34577,6 +34578,17 @@ function bafAddHint(o,text){
   bafAddHint(phoneRow,'在「添加朋友」搜索框逐个搜索后发好友申请。');
   bafAddHint(wecomRow,'在「添加朋友 → 企业微信联系人」逐个搜索后发好友申请。');
 })();
+/* 好友类型（手动输入专用）：个人微信 / 企业微信 / 两者都加，默认个人微信。文件导入时整行收起。 */
+var fTypeRow=bafNewRow(b2,'好友类型',true),fTypeRadios=null;
+fTypeRadios=modeRadios('rea-baf-itype',['个人微信','企业微信','两者都加'],0);
+if(fTypeRadios)fTypeRow.ctl.appendChild(fTypeRadios);
+if(phoneRow)phoneRow.row.parentNode.insertBefore(fTypeRow.row,phoneRow.row);
+function friendType(){
+  var l=fTypeRow?selectedLabel(fTypeRow.row):'';
+  if(l==='企业微信')return 'wecom';
+  if(l==='两者都加')return 'both';
+  return 'personal';
+}
 
 /* 文件导入：快照里这枚单选钮没有配任何控件，选中后仍露出手机号输入框。
    这里补一行「名单文件」：一块虚线导入区，选中后换成一条带文件名的浅底回显。 */
@@ -34747,10 +34759,25 @@ if(tagBox){
 /* 验证消息、备注名两类共用，排在前面；打招呼图片、好友备忘、设置标签只在个人微信入口有，收在下面一组。
    顺序：类型、是否遮挡、验证消息、备注名 → 「仅个人微信」→ 打招呼图片、好友备忘、设置标签。 */
 [VERIFY_CELLS,REMARK_CELLS].forEach(function(o){if(o)b3.appendChild(o.row)});
-bafSubhd('仅个人微信');
+var onlySub=bafSubhd('仅个人微信');
 if(photoRow)b3.appendChild(photoRow.row);
 if(MEMO_CELLS)b3.appendChild(MEMO_CELLS.row);
 if(tagRow)b3.appendChild(tagRow.row);
+/* 好友类型联动：手动输入选个人微信只露个微手机号、选企业微信只露企微手机号、选两者都加两行都露；
+   露出来的行挂必填星。仅个人微信那组在企业微信专用或群内好友时收起。 */
+function syncFriendType(){
+  var k=modeKind(),ft=friendType();
+  if(fTypeRow)show(fTypeRow.row,k==='manual');
+  var needP=k==='manual'&&(ft==='personal'||ft==='both');
+  var needW=k==='manual'&&(ft==='wecom'||ft==='both');
+  if(phoneRow){show(phoneRow.row,needP);if(phoneRow.lab)phoneRow.lab.classList.toggle('req',needP)}
+  if(wecomRow){show(wecomRow.row,needW);if(wecomRow.lab)wecomRow.lab.classList.toggle('req',needW)}
+  var onlyP=k==='file'||(k==='manual'&&ft!=='wecom');
+  if(onlySub)show(onlySub,onlyP);
+  if(photoRow)show(photoRow.row,onlyP);
+  if(MEMO_CELLS)show(MEMO_CELLS.row,onlyP);
+  if(tagRow)show(tagRow.row,onlyP);
+}
 
 
 /* ---- 任务安排：执行人员 ---- */
@@ -34915,7 +34942,12 @@ function bafRender(){
   var l1;
   if(k==='group')l1='已填 '+n+' 个群名 · 人数待执行时核算'+(groupFuzzy()?' · 模糊匹配':'');
   else if(k==='file')l1=fileName?('已选文件 '+fileName):'未选文件';
-  else{var pc=phoneCounts();l1='已录入 个人微信 '+pc.personal+' 个 · 企业微信 '+pc.wecom+' 个'}
+  else{
+    var pc=phoneCounts(),ft=friendType(),parts=[];
+    if(ft!=='wecom')parts.push('个人微信 '+pc.personal+' 个');
+    if(ft!=='personal')parts.push('企业微信 '+pc.wecom+' 个');
+    l1='已录入 '+parts.join(' · ');
+  }
   if(k!=='group')l1+=' · '+typ;
   actSum1.textContent=l1;
   actSum2.textContent=bafDtCn(sv)+' 通知 · '+(execSel?(execSel.n+' · '+execSel.c+' 人'):'执行人待选择');
@@ -34928,10 +34960,15 @@ function validate(){
   bafErr(phoneRow,'');bafErr(wecomRow,'');bafErr(fileObj,'');bafErr(execRow,'');bafErr(stRow,'');bafErr(enRow,'');
   bafErr(nameRow,'');
   if(k==='manual'){
-    var pc=phoneCount();
-    if(!pc){bafErr(phoneRow,'请填写手机号');ok=false}
+    var pc=phoneCounts(),ft=friendType(),needP=ft!=='wecom',needW=ft!=='personal',bad=false;
+    if(needP&&!pc.personal){bafErr(phoneRow,'请填写手机号');bad=true}
+    if(needW&&!pc.wecom){bafErr(wecomRow,'请填写手机号');bad=true}
+    if(bad)ok=false;
     /* 执行人数多于号码数，下发时凑不出每人一个——当场拦下，别等执行侧报错 */
-    else if(execSel&&execSel.c>pc){bafErr(execRow,'执行人员 '+execSel.c+' 人，号码只有 '+pc+' 个');ok=false}
+    else{
+      var total=(needP?pc.personal:0)+(needW?pc.wecom:0);
+      if(total&&execSel&&execSel.c>total){bafErr(execRow,'执行人员 '+execSel.c+' 人，号码只有 '+total+' 个');ok=false}
+    }
   }
   if(k==='file'&&!fileName){bafErr(fileObj,'请选择号码文件');ok=false}
   if(k==='group'){
@@ -35018,14 +35055,27 @@ rail.innerHTML='<div class="rea-baf-railhd">手机预览</div>'
   +'</div></div>';
 cols.appendChild(rail);
 var pvCur='personal',pvUser=false;
+function pvAvail(){
+  var k=modeKind();
+  if(k!=='manual')return {personal:true,wecom:true};
+  var ft=friendType();
+  return {personal:ft!=='wecom',wecom:ft!=='personal'};
+}
 function bafDrawPreview(){
+  var av=pvAvail();
+  if(!av[pvCur])pvCur=av.personal?'personal':'wecom';
   var btns=rail.querySelectorAll('[data-baf-pv]'),bds=rail.querySelectorAll('[data-baf-panel]'),i;
   for(i=0;i<btns.length;i++){
-    var on=btns[i].getAttribute('data-baf-pv')===pvCur;
+    var key=btns[i].getAttribute('data-baf-pv');
+    btns[i].hidden=!av[key];
+    var on=key===pvCur;
     btns[i].classList.toggle('on',on);
     btns[i].setAttribute('aria-selected',on?'true':'false');
   }
-  for(i=0;i<bds.length;i++)bds[i].hidden=bds[i].getAttribute('data-baf-panel')!==pvCur;
+  for(i=0;i<bds.length;i++){
+    var key2=bds[i].getAttribute('data-baf-panel');
+    bds[i].hidden=!(av[key2]&&key2===pvCur);
+  }
 }
 rail.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('[data-baf-pv]'):null;
@@ -35041,8 +35091,11 @@ function bafPtext(k,v,ph){
   n.textContent=t||ph;
 }
 function bafPhone(){
-  /* 哪一类有号码就先把预览切到那一类；两类都有或都没填时保留当前页签 */
-  if(!pvUser){
+  /* 只开了一类时预览就停在那类；两类都开时，哪类先有号码就先切到哪类，都有或都没填保留当前页签 */
+  var av=pvAvail();
+  if(av.personal&&!av.wecom)pvCur='personal';
+  else if(av.wecom&&!av.personal)pvCur='wecom';
+  else if(av.personal&&av.wecom&&!pvUser){
     var pcc=phoneCounts();
     if(pcc.personal>0&&!pcc.wecom)pvCur='personal';
     else if(pcc.wecom>0&&!pcc.personal)pvCur='wecom';
