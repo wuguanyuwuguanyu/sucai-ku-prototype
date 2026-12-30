@@ -421,7 +421,12 @@ body.gallery .cap{margin-top:12px}
 .fs-search{flex:none;margin:10px 12px 0;height:38px;background:#fff;border-radius:19px;display:flex;align-items:center;padding:0 12px}
 .fs-search input{flex:1;border:0;outline:0;background:transparent;font-size:14px;margin-left:7px;min-width:0}
 .fs-search input::placeholder{color:#b0b6bf}
-.fs-crumb{flex:none;padding:10px 12px 0;display:flex;align-items:center;font-size:13px;color:#666}
+.fs-crumb{flex:none;padding:10px 12px 0;display:flex;align-items:center;font-size:13px;color:#666;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.fs-crumb::-webkit-scrollbar{display:none}
+.fs-crumb.hide{display:none}
+.fs-crumb span{cursor:pointer;flex:none}
+.fs-empty{padding:40px 0;text-align:center;font-size:13px;color:#b0b6bf}
+.fs-clear{flex:none;width:24px;height:24px;display:none;align-items:center;justify-content:center;color:#b5bac5;font-size:16px;cursor:pointer}
 .fs-crumb i{font-style:normal;font-size:12px;color:#b5bac5;margin:0 4px}
 .fs-crumb .on{color:#2887fd;font-weight:500}
 .fs-list{margin-top:10px;flex:1}
@@ -1136,28 +1141,11 @@ body.gallery .cap{margin-top:12px}
       <div class="nav"><div class="bar"><div class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div><div class="title">选择跟进人</div></div></div>
       <div class="fs-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
-        <input placeholder="搜索成员">
+        <input id="fsSearch" placeholder="搜索成员" oninput="onFollowerSearch(this)">
+        <div class="fs-clear" id="fsClear" onclick="clearFollowerSearch()">×</div>
       </div>
-      <div class="fs-crumb"><span>全部</span><i>/</i><span class="on">华东销售部</span></div>
-      <div class="scroll fs-list">
-        <div class="fs-node">
-          <div class="fs-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3b6ef6" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c.7-3.2 3.3-5 6.5-5s5.8 1.8 6.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 4.2 1.5 4.8 3.8"/></svg></div>
-          <div class="fs-info"><div class="fs-name">华南销售部</div></div>
-          <div class="fs-arrow">›</div>
-        </div>
-        <div class="fs-node" onclick="chooseFollower('王小明')">
-          <div class="av sq c1">王</div>
-          <div class="fs-info"><div class="fs-name">王小明</div><div class="fs-sub">138****1234</div></div>
-        </div>
-        <div class="fs-node" onclick="chooseFollower('李芳')">
-          <div class="av sq c2">李</div>
-          <div class="fs-info"><div class="fs-name">李芳</div><div class="fs-sub">139****5678</div></div>
-        </div>
-        <div class="fs-node" onclick="chooseFollower('赵强')">
-          <div class="av sq c3">赵</div>
-          <div class="fs-info"><div class="fs-name">赵强</div><div class="fs-sub">137****9012</div></div>
-        </div>
-      </div>
+      <div class="fs-crumb" id="fsCrumb"></div>
+      <div class="scroll fs-list" id="fsList"></div>
     </div></div>
     <div class="cap"></div>
   </section>
@@ -1406,6 +1394,7 @@ function showScreen(id, mode) {
   const cur = devices.find(d => d.classList.contains('active'));
   if (mode === 'side') navStack = [];
   else if (mode !== 'back' && cur && cur.dataset.id !== id) navStack.push(cur.dataset.id);
+  if (id === 'follower-select' && !(cur && cur.dataset.id === 'follower-select')) resetFollowerSelect();
   document.body.classList.remove('gallery');
   document.getElementById('mGallery').classList.remove('on');
   document.getElementById('mSingle').classList.add('on');
@@ -1504,6 +1493,103 @@ function fdCreate() {
   if (btn) btn.textContent = '保存';
   fdToast('客户已创建并关联微信');
 }
+
+/* ---------- 选择跟进人：组织架构钻取、面包屑、搜索 ---------- */
+const FS_DEPT_ICON = '<div class="fs-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3b6ef6" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c.7-3.2 3.3-5 6.5-5s5.8 1.8 6.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 4.2 1.5 4.8 3.8"/></svg></div>';
+const FOLLOWER_TREE = {
+  root: [
+    { id: 'd-east', name: '华东销售部', isDept: true },
+    { id: 'd-south', name: '华南销售部', isDept: true }
+  ],
+  'd-east': [
+    { id: 'd-sh', name: '上海一组', isDept: true },
+    { id: 'u-wang', name: '王小明', phone: '138****1234', char: '王', cls: 'c1' },
+    { id: 'u-li', name: '李芳', phone: '139****5678', char: '李', cls: 'c2' }
+  ],
+  'd-south': [
+    { id: 'd-gz', name: '广州一组', isDept: true },
+    { id: 'u-zhao', name: '赵强', phone: '137****9012', char: '赵', cls: 'c3' },
+    { id: 'u-chen', name: '陈静', phone: '136****3456', char: '陈', cls: 'c4' }
+  ],
+  'd-sh': [
+    { id: 'u-zhou', name: '周敏', phone: '135****7788', char: '周', cls: 'c5' },
+    { id: 'u-wu', name: '吴强', phone: '133****2211', char: '吴', cls: 'c6' }
+  ],
+  'd-gz': [
+    { id: 'u-zheng', name: '郑凯', phone: '132****9900', char: '郑', cls: 'c1' }
+  ]
+};
+const FOLLOWER_ALL = [
+  { name: '王小明', phone: '138****1234', dept: '华东销售部', char: '王', cls: 'c1' },
+  { name: '李芳', phone: '139****5678', dept: '华东销售部', char: '李', cls: 'c2' },
+  { name: '赵强', phone: '137****9012', dept: '华南销售部', char: '赵', cls: 'c3' },
+  { name: '陈静', phone: '136****3456', dept: '华南销售部', char: '陈', cls: 'c4' },
+  { name: '周敏', phone: '135****7788', dept: '华东销售部 / 上海一组', char: '周', cls: 'c5' },
+  { name: '吴强', phone: '133****2211', dept: '华东销售部 / 上海一组', char: '吴', cls: 'c6' },
+  { name: '郑凯', phone: '132****9900', dept: '华南销售部 / 广州一组', char: '郑', cls: 'c1' }
+];
+let fsStack = [];
+let fsKeyword = '';
+let fsSearchTimer = null;
+function resetFollowerSelect() {
+  fsStack = [];
+  fsKeyword = '';
+  if (fsSearchTimer) { clearTimeout(fsSearchTimer); fsSearchTimer = null; }
+  const inp = document.getElementById('fsSearch');
+  if (inp) inp.value = '';
+  const c = document.getElementById('fsClear');
+  if (c) c.style.display = 'none';
+  renderFollowerSelect();
+}
+function renderFollowerSelect() {
+  const crumb = document.getElementById('fsCrumb');
+  const list = document.getElementById('fsList');
+  if (!crumb || !list) return;
+  const searching = fsKeyword.trim().length > 0;
+  crumb.classList.toggle('hide', searching);
+  if (!searching) {
+    let ch = '<span class="' + (fsStack.length ? '' : 'on') + '" onclick="fsGoTop()">全部</span>';
+    fsStack.forEach((d, i) => {
+      ch += '<i>/</i><span class="' + (i === fsStack.length - 1 ? 'on' : '') + '" onclick="fsGoLevel(' + i + ')">' + d.name + '</span>';
+    });
+    crumb.innerHTML = ch;
+    const curId = fsStack.length ? fsStack[fsStack.length - 1].id : 'root';
+    const nodes = FOLLOWER_TREE[curId] || [];
+    if (!nodes.length) { list.innerHTML = '<div class="fs-empty">暂无数据</div>'; return; }
+    list.innerHTML = nodes.map(n => n.isDept
+      ? '<div class="fs-node" onclick="fsDrill(\'' + n.id + '\',\'' + n.name + '\')">' + FS_DEPT_ICON + '<div class="fs-info"><div class="fs-name">' + n.name + '</div></div><div class="fs-arrow">›</div></div>'
+      : '<div class="fs-node" onclick="chooseFollower(\'' + n.name + '\')"><div class="av sq ' + n.cls + '">' + n.char + '</div><div class="fs-info"><div class="fs-name">' + n.name + '</div><div class="fs-sub">' + n.phone + '</div></div></div>'
+    ).join('');
+  } else {
+    const kw = fsKeyword.trim();
+    const res = FOLLOWER_ALL.filter(u => u.name.indexOf(kw) > -1);
+    if (!res.length) { list.innerHTML = '<div class="fs-empty">未找到相关成员</div>'; return; }
+    list.innerHTML = res.map(u => '<div class="fs-node" onclick="chooseFollower(\'' + u.name + '\')"><div class="av sq ' + u.cls + '">' + u.char + '</div><div class="fs-info"><div class="fs-name">' + u.name + '</div><div class="fs-sub">' + u.dept + ' · ' + u.phone + '</div></div></div>').join('');
+  }
+}
+function fsDrill(id, name) { fsStack.push({ id: id, name: name }); renderFollowerSelect(); }
+function fsGoTop() { fsStack = []; renderFollowerSelect(); }
+function fsGoLevel(i) { fsStack = fsStack.slice(0, i + 1); renderFollowerSelect(); }
+function onFollowerSearch(inp) {
+  const val = inp.value;
+  const c = document.getElementById('fsClear');
+  if (c) c.style.display = val ? 'flex' : 'none';
+  if (fsSearchTimer) clearTimeout(fsSearchTimer);
+  fsSearchTimer = setTimeout(() => { fsKeyword = val; renderFollowerSelect(); }, 300);
+}
+function clearFollowerSearch() {
+  const inp = document.getElementById('fsSearch');
+  if (inp) inp.value = '';
+  const c = document.getElementById('fsClear');
+  if (c) c.style.display = 'none';
+  if (fsSearchTimer) { clearTimeout(fsSearchTimer); fsSearchTimer = null; }
+  fsKeyword = '';
+  renderFollowerSelect();
+}
+document.querySelector('[data-id="follower-select"] .nav .back').onclick = () => {
+  if (fsStack.length) { fsStack.pop(); renderFollowerSelect(); }
+  else goBack('follower-select');
+};
 
 /* ---------- 账号列表：选择登录的账号类型 → 授权登录二维码页 ---------- */
 function chooseAccountType(type) {
